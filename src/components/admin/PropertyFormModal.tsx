@@ -1,0 +1,712 @@
+import { useState, type FormEvent } from 'react'
+import { ArrowDown, ArrowUp, Plus, Trash2, X } from 'lucide-react'
+import type { PropertyInput } from '../../services/propertyRepository'
+import type { Property, PropertyPurpose, PropertyType } from '../../types/property'
+
+interface PropertyFormModalProps {
+  property: Property | null
+  onClose: () => void
+  onSubmit: (input: PropertyInput) => Promise<void>
+}
+
+interface FormState {
+  code: string
+  title: string
+  headline: string
+  type: PropertyType
+  purpose: PropertyPurpose
+  neighborhood: string
+  city: string
+  state: string
+  areaM2: string
+  builtAreaM2: string
+  landAreaM2: string
+  suites: string
+  bedrooms: string
+  bathrooms: string
+  parkingSpaces: string
+  furnishedStatus: string
+  iptu: string
+  price: string
+  description: string
+  images: string[]
+}
+
+const PROPERTY_TYPES: PropertyType[] = [
+  'Casa',
+  'Apartamento',
+  'Cobertura',
+  'Terreno',
+]
+
+const PROPERTY_PURPOSES: PropertyPurpose[] = ['Venda', 'Aluguel']
+
+const INPUT_CLASS =
+  'w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 outline-none transition focus:border-[#0A66C2] focus:ring-2 focus:ring-[#0A66C2]/20'
+
+function buildInitialState(property: Property | null): FormState {
+  if (!property) {
+    return {
+      code: '',
+      title: '',
+      headline: '',
+      type: 'Casa',
+      purpose: 'Venda',
+      neighborhood: '',
+      city: '',
+      state: 'SC',
+      areaM2: '',
+      builtAreaM2: '',
+      landAreaM2: '',
+      suites: '',
+      bedrooms: '0',
+      bathrooms: '0',
+      parkingSpaces: '0',
+      furnishedStatus: '',
+      iptu: '',
+      price: '',
+      description: '',
+      images: [],
+    }
+  }
+
+  return {
+    code: property.code,
+    title: property.title,
+    headline: property.headline ?? '',
+    type: property.type,
+    purpose: property.purpose,
+    neighborhood: property.neighborhood,
+    city: property.city,
+    state: property.state,
+    areaM2: String(property.areaM2),
+    builtAreaM2:
+      property.builtAreaM2 !== undefined ? String(property.builtAreaM2) : '',
+    landAreaM2:
+      property.landAreaM2 !== undefined ? String(property.landAreaM2) : '',
+    suites: property.suites !== undefined ? String(property.suites) : '',
+    bedrooms: String(property.bedrooms),
+    bathrooms: String(property.bathrooms),
+    parkingSpaces: String(property.parkingSpaces),
+    furnishedStatus: property.furnishedStatus ?? '',
+    iptu: property.iptu !== undefined ? String(property.iptu) : '',
+    price: String(property.price),
+    description: property.description ?? '',
+    images: [...property.images],
+  }
+}
+
+function toOptionalNumber(raw: string): number | undefined {
+  const trimmed = raw.trim()
+  if (!trimmed) return undefined
+  const parsed = Number(trimmed)
+  return Number.isNaN(parsed) ? undefined : parsed
+}
+
+export function PropertyFormModal({
+  property,
+  onClose,
+  onSubmit,
+}: PropertyFormModalProps) {
+  const [form, setForm] = useState<FormState>(() => buildInitialState(property))
+  const [newImageUrl, setNewImageUrl] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+
+  const updateField = <K extends keyof FormState>(key: K, value: FormState[K]) => {
+    setForm((prev) => ({ ...prev, [key]: value }))
+  }
+
+  const handleAddImage = () => {
+    const trimmed = newImageUrl.trim()
+    if (!trimmed) return
+    setForm((prev) => ({ ...prev, images: [...prev.images, trimmed] }))
+    setNewImageUrl('')
+  }
+
+  const handleMoveImage = (index: number, delta: -1 | 1) => {
+    const target = index + delta
+    if (target < 0 || target >= form.images.length) return
+    setForm((prev) => {
+      const next = [...prev.images]
+      const [item] = next.splice(index, 1)
+      next.splice(target, 0, item)
+      return { ...prev, images: next }
+    })
+  }
+
+  const handleRemoveImage = (index: number) => {
+    setForm((prev) => ({
+      ...prev,
+      images: prev.images.filter((_, idx) => idx !== index),
+    }))
+  }
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+
+    const areaM2 = Number(form.areaM2)
+    const price = Number(form.price)
+    const bedrooms = Number(form.bedrooms || 0)
+    const bathrooms = Number(form.bathrooms || 0)
+    const parkingSpaces = Number(form.parkingSpaces || 0)
+
+    if (
+      !form.code.trim() ||
+      !form.title.trim() ||
+      !form.neighborhood.trim() ||
+      !form.city.trim() ||
+      !form.state.trim() ||
+      !form.areaM2.trim() ||
+      !form.price.trim()
+    ) {
+      setError('Preencha os campos obrigatórios (*).')
+      return
+    }
+
+    if (Number.isNaN(areaM2) || areaM2 <= 0 || Number.isNaN(price) || price <= 0) {
+      setError('Informe valores numéricos positivos para área principal e preço.')
+      return
+    }
+
+    if (bedrooms < 0 || bathrooms < 0 || parkingSpaces < 0) {
+      setError('Quartos, banheiros e vagas não podem ser negativos.')
+      return
+    }
+
+    const payload: PropertyInput = {
+      code: form.code.trim(),
+      title: form.title.trim(),
+      headline: form.headline.trim() || undefined,
+      type: form.type,
+      purpose: form.purpose,
+      neighborhood: form.neighborhood.trim(),
+      city: form.city.trim(),
+      state: form.state.trim().toUpperCase(),
+      areaM2,
+      builtAreaM2: toOptionalNumber(form.builtAreaM2),
+      landAreaM2: toOptionalNumber(form.landAreaM2),
+      suites: toOptionalNumber(form.suites),
+      bedrooms,
+      bathrooms,
+      parkingSpaces,
+      furnishedStatus: form.furnishedStatus.trim() || undefined,
+      iptu: toOptionalNumber(form.iptu),
+      price,
+      images: form.images,
+      description: form.description.trim() || undefined,
+    }
+
+    try {
+      setSubmitting(true)
+      setError(null)
+      await onSubmit(payload)
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Não foi possível salvar o imóvel.',
+      )
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="property-modal-title"
+    >
+      <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl">
+        <div className="flex items-center justify-between border-b border-neutral-200 px-6 py-4">
+          <h2
+            id="property-modal-title"
+            className="text-lg font-semibold text-neutral-900"
+          >
+            {property ? `Editar imóvel ${property.code}` : 'Novo imóvel'}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar modal"
+            className="rounded-lg p-1.5 text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-800"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} noValidate className="flex flex-1 flex-col overflow-hidden">
+          <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
+            {error && (
+              <p
+                role="alert"
+                className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700"
+              >
+                {error}
+              </p>
+            )}
+
+            <section className="space-y-4">
+              <h3 className="text-xs font-semibold tracking-wider text-neutral-500 uppercase">
+                Identificação & Negócio
+              </h3>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div>
+                  <label
+                    htmlFor="prop-code"
+                    className="mb-1 block text-xs font-medium text-neutral-700"
+                  >
+                    Código *
+                  </label>
+                  <input
+                    id="prop-code"
+                    type="text"
+                    placeholder="KL-111"
+                    value={form.code}
+                    onChange={(e) => updateField('code', e.target.value)}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label
+                    htmlFor="prop-title"
+                    className="mb-1 block text-xs font-medium text-neutral-700"
+                  >
+                    Título *
+                  </label>
+                  <input
+                    id="prop-title"
+                    type="text"
+                    placeholder="Casa para venda"
+                    value={form.title}
+                    onChange={(e) => updateField('title', e.target.value)}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+
+                <div className="sm:col-span-3">
+                  <label
+                    htmlFor="prop-headline"
+                    className="mb-1 block text-xs font-medium text-neutral-700"
+                  >
+                    Chamada / Subtítulo
+                  </label>
+                  <input
+                    id="prop-headline"
+                    type="text"
+                    placeholder="Casa com 3 quartos em Balneário Camboriú"
+                    value={form.headline}
+                    onChange={(e) => updateField('headline', e.target.value)}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="prop-type"
+                    className="mb-1 block text-xs font-medium text-neutral-700"
+                  >
+                    Tipo *
+                  </label>
+                  <select
+                    id="prop-type"
+                    value={form.type}
+                    onChange={(e) =>
+                      updateField('type', e.target.value as PropertyType)
+                    }
+                    className={INPUT_CLASS}
+                  >
+                    {PROPERTY_TYPES.map((type) => (
+                      <option key={type} value={type}>
+                        {type}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="prop-purpose"
+                    className="mb-1 block text-xs font-medium text-neutral-700"
+                  >
+                    Finalidade *
+                  </label>
+                  <select
+                    id="prop-purpose"
+                    value={form.purpose}
+                    onChange={(e) =>
+                      updateField('purpose', e.target.value as PropertyPurpose)
+                    }
+                    className={INPUT_CLASS}
+                  >
+                    {PROPERTY_PURPOSES.map((purpose) => (
+                      <option key={purpose} value={purpose}>
+                        {purpose}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="prop-price"
+                    className="mb-1 block text-xs font-medium text-neutral-700"
+                  >
+                    Preço (R$) *
+                  </label>
+                  <input
+                    id="prop-price"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    placeholder="850000"
+                    value={form.price}
+                    onChange={(e) => updateField('price', e.target.value)}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="prop-iptu"
+                    className="mb-1 block text-xs font-medium text-neutral-700"
+                  >
+                    IPTU (R$)
+                  </label>
+                  <input
+                    id="prop-iptu"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={form.iptu}
+                    onChange={(e) => updateField('iptu', e.target.value)}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label
+                    htmlFor="prop-furnished"
+                    className="mb-1 block text-xs font-medium text-neutral-700"
+                  >
+                    Mobília
+                  </label>
+                  <input
+                    id="prop-furnished"
+                    type="text"
+                    placeholder="Mobiliado, Mobília parcial ou Sem mobília"
+                    value={form.furnishedStatus}
+                    onChange={(e) => updateField('furnishedStatus', e.target.value)}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+              </div>
+            </section>
+
+            <section className="space-y-4">
+              <h3 className="text-xs font-semibold tracking-wider text-neutral-500 uppercase">
+                Localização
+              </h3>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-5">
+                <div className="sm:col-span-2">
+                  <label
+                    htmlFor="prop-neighborhood"
+                    className="mb-1 block text-xs font-medium text-neutral-700"
+                  >
+                    Bairro *
+                  </label>
+                  <input
+                    id="prop-neighborhood"
+                    type="text"
+                    value={form.neighborhood}
+                    onChange={(e) => updateField('neighborhood', e.target.value)}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label
+                    htmlFor="prop-city"
+                    className="mb-1 block text-xs font-medium text-neutral-700"
+                  >
+                    Cidade *
+                  </label>
+                  <input
+                    id="prop-city"
+                    type="text"
+                    value={form.city}
+                    onChange={(e) => updateField('city', e.target.value)}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="prop-state"
+                    className="mb-1 block text-xs font-medium text-neutral-700"
+                  >
+                    UF *
+                  </label>
+                  <input
+                    id="prop-state"
+                    type="text"
+                    maxLength={2}
+                    value={form.state}
+                    onChange={(e) => updateField('state', e.target.value)}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+              </div>
+            </section>
+
+            <section className="space-y-4">
+              <h3 className="text-xs font-semibold tracking-wider text-neutral-500 uppercase">
+                Medidas & Cômodos
+              </h3>
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                <div>
+                  <label
+                    htmlFor="prop-area"
+                    className="mb-1 block text-xs font-medium text-neutral-700"
+                  >
+                    Área principal (m²) *
+                  </label>
+                  <input
+                    id="prop-area"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={form.areaM2}
+                    onChange={(e) => updateField('areaM2', e.target.value)}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="prop-built-area"
+                    className="mb-1 block text-xs font-medium text-neutral-700"
+                  >
+                    Área construída (m²)
+                  </label>
+                  <input
+                    id="prop-built-area"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={form.builtAreaM2}
+                    onChange={(e) => updateField('builtAreaM2', e.target.value)}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="prop-land-area"
+                    className="mb-1 block text-xs font-medium text-neutral-700"
+                  >
+                    Área do terreno (m²)
+                  </label>
+                  <input
+                    id="prop-land-area"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={form.landAreaM2}
+                    onChange={(e) => updateField('landAreaM2', e.target.value)}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="prop-suites"
+                    className="mb-1 block text-xs font-medium text-neutral-700"
+                  >
+                    Suítes
+                  </label>
+                  <input
+                    id="prop-suites"
+                    type="number"
+                    min="0"
+                    value={form.suites}
+                    onChange={(e) => updateField('suites', e.target.value)}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="prop-bedrooms"
+                    className="mb-1 block text-xs font-medium text-neutral-700"
+                  >
+                    Quartos *
+                  </label>
+                  <input
+                    id="prop-bedrooms"
+                    type="number"
+                    min="0"
+                    value={form.bedrooms}
+                    onChange={(e) => updateField('bedrooms', e.target.value)}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="prop-bathrooms"
+                    className="mb-1 block text-xs font-medium text-neutral-700"
+                  >
+                    Banheiros *
+                  </label>
+                  <input
+                    id="prop-bathrooms"
+                    type="number"
+                    min="0"
+                    value={form.bathrooms}
+                    onChange={(e) => updateField('bathrooms', e.target.value)}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="prop-parking"
+                    className="mb-1 block text-xs font-medium text-neutral-700"
+                  >
+                    Vagas de garagem *
+                  </label>
+                  <input
+                    id="prop-parking"
+                    type="number"
+                    min="0"
+                    value={form.parkingSpaces}
+                    onChange={(e) => updateField('parkingSpaces', e.target.value)}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+              </div>
+            </section>
+
+            <section className="space-y-2">
+              <label
+                htmlFor="prop-description"
+                className="block text-xs font-semibold tracking-wider text-neutral-500 uppercase"
+              >
+                Descrição
+              </label>
+              <textarea
+                id="prop-description"
+                rows={4}
+                placeholder="Detalhes completos do imóvel..."
+                value={form.description}
+                onChange={(e) => updateField('description', e.target.value)}
+                className={INPUT_CLASS}
+              />
+            </section>
+
+            <section className="space-y-3">
+              <h3 className="text-xs font-semibold tracking-wider text-neutral-500 uppercase">
+                Fotos (URLs)
+              </h3>
+              <div className="flex gap-2">
+                <div className="flex-1">
+                  <label htmlFor="prop-new-image-url" className="sr-only">
+                    URL da foto
+                  </label>
+                  <input
+                    id="prop-new-image-url"
+                    type="url"
+                    placeholder="https://... (cole a URL da foto)"
+                    value={newImageUrl}
+                    onChange={(e) => setNewImageUrl(e.target.value)}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={handleAddImage}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-neutral-300 bg-neutral-50 px-3 py-2 text-sm font-medium text-neutral-800 transition hover:bg-neutral-100"
+                >
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  Adicionar foto
+                </button>
+              </div>
+
+              {form.images.length === 0 ? (
+                <p className="text-xs text-neutral-500">
+                  Nenhuma foto adicionada ainda.
+                </p>
+              ) : (
+                <ul className="space-y-2">
+                  {form.images.map((url, index) => (
+                    <li
+                      key={`${url}-${index}`}
+                      className="flex items-center gap-3 rounded-lg border border-neutral-200 bg-neutral-50 p-2"
+                    >
+                      <img
+                        src={url}
+                        alt={`Foto ${index + 1}`}
+                        className="h-12 w-16 shrink-0 rounded object-cover bg-neutral-200"
+                      />
+                      <span className="min-w-0 flex-1 truncate text-xs text-neutral-700">
+                        {url}
+                      </span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => handleMoveImage(index, -1)}
+                          disabled={index === 0}
+                          aria-label="Subir foto"
+                          className="rounded p-1.5 text-neutral-600 transition hover:bg-neutral-200 disabled:opacity-30"
+                        >
+                          <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleMoveImage(index, 1)}
+                          disabled={index === form.images.length - 1}
+                          aria-label="Descer foto"
+                          className="rounded p-1.5 text-neutral-600 transition hover:bg-neutral-200 disabled:opacity-30"
+                        >
+                          <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveImage(index)}
+                          aria-label="Remover foto"
+                          className="rounded p-1.5 text-red-600 transition hover:bg-red-50"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
+
+          <div className="flex items-center justify-end gap-3 border-t border-neutral-200 bg-neutral-50 px-6 py-4">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={submitting}
+              className="rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-700 transition hover:bg-neutral-100 disabled:opacity-50"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="rounded-lg bg-[#0A66C2] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#08529c] disabled:opacity-60"
+            >
+              {submitting ? 'Salvando...' : 'Salvar imóvel'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}

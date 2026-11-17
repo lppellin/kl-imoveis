@@ -32,11 +32,46 @@ export interface PropertyRow {
 }
 
 const DUPLICATE_CODE_MESSAGE = 'Já existe um imóvel cadastrado com este código.'
+export const FALLBACK_STORAGE_KEY = 'kelwim_dev_properties'
 
-let fallbackProperties: Property[] = MOCK_PROPERTIES.map((property) => ({
-  ...property,
-  images: [...property.images],
-}))
+function cloneDefaultProperties(): Property[] {
+  return MOCK_PROPERTIES.map((property) => ({
+    ...property,
+    images: [...property.images],
+  }))
+}
+
+let fallbackProperties: Property[] = cloneDefaultProperties()
+
+function readFallbackStore(): Property[] {
+  if (typeof window === 'undefined') {
+    return fallbackProperties
+  }
+  try {
+    const raw = window.localStorage.getItem(FALLBACK_STORAGE_KEY)
+    if (!raw) {
+      return fallbackProperties
+    }
+    const parsed = JSON.parse(raw)
+    if (Array.isArray(parsed)) {
+      fallbackProperties = parsed as Property[]
+      return fallbackProperties
+    }
+  } catch {
+    // Ignore malformed localStorage and keep in-memory fallback
+  }
+  return fallbackProperties
+}
+
+function writeFallbackStore(next: Property[]): void {
+  fallbackProperties = next
+  if (typeof window === 'undefined') return
+  try {
+    window.localStorage.setItem(FALLBACK_STORAGE_KEY, JSON.stringify(next))
+  } catch {
+    // Ignore quota/storage errors in restricted environments
+  }
+}
 
 function toOptionalNumber(value: number | string | null | undefined): number | undefined {
   if (value === null || value === undefined || value === '') return undefined
@@ -127,7 +162,7 @@ function toRepositoryError(error: { code?: string; message?: string }): Error {
 
 function assertUniqueFallbackCode(code: string, excludeId?: string): void {
   const normalized = code.trim().toLowerCase()
-  const exists = fallbackProperties.some(
+  const exists = readFallbackStore().some(
     (p) => p.id !== excludeId && p.code.trim().toLowerCase() === normalized,
   )
   if (exists) {
@@ -136,14 +171,18 @@ function assertUniqueFallbackCode(code: string, excludeId?: string): void {
 }
 
 export function resetFallbackProperties(): void {
-  fallbackProperties = MOCK_PROPERTIES.map((property) => ({
-    ...property,
-    images: [...property.images],
-  }))
+  fallbackProperties = cloneDefaultProperties()
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.removeItem(FALLBACK_STORAGE_KEY)
+    } catch {
+      // Ignore storage errors
+    }
+  }
 }
 
 export function getFallbackPropertiesSnapshot(): Property[] {
-  return fallbackProperties.map((property) => ({
+  return readFallbackStore().map((property) => ({
     ...property,
     images: [...property.images],
   }))
@@ -179,7 +218,7 @@ export async function createProperty(
           ? crypto.randomUUID()
           : `local-${Date.now()}`,
     }
-    fallbackProperties = [created, ...fallbackProperties]
+    writeFallbackStore([created, ...readFallbackStore()])
     return { ...created, images: [...created.images] }
   }
 
@@ -201,12 +240,13 @@ export async function updateProperty(
   const clean = normalizeInput(input)
   if (!client) {
     assertUniqueFallbackCode(clean.code, id)
-    const index = fallbackProperties.findIndex((p) => p.id === id)
+    const current = readFallbackStore()
+    const index = current.findIndex((p) => p.id === id)
     if (index === -1) {
       throw new Error('Imóvel não encontrado.')
     }
     const updated: Property = { ...clean, id }
-    fallbackProperties = fallbackProperties.map((p) => (p.id === id ? updated : p))
+    writeFallbackStore(current.map((p) => (p.id === id ? updated : p)))
     return { ...updated, images: [...updated.images] }
   }
 
@@ -226,7 +266,7 @@ export async function deleteProperty(
   client: SupabaseClient | null = getSupabaseClient(),
 ): Promise<void> {
   if (!client) {
-    fallbackProperties = fallbackProperties.filter((p) => p.id !== id)
+    writeFallbackStore(readFallbackStore().filter((p) => p.id !== id))
     return
   }
 

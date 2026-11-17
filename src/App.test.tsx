@@ -1,7 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
-import { resetFallbackProperties } from './services/propertyRepository'
+import {
+  createProperty,
+  FALLBACK_STORAGE_KEY,
+  resetFallbackProperties,
+} from './services/propertyRepository'
 
 describe('App Home Page & Navigation', () => {
   beforeEach(() => {
@@ -120,5 +124,37 @@ describe('App Home Page & Navigation', () => {
     expect(window.location.pathname).toBe('/')
     expect(screen.getByText('KL-950')).toBeInTheDocument()
     expect(screen.getByText('Casa Exclusiva Admin')).toBeInTheDocument()
+  })
+
+  it('updates home catalog when another tab updates localStorage in fallback mode', async () => {
+    window.history.pushState({}, '', '/')
+    render(<App />)
+
+    await createProperty(
+      {
+        code: 'KL-960',
+        title: 'Casa Outra Aba',
+        type: 'Casa',
+        purpose: 'Venda',
+        neighborhood: 'Centro',
+        city: 'Itapema',
+        state: 'SC',
+        areaM2: 180,
+        bedrooms: 3,
+        bathrooms: 2,
+        parkingSpaces: 2,
+        price: 750000,
+        images: [],
+      },
+      null,
+    )
+
+    fireEvent(
+      window,
+      new StorageEvent('storage', { key: FALLBACK_STORAGE_KEY }),
+    )
+
+    expect(await screen.findByText('KL-960')).toBeInTheDocument()
+    expect(screen.getByText('Casa Outra Aba')).toBeInTheDocument()
   })
 })

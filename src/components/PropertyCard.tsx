@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { Building2, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import type { Property } from '../types/property'
 import { formatArea, formatPrice, pluralize } from '../utils/formatters'
@@ -41,12 +41,19 @@ export function PropertyCard({ property, onSelect }: PropertyCardProps) {
       }`}
     >
       <div className="relative h-52 w-full shrink-0 overflow-hidden bg-neutral-200 sm:h-auto sm:w-56">
-        <img
-          src={property.images[imageIndex]}
-          alt={`${property.title} — ${property.neighborhood}`}
-          className="h-full w-full object-cover"
-          loading="lazy"
-        />
+        {totalImages > 0 ? (
+          <img
+            src={property.images[imageIndex]}
+            alt={`${property.title} — ${property.neighborhood}`}
+            className="h-full w-full object-cover"
+            loading="lazy"
+          />
+        ) : (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-neutral-400">
+            <Building2 className="h-8 w-8" aria-hidden="true" />
+            <span className="text-xs">Sem foto</span>
+          </div>
+        )}
 
         {totalImages > 1 && (
           <>

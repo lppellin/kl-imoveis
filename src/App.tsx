@@ -7,6 +7,7 @@ import { PropertyDetails } from './components/PropertyDetails'
 import { AdminPage } from './components/admin/AdminPage'
 import { isSupabaseConfigured } from './lib/supabase'
 import {
+  FALLBACK_STORAGE_KEY,
   getFallbackPropertiesSnapshot,
   listProperties,
 } from './services/propertyRepository'
@@ -46,8 +47,17 @@ export function App() {
     const onPopState = () => {
       setRoute(parseRoute(window.location.pathname))
     }
+    const onStorage = (event: StorageEvent) => {
+      if (!isSupabaseConfigured() && event.key === FALLBACK_STORAGE_KEY) {
+        setProperties(getFallbackPropertiesSnapshot())
+      }
+    }
     window.addEventListener('popstate', onPopState)
-    return () => window.removeEventListener('popstate', onPopState)
+    window.addEventListener('storage', onStorage)
+    return () => {
+      window.removeEventListener('popstate', onPopState)
+      window.removeEventListener('storage', onStorage)
+    }
   }, [])
 
   useEffect(() => {

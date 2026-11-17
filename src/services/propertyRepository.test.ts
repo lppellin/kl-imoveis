@@ -3,6 +3,8 @@ import type { Property } from '../types/property'
 import {
   createProperty,
   deleteProperty,
+  FALLBACK_STORAGE_KEY,
+  getFallbackPropertiesSnapshot,
   listProperties,
   mapPropertyToRow,
   mapRowToProperty,
@@ -127,6 +129,16 @@ describe('propertyRepository', () => {
     await expect(
       createProperty({ ...SAMPLE_INPUT, code: 'kl-101' }, null),
     ).rejects.toThrow('Já existe um imóvel cadastrado com este código.')
+  })
+
+  it('persists fallback CRUD changes in localStorage across reads/reloads', async () => {
+    await createProperty(SAMPLE_INPUT, null)
+
+    const stored = window.localStorage.getItem(FALLBACK_STORAGE_KEY)
+    expect(stored).toContain('KL-999')
+
+    const snapshot = getFallbackPropertiesSnapshot()
+    expect(snapshot[0].code).toBe('KL-999')
   })
 
   it('maps Postgres 23505 unique error from Supabase client into friendly message', async () => {

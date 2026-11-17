@@ -1,11 +1,14 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
+import { resetFallbackProperties } from './services/propertyRepository'
 
 describe('App Home Page & Navigation', () => {
   beforeEach(() => {
     window.history.pushState({}, '', '/')
     window.scrollTo = vi.fn()
+    window.sessionStorage.clear()
+    resetFallbackProperties()
   })
 
   it('renders header, hero search, Últimas novidades section, and footer', () => {
@@ -61,5 +64,61 @@ describe('App Home Page & Navigation', () => {
     expect(
       screen.getByRole('heading', { name: 'Últimas novidades' }),
     ).toBeInTheDocument()
+  })
+
+  it('renders isolated /admin login without public header or footer', () => {
+    window.history.pushState({}, '', '/admin')
+    render(<App />)
+
+    expect(
+      screen.getByRole('heading', { name: 'Painel Administrativo' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Entrar' })).toBeInTheDocument()
+    expect(screen.queryByText('Encontre seu imóvel')).not.toBeInTheDocument()
+    expect(screen.queryByText('@kelwim_longo')).not.toBeInTheDocument()
+  })
+
+  it('syncs properties created in /admin with the public catalog when returning home', async () => {
+    window.history.pushState({}, '', '/admin')
+    render(<App />)
+
+    fireEvent.change(screen.getByLabelText('Usuário'), {
+      target: { value: 'admin' },
+    })
+    fireEvent.change(screen.getByLabelText('Senha'), {
+      target: { value: 'admin' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Entrar' }))
+
+    await screen.findByText('KL-101')
+    fireEvent.click(screen.getByRole('button', { name: /Novo imóvel/i }))
+
+    fireEvent.change(screen.getByLabelText(/Código/i), {
+      target: { value: 'KL-950' },
+    })
+    fireEvent.change(screen.getByLabelText(/^Título/i), {
+      target: { value: 'Casa Exclusiva Admin' },
+    })
+    fireEvent.change(screen.getByLabelText(/Bairro/i), {
+      target: { value: 'Centro' },
+    })
+    fireEvent.change(screen.getByLabelText(/Cidade/i), {
+      target: { value: 'Itapema' },
+    })
+    fireEvent.change(screen.getByLabelText(/Área principal/i), {
+      target: { value: '195' },
+    })
+    fireEvent.change(screen.getByLabelText(/Preço/i), {
+      target: { value: '980000' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar imóvel' }))
+
+    await screen.findByText('KL-950')
+
+    fireEvent.click(screen.getByRole('button', { name: /Ver site/i }))
+
+    expect(window.location.pathname).toBe('/')
+    expect(screen.getByText('KL-950')).toBeInTheDocument()
+    expect(screen.getByText('Casa Exclusiva Admin')).toBeInTheDocument()
   })
 })

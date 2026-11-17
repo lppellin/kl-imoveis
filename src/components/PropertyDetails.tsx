@@ -1,0 +1,235 @@
+import {
+  Armchair,
+  Bath,
+  BedDouble,
+  Building2,
+  Car,
+  ChevronLeft,
+  ChevronRight,
+  LayoutGrid,
+  Maximize2,
+  X,
+} from 'lucide-react'
+import { useState } from 'react'
+import type { Property } from '../types/property'
+import { formatPrice, pluralize } from '../utils/formatters'
+
+interface PropertyDetailsProps {
+  property: Property
+}
+
+export function PropertyDetails({ property }: PropertyDetailsProps) {
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
+  const images = property.images
+  const mosaicThumbnails = images.slice(1, 5)
+  const displayHeadline = property.headline ?? property.title
+
+  const whatsappText = encodeURIComponent(
+    `Olá Kelwim, tenho interesse no imóvel ${property.code} (${displayHeadline}).`,
+  )
+  const whatsappUrl = `https://wa.me/5547991234561?text=${whatsappText}`
+
+  const specItems = [
+    property.builtAreaM2
+      ? {
+          icon: Building2,
+          primary: `${property.builtAreaM2} m²`,
+          secondary: 'Área construída',
+        }
+      : null,
+    property.landAreaM2
+      ? {
+          icon: Maximize2,
+          primary: `${property.landAreaM2} m²`,
+          secondary: 'Área do terreno',
+        }
+      : null,
+    property.suites
+      ? {
+          icon: BedDouble,
+          primary: pluralize(property.suites, 'Suíte', 'Suítes'),
+        }
+      : null,
+    property.bedrooms > 0
+      ? {
+          icon: BedDouble,
+          primary: pluralize(property.bedrooms, 'Quarto', 'Quartos'),
+        }
+      : null,
+    property.parkingSpaces > 0
+      ? {
+          icon: Car,
+          primary: pluralize(property.parkingSpaces, 'Vaga', 'Vagas'),
+        }
+      : null,
+    property.bathrooms > 0
+      ? {
+          icon: Bath,
+          primary: pluralize(property.bathrooms, 'Banheiro', 'Banheiros'),
+        }
+      : null,
+    property.furnishedStatus
+      ? {
+          icon: Armchair,
+          primary: property.furnishedStatus,
+        }
+      : null,
+  ].filter((item): item is NonNullable<typeof item> => item !== null)
+
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+      {/* Photo Mosaic */}
+      <div className="relative grid grid-cols-1 gap-1.5 overflow-hidden rounded-xl md:grid-cols-4 md:grid-rows-2">
+        <button
+          type="button"
+          onClick={() => setLightboxIndex(0)}
+          className="relative h-64 w-full overflow-hidden bg-neutral-200 md:col-span-2 md:row-span-2 md:h-[360px]"
+        >
+          <img
+            src={images[0]}
+            alt={property.headline}
+            className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.02]"
+          />
+        </button>
+
+        {mosaicThumbnails.map((src, idx) => (
+          <div
+            key={`${src}-${idx}`}
+            className="relative hidden h-[177px] overflow-hidden bg-neutral-200 md:block"
+          >
+            <button
+              type="button"
+              onClick={() => setLightboxIndex(idx + 1)}
+              className="h-full w-full"
+            >
+              <img
+                src={src}
+                alt={`${property.headline} — foto ${idx + 2}`}
+                className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.02]"
+              />
+            </button>
+          </div>
+        ))}
+
+        <button
+          type="button"
+          onClick={() => setLightboxIndex(0)}
+          className="absolute right-2.5 bottom-2.5 flex items-center gap-1.5 rounded-lg bg-black/70 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/85"
+        >
+          <LayoutGrid className="h-3.5 w-3.5" />
+          <span>Mostrar todas as fotos</span>
+        </button>
+      </div>
+
+      {/* Title */}
+      <h1 className="mt-6 text-2xl font-medium text-neutral-900">
+        {displayHeadline}
+      </h1>
+
+      {/* Specs + Price Box */}
+      <div className="mt-5 flex flex-col justify-between gap-8 lg:flex-row lg:items-start">
+        <div className="grid flex-1 grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
+          {specItems.map((item) => {
+            const Icon = item.icon
+            return (
+              <div key={item.primary} className="flex items-start gap-2.5">
+                <Icon className="mt-0.5 h-5 w-5 shrink-0 text-[#0A66C2]" />
+                <div className="text-xs leading-snug text-neutral-800">
+                  <p className="font-medium">{item.primary}</p>
+                  {item.secondary && (
+                    <p className="text-neutral-500">{item.secondary}</p>
+                  )}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+
+        <aside className="w-full shrink-0 rounded-xl border border-[#0A66C2] bg-white p-5 text-center shadow-xs lg:w-72">
+          <div className="flex items-baseline justify-center gap-3">
+            <span className="text-sm font-medium text-neutral-700">
+              {property.purpose}
+            </span>
+            <span className="text-xl font-bold text-neutral-950">
+              {formatPrice(property.price, true)}
+            </span>
+          </div>
+
+          {property.iptu !== undefined && (
+            <p className="mt-1.5 text-xs text-neutral-600">
+              IPTU {formatPrice(property.iptu, true)}
+            </p>
+          )}
+
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-4 block w-full rounded-xl bg-[#0A66C2] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#08529c]"
+          >
+            Entrar em contato
+          </a>
+        </aside>
+      </div>
+
+      {/* Description */}
+      <div className="mt-8 whitespace-pre-line text-sm leading-relaxed text-neutral-800">
+        {property.description}
+      </div>
+
+      {/* Lightbox Modal */}
+      {lightboxIndex !== null && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Galeria de fotos do imóvel"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxIndex(null)}
+            aria-label="Fechar galeria"
+            className="absolute top-4 right-4 rounded-full bg-white/10 p-2 text-white transition-colors hover:bg-white/25"
+          >
+            <X className="h-6 w-6" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              setLightboxIndex(
+                (prev) => ((prev ?? 0) - 1 + images.length) % images.length,
+              )
+            }
+            aria-label="Foto anterior do modal"
+            className="absolute left-4 rounded-full bg-white/10 p-2 text-white transition-colors hover:bg-white/25"
+          >
+            <ChevronLeft className="h-6 w-6" />
+          </button>
+
+          <div className="flex max-h-[85vh] max-w-4xl flex-col items-center gap-3">
+            <img
+              src={images[lightboxIndex]}
+              alt={`${property.headline} — foto ${lightboxIndex + 1}`}
+              className="max-h-[78vh] w-auto rounded-lg object-contain"
+            />
+            <span className="text-xs font-medium text-white/80">
+              {lightboxIndex + 1} / {images.length}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() =>
+              setLightboxIndex((prev) => ((prev ?? 0) + 1) % images.length)
+            }
+            aria-label="Próxima foto do modal"
+            className="absolute right-4 rounded-full bg-white/10 p-2 text-white transition-colors hover:bg-white/25"
+          >
+            <ChevronRight className="h-6 w-6" />
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}

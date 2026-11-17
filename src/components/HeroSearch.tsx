@@ -5,9 +5,10 @@ import type { PropertyPurpose, PropertyType, SearchCriteria } from '../types/pro
 
 interface HeroSearchProps {
   onSearch: (criteria: SearchCriteria) => void
+  compact?: boolean
 }
 
-export function HeroSearch({ onSearch }: HeroSearchProps) {
+export function HeroSearch({ onSearch, compact = false }: HeroSearchProps) {
   const [purpose, setPurpose] = useState<PropertyPurpose | ''>('')
   const [type, setType] = useState<PropertyType | ''>('')
   const [locationQuery, setLocationQuery] = useState('')
@@ -30,7 +31,11 @@ export function HeroSearch({ onSearch }: HeroSearchProps) {
   }
 
   return (
-    <section className="relative flex min-h-[340px] items-center justify-center overflow-hidden bg-neutral-900 px-4 py-14 sm:px-6">
+    <section
+      className={`relative flex items-center justify-center overflow-hidden bg-neutral-900 px-4 sm:px-6 ${
+        compact ? 'py-5' : 'min-h-[340px] py-14'
+      }`}
+    >
       <img
         src={HERO_IMAGE_URL}
         alt="Sala de estar moderna"
@@ -39,14 +44,16 @@ export function HeroSearch({ onSearch }: HeroSearchProps) {
       <div className="absolute inset-0 bg-black/45" />
 
       <div className="relative z-10 flex w-full max-w-4xl flex-col items-center gap-6">
-        <div className="text-center text-white">
-          <h1 className="text-3xl font-semibold tracking-tight drop-shadow sm:text-4xl">
-            Kelwim Longo Imóveis
-          </h1>
-          <p className="mt-1 text-sm text-white/90 sm:text-base">
-            Encontre o imóvel ideal para morar ou investir
-          </p>
-        </div>
+        {!compact && (
+          <div className="text-center text-white">
+            <h1 className="text-3xl font-semibold tracking-tight drop-shadow sm:text-4xl">
+              Kelwim Longo Imóveis
+            </h1>
+            <p className="mt-1 text-sm text-white/90 sm:text-base">
+              Encontre o imóvel ideal para morar ou investir
+            </p>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="w-full space-y-3">
           <div className="flex flex-col gap-2 rounded-2xl bg-white p-2 shadow-xl md:flex-row md:items-center">
@@ -139,40 +146,42 @@ export function HeroSearch({ onSearch }: HeroSearchProps) {
             </div>
           )}
 
-          <div className="flex flex-col items-center gap-2 pt-1">
-            <button
-              type="button"
-              onClick={() => {
-                setShowCodeSearch((prev) => {
-                  const next = !prev
-                  if (!next) setCode('')
-                  return next
-                })
-              }}
-              className="rounded-md bg-black/55 px-3 py-1 text-xs font-medium text-white transition-colors hover:bg-black/75"
-            >
-              Busca por código
-            </button>
+          {!compact && (
+            <div className="flex flex-col items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowCodeSearch((prev) => {
+                    const next = !prev
+                    if (!next) setCode('')
+                    return next
+                  })
+                }}
+                className="rounded-md bg-black/55 px-3 py-1 text-xs font-medium text-white transition-colors hover:bg-black/75"
+              >
+                Busca por código
+              </button>
 
-            {showCodeSearch && (
-              <div className="flex items-center gap-2 rounded-xl bg-white p-1.5 shadow-lg">
-                <input
-                  type="text"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  placeholder="Ex.: KL-101"
-                  aria-label="Código do imóvel"
-                  className="h-9 w-36 rounded-lg border border-neutral-200 px-2.5 text-sm text-neutral-800 focus:border-[#0A66C2] focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  className="h-9 rounded-lg bg-[#0A66C2] px-3 text-xs font-semibold text-white hover:bg-[#08529c]"
-                >
-                  Buscar
-                </button>
-              </div>
-            )}
-          </div>
+              {showCodeSearch && (
+                <div className="flex items-center gap-2 rounded-xl bg-white p-1.5 shadow-lg">
+                  <input
+                    type="text"
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                    placeholder="Ex.: KL-101"
+                    aria-label="Código do imóvel"
+                    className="h-9 w-36 rounded-lg border border-neutral-200 px-2.5 text-sm text-neutral-800 focus:border-[#0A66C2] focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    className="h-9 rounded-lg bg-[#0A66C2] px-3 text-xs font-semibold text-white hover:bg-[#08529c]"
+                  >
+                    Buscar
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
         </form>
       </div>
     </section>

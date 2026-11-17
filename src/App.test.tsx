@@ -1,8 +1,13 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 
-describe('App Home Page', () => {
+describe('App Home Page & Navigation', () => {
+  beforeEach(() => {
+    window.history.pushState({}, '', '/')
+    window.scrollTo = vi.fn()
+  })
+
   it('renders header, hero search, Últimas novidades section, and footer', () => {
     render(<App />)
 
@@ -34,5 +39,27 @@ describe('App Home Page', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Limpar filtros' }))
     expect(screen.getByText('KL-101')).toBeInTheDocument()
+  })
+
+  it('navigates to property details page when clicking a card and returns home via header', () => {
+    render(<App />)
+
+    fireEvent.click(screen.getByText('KL-101'))
+
+    expect(window.location.pathname).toBe('/imovel/KL-101')
+    expect(
+      screen.getByRole('heading', {
+        name: 'Casa com 3 quartos em Rio dos Cedros, no bairro Cruzeiro',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Entrar em contato' }),
+    ).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('link', { name: 'LOGO' }))
+    expect(window.location.pathname).toBe('/')
+    expect(
+      screen.getByRole('heading', { name: 'Últimas novidades' }),
+    ).toBeInTheDocument()
   })
 })

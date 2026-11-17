@@ -1,36 +1,24 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import type { Property } from '../types/property'
+import { formatArea, formatPrice, pluralize } from '../utils/formatters'
 
 interface PropertyCardProps {
   property: Property
+  onSelect?: (property: Property) => void
 }
 
-function pluralize(count: number, singular: string, plural: string): string {
-  return `${count} ${count === 1 ? singular : plural}`
-}
-
-function formatArea(areaM2: number): string {
-  return `${areaM2.toFixed(2).replace('.', ',')}m²`
-}
-
-function formatPrice(price: number): string {
-  return new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-    maximumFractionDigits: 0,
-  }).format(price)
-}
-
-export function PropertyCard({ property }: PropertyCardProps) {
+export function PropertyCard({ property, onSelect }: PropertyCardProps) {
   const [imageIndex, setImageIndex] = useState(0)
   const totalImages = property.images.length
 
-  const goPrev = () => {
+  const goPrev = (e: React.MouseEvent) => {
+    e.stopPropagation()
     setImageIndex((prev) => (prev - 1 + totalImages) % totalImages)
   }
 
-  const goNext = () => {
+  const goNext = (e: React.MouseEvent) => {
+    e.stopPropagation()
     setImageIndex((prev) => (prev + 1) % totalImages)
   }
 
@@ -46,7 +34,12 @@ export function PropertyCard({ property }: PropertyCardProps) {
   }
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm transition-shadow hover:shadow-md sm:flex-row">
+    <article
+      onClick={() => onSelect?.(property)}
+      className={`flex flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm transition-shadow hover:shadow-md sm:flex-row ${
+        onSelect ? 'cursor-pointer' : ''
+      }`}
+    >
       <div className="relative h-52 w-full shrink-0 overflow-hidden bg-neutral-200 sm:h-auto sm:w-56">
         <img
           src={property.images[imageIndex]}
@@ -79,7 +72,10 @@ export function PropertyCard({ property }: PropertyCardProps) {
                 <button
                   key={idx}
                   type="button"
-                  onClick={() => setImageIndex(idx)}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setImageIndex(idx)
+                  }}
                   aria-label={`Ir para foto ${idx + 1}`}
                   className={`h-2 w-2 rounded-full transition-colors ${
                     idx === imageIndex ? 'bg-white' : 'bg-white/50'

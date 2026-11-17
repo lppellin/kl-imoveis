@@ -1,0 +1,87 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import type { Property } from '../types/property'
+import { PropertyDetails } from './PropertyDetails'
+
+const sampleProperty: Property = {
+  id: '1',
+  code: 'KL-101',
+  title: 'Casa para venda',
+  headline: 'Casa com 3 quartos em Rio dos Cedros, no bairro Cruzeiro',
+  type: 'Casa',
+  purpose: 'Venda',
+  neighborhood: 'Cruzeiro',
+  city: 'Rio dos Cedros',
+  state: 'SC',
+  areaM2: 250,
+  builtAreaM2: 250,
+  landAreaM2: 450,
+  suites: 1,
+  bedrooms: 2,
+  bathrooms: 2,
+  parkingSpaces: 2,
+  furnishedStatus: 'Mobília parcial',
+  iptu: 100,
+  price: 400000,
+  images: [
+    'https://example.com/1.jpg',
+    'https://example.com/2.jpg',
+    'https://example.com/3.jpg',
+    'https://example.com/4.jpg',
+    'https://example.com/5.jpg',
+  ],
+  description: 'Excelente casa disponível para venda no bairro Cruzeiro',
+}
+
+describe('PropertyDetails', () => {
+  it('renders headline, specs, price card with IPTU, WhatsApp CTA, and description', () => {
+    render(<PropertyDetails property={sampleProperty} />)
+
+    expect(
+      screen.getByRole('heading', {
+        name: 'Casa com 3 quartos em Rio dos Cedros, no bairro Cruzeiro',
+      }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('250 m²')).toBeInTheDocument()
+    expect(screen.getByText('Área construída')).toBeInTheDocument()
+    expect(screen.getByText('450 m²')).toBeInTheDocument()
+    expect(screen.getByText('Área do terreno')).toBeInTheDocument()
+    expect(screen.getByText('1 Suíte')).toBeInTheDocument()
+    expect(screen.getByText('2 Quartos')).toBeInTheDocument()
+    expect(screen.getByText('2 Vagas')).toBeInTheDocument()
+    expect(screen.getByText('2 Banheiros')).toBeInTheDocument()
+    expect(screen.getByText('Mobília parcial')).toBeInTheDocument()
+    expect(screen.getByText(/R\$\s*400\.000,00/)).toBeInTheDocument()
+    expect(screen.getByText(/IPTU\s*R\$\s*100,00/)).toBeInTheDocument()
+    expect(
+      screen.getByText('Excelente casa disponível para venda no bairro Cruzeiro'),
+    ).toBeInTheDocument()
+
+    const contactLink = screen.getByRole('link', { name: 'Entrar em contato' })
+    expect(contactLink).toHaveAttribute(
+      'href',
+      expect.stringContaining('wa.me/5547991234561'),
+    )
+    expect(contactLink).toHaveAttribute(
+      'href',
+      expect.stringContaining('KL-101'),
+    )
+  })
+
+  it('opens and navigates the photo gallery modal when clicking "Mostrar todas as fotos"', () => {
+    render(<PropertyDetails property={sampleProperty} />)
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Mostrar todas as fotos/i }),
+    )
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(screen.getByText('1 / 5')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Próxima foto do modal' }))
+    expect(screen.getByText('2 / 5')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Fechar galeria' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+})

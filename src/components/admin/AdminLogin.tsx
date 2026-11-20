@@ -1,0 +1,107 @@
+import { useState, type FormEvent } from 'react'
+import { ArrowLeft, Lock } from 'lucide-react'
+import { loginAdmin } from '../../utils/adminAuth'
+
+interface AdminLoginProps {
+  onSuccess: () => void
+  onNavigateHome: () => void
+}
+
+export function AdminLogin({ onSuccess, onNavigateHome }: AdminLoginProps) {
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState<string | null>(null)
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!loginAdmin(username, password)) {
+      setError('Usuário ou senha inválidos.')
+      return
+    }
+    setError(null)
+    onSuccess()
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center bg-neutral-100 px-4 py-10">
+      <div className="w-full max-w-sm rounded-2xl border border-neutral-200 bg-white p-8 shadow-sm">
+        <div className="mb-6 flex flex-col items-center text-center">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#0A66C2]/10 text-[#0A66C2]">
+            <Lock className="h-6 w-6" aria-hidden="true" />
+          </div>
+          <h1 className="text-xl font-semibold text-neutral-900">
+            Painel Administrativo
+          </h1>
+          <p className="mt-1 text-sm text-neutral-500">
+            Kelwim Longo Imóveis
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label
+              htmlFor="admin-username"
+              className="mb-1 block text-sm font-medium text-neutral-700"
+            >
+              Usuário
+            </label>
+            <input
+              id="admin-username"
+              type="text"
+              autoComplete="username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              placeholder="admin"
+              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm text-neutral-900 outline-none transition focus:border-[#0A66C2] focus:ring-2 focus:ring-[#0A66C2]/20"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="admin-password"
+              className="mb-1 block text-sm font-medium text-neutral-700"
+            >
+              Senha
+            </label>
+            <input
+              id="admin-password"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••"
+              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm text-neutral-900 outline-none transition focus:border-[#0A66C2] focus:ring-2 focus:ring-[#0A66C2]/20"
+            />
+          </div>
+
+          {error && (
+            <p
+              role="alert"
+              className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700"
+            >
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            className="w-full rounded-lg bg-[#0A66C2] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#08529c]"
+          >
+            Entrar
+          </button>
+        </form>
+
+        <div className="mt-6 border-t border-neutral-100 pt-4 text-center">
+          <button
+            type="button"
+            onClick={onNavigateHome}
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500 transition hover:text-neutral-800"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            Voltar para o site
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}

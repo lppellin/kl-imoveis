@@ -1,6 +1,7 @@
 import {
   Bath,
   BedDouble,
+  Building2,
   Car,
   ChevronLeft,
   ChevronRight,
@@ -46,12 +47,19 @@ export function PropertyCard({ property, onSelect }: PropertyCardProps) {
       }`}
     >
       <div className="relative h-56 w-full shrink-0 overflow-hidden bg-[#EFF5F4]">
-        <img
-          src={property.images[imageIndex]}
-          alt={`${displayTitle} — ${property.neighborhood}`}
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-          loading="lazy"
-        />
+        {totalImages > 0 ? (
+          <img
+            src={property.images[imageIndex]}
+            alt={`${displayTitle} — ${property.neighborhood}`}
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            loading="lazy"
+          />
+        ) : (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-[#134E4A]/45">
+            <Building2 className="h-8 w-8" aria-hidden="true" />
+            <span className="text-xs font-medium">Sem foto</span>
+          </div>
+        )}
 
         <span
           className={`absolute top-3 left-3 rounded-full bg-white/95 px-3 py-1 text-[11px] font-semibold tracking-wider uppercase shadow-xs backdrop-blur ${

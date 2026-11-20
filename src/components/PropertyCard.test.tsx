@@ -73,4 +73,10 @@ describe('PropertyCard', () => {
     expect(favBtn).toHaveAttribute('aria-pressed', 'true')
     expect(onSelect).not.toHaveBeenCalled()
   })
+
+  it('renders fallback placeholder when property has no images', () => {
+    render(<PropertyCard property={{ ...mockProperty, images: [] }} />)
+
+    expect(screen.getByText('Sem foto')).toBeInTheDocument()
+  })
 })

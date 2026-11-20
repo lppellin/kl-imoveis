@@ -1,10 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import { MOCK_PROPERTIES } from '../data/properties'
 import { HeroSearch } from './HeroSearch'
 
 describe('HeroSearch', () => {
-  it('renders hero copy, search fields, popular chips, and omits code search', () => {
-    render(<HeroSearch onSearch={vi.fn()} />)
+  it('walks through wizard steps 1 -> 2 -> 3 and submits location, price, and advanced filters', () => {
+    const onSearch = vi.fn()
+    render(<HeroSearch properties={MOCK_PROPERTIES} onSearch={onSearch} />)
 
     expect(
       screen.getByText(/CRECI ativo · Atendimento humano/i),
@@ -12,68 +14,103 @@ describe('HeroSearch', () => {
     expect(
       screen.getByRole('heading', { name: /O imóvel ideal/i }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'Comprar' })).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'Alugar' })).toBeInTheDocument()
-    expect(screen.getByPlaceholderText('Cidade ou bairro')).toBeInTheDocument()
-    expect(screen.getByLabelText('Tipo de imóvel')).toBeInTheDocument()
-    expect(screen.getByLabelText('Faixa de preço')).toBeInTheDocument()
-    expect(
-      screen.getByRole('button', { name: /Buscar imóveis/i }),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Centro' })).toBeInTheDocument()
-    expect(
-      screen.getByRole('button', { name: 'Barra Sul' }),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('button', { name: 'Pioneiros' }),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('button', { name: 'Praia Brava' }),
-    ).toBeInTheDocument()
 
-    expect(
-      screen.queryByText(/Buscar por código/i),
-    ).not.toBeInTheDocument()
-    expect(
-      screen.queryByText(/Busca por código/i),
-    ).not.toBeInTheDocument()
-  })
+    // Step 1: choose Comprar or Alugar
+    fireEvent.click(screen.getByRole('button', { name: /Alugar/i }))
 
-  it('submits selected tab, location, type, and price range', () => {
-    const onSearch = vi.fn()
-    render(<HeroSearch onSearch={onSearch} />)
+    // Step 2: choose Casa, Apartamento, Terreno
+    fireEvent.click(screen.getByRole('button', { name: /Apartamentos/i }))
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Alugar' }))
-    fireEvent.change(screen.getByPlaceholderText('Cidade ou bairro'), {
+    // Step 3: City, optional Neighborhood, Price, and Mais filtros
+    fireEvent.change(screen.getByLabelText('Cidade'), {
       target: { value: 'Itapema' },
     })
-    fireEvent.change(screen.getByLabelText('Tipo de imóvel'), {
-      target: { value: 'Apartamento' },
+    fireEvent.change(screen.getByLabelText('Bairro (opcional)'), {
+      target: { value: 'Meia Praia' },
     })
-    fireEvent.change(screen.getByLabelText('Faixa de preço'), {
+    fireEvent.change(screen.getByLabelText('Preço máximo'), {
       target: { value: '5000' },
     })
+
+    fireEvent.click(screen.getByRole('button', { name: /Mais filtros/i }))
+    fireEvent.click(screen.getByRole('button', { name: '2+ quartos' }))
+    fireEvent.click(screen.getByRole('button', { name: '1+ vagas' }))
+
     fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
 
-    expect(onSearch).toHaveBeenLastCalledWith({
-      purpose: 'Aluguel',
-      type: 'Apartamento',
-      locationQuery: 'Itapema',
-      maxPrice: 5000,
+    expect(onSearch).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        purpose: 'Aluguel',
+        type: 'Apartamento',
+        city: 'Itapema',
+        neighborhood: 'Meia Praia',
+        maxPrice: 5000,
+        minBedrooms: 2,
+        minParkingSpaces: 1,
+      }),
+    )
+  })
+
+  it('triggers purpose-only search when clicking Ver todos in step 2', () => {
+    const onSearch = vi.fn()
+    render(<HeroSearch properties={MOCK_PROPERTIES} onSearch={onSearch} />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Comprar/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Ver todos/i }))
+
+    expect(onSearch).toHaveBeenCalledWith({
+      purpose: 'Venda',
+      type: '',
     })
   })
 
-  it('filters immediately when clicking a Mais buscados chip', () => {
+  it('starts directly in step 3 when compact mode is active', () => {
+    render(
+      <HeroSearch
+        properties={MOCK_PROPERTIES}
+        onSearch={vi.fn()}
+        compact
+      />,
+    )
+
+    expect(screen.getByLabelText('Cidade')).toBeInTheDocument()
+    expect(screen.getByLabelText('Bairro (opcional)')).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /Mais filtros/i }),
+    ).toBeInTheDocument()
+  })
+
+  it('syncs external selectedPurpose to step 2 and resets to step 1 when activeCriteria is cleared', () => {
     const onSearch = vi.fn()
-    render(<HeroSearch onSearch={onSearch} />)
+    const { rerender } = render(
+      <HeroSearch
+        properties={MOCK_PROPERTIES}
+        onSearch={onSearch}
+        selectedPurpose={undefined}
+        activeCriteria={{}}
+      />,
+    )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Praia Brava' }))
+    rerender(
+      <HeroSearch
+        properties={MOCK_PROPERTIES}
+        onSearch={onSearch}
+        selectedPurpose="Venda"
+        activeCriteria={{ purpose: 'Venda' }}
+      />,
+    )
 
-    expect(onSearch).toHaveBeenCalledWith({
-      purpose: '',
-      type: '',
-      locationQuery: 'Praia Brava',
-      maxPrice: undefined,
-    })
+    expect(screen.getByText(/Passo 2 de 3 · Comprar/i)).toBeInTheDocument()
+
+    rerender(
+      <HeroSearch
+        properties={MOCK_PROPERTIES}
+        onSearch={onSearch}
+        selectedPurpose={undefined}
+        activeCriteria={{}}
+      />,
+    )
+
+    expect(screen.getByText(/Passo 1 de 3/i)).toBeInTheDocument()
   })
 })

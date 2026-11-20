@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import {
@@ -7,12 +7,15 @@ import {
   resetFallbackProperties,
 } from './services/propertyRepository'
 
+import { FAVORITES_STORAGE_KEY } from './utils/favoritesStorage'
+
 describe('App Home Page & Navigation', () => {
   beforeEach(() => {
     window.history.pushState({}, '', '/')
     window.scrollTo = vi.fn()
     Element.prototype.scrollIntoView = vi.fn()
     window.sessionStorage.clear()
+    window.localStorage.clear()
     resetFallbackProperties()
   })
 
@@ -47,11 +50,16 @@ describe('App Home Page & Navigation', () => {
     ).toBeInTheDocument()
   })
 
-  it('filters properties by location and allows clearing filters on empty state', () => {
+  it('filters properties through the search wizard and allows clearing filters', () => {
     render(<App />)
 
-    const locationInput = screen.getByPlaceholderText('Cidade ou bairro')
-    fireEvent.change(locationInput, { target: { value: 'Itapema' } })
+    fireEvent.click(
+      screen.getByRole('button', { name: /Alugar.*Opções selecionadas/i }),
+    )
+    fireEvent.click(screen.getByRole('button', { name: /Apartamentos/i }))
+    fireEvent.change(screen.getByLabelText('Cidade'), {
+      target: { value: 'Itapema' },
+    })
     fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
 
     expect(
@@ -65,8 +73,11 @@ describe('App Home Page & Navigation', () => {
       }),
     ).not.toBeInTheDocument()
 
-    fireEvent.change(locationInput, { target: { value: 'Cidade Inexistente' } })
-    fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Mais filtros/i }))
+    fireEvent.change(screen.getByLabelText('Código do imóvel'), {
+      target: { value: 'KL-999999' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: /Aplicar filtros/i }))
 
     expect(
       screen.getByText(/Nenhum imóvel encontrado/i),
@@ -195,6 +206,107 @@ describe('App Home Page & Navigation', () => {
 
     expect(
       await screen.findByRole('heading', { name: 'Casa Outra Aba' }),
+    ).toBeInTheDocument()
+  })
+
+  it('persists favorited properties in localStorage across reloads and displays them on /favoritos', () => {
+    window.history.pushState({}, '', '/')
+    const { unmount } = render(<App />)
+
+    const saveButtons = screen.getAllByRole('button', { name: 'Salvar imóvel' })
+    fireEvent.click(saveButtons[0])
+    expect(saveButtons[0]).toHaveAttribute('aria-pressed', 'true')
+    expect(
+      JSON.parse(window.localStorage.getItem(FAVORITES_STORAGE_KEY) ?? '[]'),
+    ).toHaveLength(1)
+
+    unmount()
+    render(<App />)
+
+    const reloadedSaveButtons = screen.getAllByRole('button', {
+      name: 'Salvar imóvel',
+    })
+    expect(reloadedSaveButtons[0]).toHaveAttribute('aria-pressed', 'true')
+
+    const footer = screen.getByRole('contentinfo')
+    fireEvent.click(within(footer).getByRole('button', { name: 'Favoritos' }))
+
+    expect(window.location.pathname).toBe('/favoritos')
+    expect(
+      screen.getByRole('heading', { name: 'Imóveis favoritos' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', {
+        name: 'Casa com 3 quartos em Rio dos Cedros, no bairro Cruzeiro',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', {
+        name: 'Apartamento mobiliado em Meia Praia, Itapema',
+      }),
+    ).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar imóvel' }))
+    expect(
+      screen.getByText(/Nenhum imóvel favoritado ainda/i),
+    ).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Explorar imóveis' }))
+    expect(window.location.pathname).toBe('/')
+
+    const mainNav = screen.getByRole('navigation', {
+      name: 'Navegação principal',
+    })
+    fireEvent.click(within(mainNav).getByRole('button', { name: 'Favoritos' }))
+    expect(window.location.pathname).toBe('/favoritos')
+    expect(
+      screen.getByRole('heading', { name: 'Imóveis favoritos' }),
+    ).toBeInTheDocument()
+  })
+
+  it('excludes hidden properties from public catalog, favorites, and direct /imovel/:code URL until shown again', async () => {
+    window.history.pushState({}, '', '/admin')
+    render(<App />)
+
+    fireEvent.change(screen.getByLabelText('Usuário'), {
+      target: { value: 'admin' },
+    })
+    fireEvent.change(screen.getByLabelText('Senha'), {
+      target: { value: 'admin' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Entrar' }))
+
+    await screen.findByText('KL-101')
+    fireEvent.click(screen.getByRole('button', { name: /Ocultar KL-101/i }))
+    await screen.findByText('Oculto')
+
+    fireEvent.click(screen.getByRole('button', { name: /Ver site/i }))
+
+    expect(
+      screen.queryByRole('heading', {
+        name: 'Casa com 3 quartos em Rio dos Cedros, no bairro Cruzeiro',
+      }),
+    ).not.toBeInTheDocument()
+
+    // Direct URL to hidden property should not display it
+    window.history.pushState({}, '', '/imovel/KL-101')
+    fireEvent(window, new PopStateEvent('popstate'))
+    expect(screen.getByText('Imóvel não encontrado.')).toBeInTheDocument()
+
+    // Re-show in /admin and confirm it returns to home
+    window.history.pushState({}, '', '/admin')
+    fireEvent(window, new PopStateEvent('popstate'))
+    await screen.findByText('KL-101')
+    fireEvent.click(screen.getByRole('button', { name: /Exibir KL-101/i }))
+    await waitFor(() =>
+      expect(screen.queryByText('Oculto')).not.toBeInTheDocument(),
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: /Ver site/i }))
+    expect(
+      screen.getByRole('heading', {
+        name: 'Casa com 3 quartos em Rio dos Cedros, no bairro Cruzeiro',
+      }),
     ).toBeInTheDocument()
   })
 })

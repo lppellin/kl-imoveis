@@ -1,21 +1,6 @@
-import { BrokerContact } from './BrokerContact'
-
-function FacebookIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="h-4 w-4"
-      aria-hidden="true"
-    >
-      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-    </svg>
-  )
-}
+import { MapPin, Phone } from 'lucide-react'
+import type { PropertyPurpose } from '../types/property'
+import { BROKER_WHATSAPP_URL } from './BrokerContact'
 
 function InstagramIcon() {
   return (
@@ -26,7 +11,7 @@ function InstagramIcon() {
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="h-4 w-4"
+      className="h-4 w-4 text-[#5EEAD4]"
       aria-hidden="true"
     >
       <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
@@ -36,42 +21,104 @@ function InstagramIcon() {
   )
 }
 
-export function Footer() {
+interface FooterProps {
+  onFilterPurpose?: (purpose: PropertyPurpose) => void
+}
+
+export function Footer({ onFilterPurpose }: FooterProps) {
   return (
-    <footer className="bg-black text-white">
-      <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 py-8 sm:flex-row sm:items-center sm:px-6">
-        <div className="flex items-center gap-4 text-sm">
-          <span className="text-lg font-bold tracking-tight">LOGO</span>
-          <span className="text-neutral-400">Balneário Camboriú - SC</span>
+    <footer className="bg-[#134E4A] text-white/80">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-14 sm:grid-cols-3 sm:px-6">
+        <div>
+          <p className="font-display text-xl font-semibold text-white">
+            Kelwim{' '}
+            <span className="font-sans text-sm font-normal tracking-[0.2em] text-white/60 uppercase">
+              Imóveis
+            </span>
+          </p>
+          <p className="mt-3 text-sm leading-relaxed">
+            Imobiliária de curadoria: imóveis selecionados, documentação
+            verificada e atendimento direto com o corretor.
+          </p>
+          <p className="mt-3 flex items-center gap-1.5 text-xs text-white/70">
+            <MapPin className="h-3.5 w-3.5 text-[#5EEAD4]" aria-hidden="true" />
+            <span>Balneário Camboriú - SC</span>
+          </p>
+          <p className="mt-1 text-xs text-white/55">Kelwim Longo · CRECI</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-6">
-          <BrokerContact variant="dark" />
+        <div>
+          <p className="mb-3 text-xs font-semibold tracking-[0.18em] text-white/60 uppercase">
+            Navegação
+          </p>
+          <ul className="space-y-2 text-sm">
+            <li>
+              <button
+                type="button"
+                onClick={() => onFilterPurpose?.('Venda')}
+                className="cursor-pointer transition-colors hover:text-white"
+              >
+                Comprar
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={() => onFilterPurpose?.('Aluguel')}
+                className="cursor-pointer transition-colors hover:text-white"
+              >
+                Alugar
+              </button>
+            </li>
+            <li>
+              <a
+                href="#como-funciona"
+                className="transition-colors hover:text-white"
+              >
+                Como funciona
+              </a>
+            </li>
+            <li>
+              <a href="#anuncie" className="transition-colors hover:text-white">
+                Anunciar
+              </a>
+            </li>
+          </ul>
+        </div>
 
-          <div className="flex items-center gap-3">
-            <a
-              href="https://facebook.com"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Facebook Kelwim Longo"
-              className="flex h-8 w-8 items-center justify-center rounded border border-white/70 text-white transition-colors hover:bg-white hover:text-black"
-            >
-              <FacebookIcon />
-            </a>
-            <a
-              href="https://instagram.com/kelwim_longo"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Instagram @kelwim_longo"
-              className="flex items-center gap-2 text-xs text-neutral-200 transition-colors hover:text-white"
-            >
-              <span className="flex h-8 w-8 items-center justify-center rounded border border-white/70 text-white transition-colors hover:bg-white hover:text-black">
+        <div>
+          <p className="mb-3 text-xs font-semibold tracking-[0.18em] text-white/60 uppercase">
+            Contato
+          </p>
+          <ul className="space-y-2.5 text-sm">
+            <li>
+              <a
+                href={BROKER_WHATSAPP_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 transition-colors hover:text-white"
+              >
+                <Phone className="h-4 w-4 text-[#5EEAD4]" aria-hidden="true" />
+                <span>(47) 99123-4561</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://instagram.com/kelwim_longo"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 transition-colors hover:text-white"
+              >
                 <InstagramIcon />
-              </span>
-              <span>@kelwim_longo</span>
-            </a>
-          </div>
+                <span>@kelwim_longo</span>
+              </a>
+            </li>
+          </ul>
         </div>
+      </div>
+
+      <div className="border-t border-white/10 py-5 text-center text-xs text-white/55">
+        © 2026 Kelwim Longo Imóveis. Todos os direitos reservados.
       </div>
     </footer>
   )

@@ -1,11 +1,15 @@
+import { ArrowRight } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { HeroSearch } from './components/HeroSearch'
+import { HowItWorks } from './components/HowItWorks'
 import { PropertyCard } from './components/PropertyCard'
 import { PropertyDetails } from './components/PropertyDetails'
+import { SellRentCta } from './components/SellRentCta'
+import { TrustStats } from './components/TrustStats'
 import { MOCK_PROPERTIES } from './data/properties'
-import type { Property, SearchCriteria } from './types/property'
+import type { Property, PropertyPurpose, SearchCriteria } from './types/property'
 import { filterProperties } from './utils/filterProperties'
 
 function getPropertyCodeFromPath(pathname: string): string | null {
@@ -42,11 +46,31 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  const scrollToListings = () => {
+    const section = document.getElementById('imoveis-destaque')
+    section?.scrollIntoView({ behavior: 'smooth' })
+  }
+
   const handleSearch = (nextCriteria: SearchCriteria) => {
     setCriteria(nextCriteria)
     if (selectedCode !== null) {
-      navigateToHome()
+      if (window.location.pathname !== '/') {
+        window.history.pushState({}, '', '/')
+      }
+      setSelectedCode(null)
     }
+    scrollToListings()
+  }
+
+  const handleFilterPurpose = (purpose: PropertyPurpose) => {
+    setCriteria((prev) => ({ ...prev, purpose }))
+    if (selectedCode !== null) {
+      if (window.location.pathname !== '/') {
+        window.history.pushState({}, '', '/')
+      }
+      setSelectedCode(null)
+    }
+    scrollToListings()
   }
 
   const selectedProperty = useMemo(() => {
@@ -63,68 +87,111 @@ export function App() {
     [criteria],
   )
 
+  const hasActiveFilters = Boolean(
+    criteria.purpose ||
+      criteria.type ||
+      criteria.locationQuery?.trim() ||
+      criteria.maxPrice,
+  )
+
   return (
-    <div className="flex min-h-screen flex-col bg-neutral-50">
-      <Header onNavigateHome={navigateToHome} />
+    <div className="flex min-h-screen flex-col bg-[#F7FAF9] text-[#0F2B28]">
+      <Header
+        onNavigateHome={navigateToHome}
+        onFilterPurpose={handleFilterPurpose}
+      />
 
       <main className="flex-1">
-        <HeroSearch onSearch={handleSearch} compact={selectedCode !== null} />
+        <HeroSearch
+          onSearch={handleSearch}
+          compact={selectedCode !== null}
+          selectedPurpose={criteria.purpose}
+        />
 
         {selectedCode !== null ? (
           selectedProperty ? (
             <PropertyDetails property={selectedProperty} />
           ) : (
             <div className="mx-auto max-w-5xl px-4 py-16 text-center sm:px-6">
-              <p className="text-base text-neutral-600">
+              <p className="text-base text-[#134E4A]/75">
                 Imóvel não encontrado.
               </p>
               <button
                 type="button"
                 onClick={navigateToHome}
-                className="mt-4 rounded-lg bg-[#0A66C2] px-4 py-2 text-sm font-medium text-white hover:bg-[#08529c]"
+                className="mt-4 cursor-pointer rounded-xl bg-[#0F766E] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0C5F5B]"
               >
                 Voltar para a página inicial
               </button>
             </div>
           )
         ) : (
-          <section
-            id="ultimas-novidades"
-            className="mx-auto max-w-6xl px-4 py-10 sm:px-6"
-          >
-            <h2 className="mb-8 text-center text-2xl font-medium text-neutral-900">
-              Últimas novidades
-            </h2>
+          <>
+            <TrustStats />
 
-            {filteredProperties.length === 0 ? (
-              <div className="rounded-xl border border-neutral-200 bg-white p-10 text-center shadow-sm">
-                <p className="text-base text-neutral-600">
-                  Nenhum imóvel encontrado para os filtros selecionados.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setCriteria({})}
-                  className="mt-4 rounded-lg bg-[#0A66C2] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#08529c]"
-                >
-                  Limpar filtros
-                </button>
+            <section
+              id="imoveis-destaque"
+              className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16"
+            >
+              <div className="mb-10 flex items-end justify-between gap-4">
+                <div>
+                  <p className="mb-2 text-xs font-semibold tracking-[0.18em] text-[#0F766E] uppercase">
+                    Últimas novidades
+                  </p>
+                  <h2 className="font-display text-3xl font-semibold text-[#134E4A] sm:text-4xl">
+                    Imóveis em destaque
+                  </h2>
+                </div>
+
+                {hasActiveFilters ? (
+                  <button
+                    type="button"
+                    onClick={() => setCriteria({})}
+                    className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-[#0F766E] transition-colors hover:text-[#0C5F5B]"
+                  >
+                    Ver todos
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                ) : (
+                  <span className="text-sm font-medium text-[#134E4A]/60">
+                    {filteredProperties.length} imóveis
+                  </span>
+                )}
               </div>
-            ) : (
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                {filteredProperties.map((property) => (
-                  <PropertyCard
-                    key={property.id}
-                    property={property}
-                    onSelect={navigateToProperty}
-                  />
-                ))}
-              </div>
-            )}
-          </section>
+
+              {filteredProperties.length === 0 ? (
+                <div className="rounded-2xl border border-[#134E4A]/10 bg-white p-10 text-center shadow-sm">
+                  <p className="text-base text-[#134E4A]/75">
+                    Nenhum imóvel encontrado para os filtros selecionados.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setCriteria({})}
+                    className="mt-4 cursor-pointer rounded-xl bg-[#0F766E] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0C5F5B]"
+                  >
+                    Limpar filtros
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {filteredProperties.map((property) => (
+                    <PropertyCard
+                      key={property.id}
+                      property={property}
+                      onSelect={navigateToProperty}
+                    />
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <HowItWorks />
+            <SellRentCta />
+          </>
         )}
       </main>
 
-      <Footer />
+      <Footer onFilterPurpose={handleFilterPurpose} />
     </div>
   )
 }

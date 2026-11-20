@@ -6,45 +6,81 @@ describe('App Home Page & Navigation', () => {
   beforeEach(() => {
     window.history.pushState({}, '', '/')
     window.scrollTo = vi.fn()
+    Element.prototype.scrollIntoView = vi.fn()
   })
 
-  it('renders header, hero search, Últimas novidades section, and footer', () => {
+  it('renders redesigned home sections, featured properties, and footer', () => {
     render(<App />)
 
-    expect(screen.getByText('Encontre seu imóvel')).toBeInTheDocument()
-    expect(screen.getByText('Anuncie seu imóvel')).toBeInTheDocument()
     expect(
-      screen.getByRole('heading', { name: 'Últimas novidades' }),
+      screen.getByRole('heading', { name: /O imóvel ideal/i }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Anúncios verificados')).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'Imóveis em destaque' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', {
+        name: 'Simples do primeiro contato à chave',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', {
+        name: 'Tem um imóvel para vender ou alugar?',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: /Entrar em contato/i }),
     ).toBeInTheDocument()
     expect(screen.getByText('@kelwim_longo')).toBeInTheDocument()
-    expect(screen.getByText('KL-101')).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', {
+        name: 'Casa com 3 quartos em Rio dos Cedros, no bairro Cruzeiro',
+      }),
+    ).toBeInTheDocument()
   })
 
   it('filters properties by location and allows clearing filters on empty state', () => {
     render(<App />)
 
-    const locationInput = screen.getByPlaceholderText('Digite a cidade ou bairro')
+    const locationInput = screen.getByPlaceholderText('Cidade ou bairro')
     fireEvent.change(locationInput, { target: { value: 'Itapema' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Encontrar imóvel' }))
+    fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
 
-    expect(screen.getByText('KL-107')).toBeInTheDocument()
-    expect(screen.queryByText('KL-101')).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', {
+        name: 'Apartamento mobiliado em Meia Praia, Itapema',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', {
+        name: 'Casa com 3 quartos em Rio dos Cedros, no bairro Cruzeiro',
+      }),
+    ).not.toBeInTheDocument()
 
     fireEvent.change(locationInput, { target: { value: 'Cidade Inexistente' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Encontrar imóvel' }))
+    fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
 
     expect(
       screen.getByText(/Nenhum imóvel encontrado/i),
     ).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Limpar filtros' }))
-    expect(screen.getByText('KL-101')).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', {
+        name: 'Casa com 3 quartos em Rio dos Cedros, no bairro Cruzeiro',
+      }),
+    ).toBeInTheDocument()
   })
 
   it('navigates to property details page when clicking a card and returns home via header', () => {
     render(<App />)
 
-    fireEvent.click(screen.getByText('KL-101'))
+    fireEvent.click(
+      screen.getByRole('heading', {
+        name: 'Casa com 3 quartos em Rio dos Cedros, no bairro Cruzeiro',
+      }),
+    )
 
     expect(window.location.pathname).toBe('/imovel/KL-101')
     expect(
@@ -56,10 +92,10 @@ describe('App Home Page & Navigation', () => {
       screen.getByRole('link', { name: 'Entrar em contato' }),
     ).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('link', { name: 'LOGO' }))
+    fireEvent.click(screen.getByRole('link', { name: /Kelwim\s*Imóveis/i }))
     expect(window.location.pathname).toBe('/')
     expect(
-      screen.getByRole('heading', { name: 'Últimas novidades' }),
+      screen.getByRole('heading', { name: 'Imóveis em destaque' }),
     ).toBeInTheDocument()
   })
 })

@@ -16,5 +16,8 @@ export function formatPrice(price: number, withDecimals = false): string {
 }
 
 export function formatArea(areaM2: number): string {
-  return `${areaM2.toFixed(2).replace('.', ',')}m²`
+  const value = Number.isInteger(areaM2)
+    ? String(areaM2)
+    : areaM2.toFixed(2).replace('.', ',')
+  return `${value} m²`
 }

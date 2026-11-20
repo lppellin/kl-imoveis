@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import type { Property } from '../types/property'
-import { filterProperties } from './filterProperties'
+import {
+  countActiveAdvancedFilters,
+  filterProperties,
+  getCatalogSearchOptions,
+  hasAnySearchCriteria,
+} from './filterProperties'
 
 const sampleProperties: Property[] = [
   {
@@ -13,9 +18,11 @@ const sampleProperties: Property[] = [
     city: 'Balneário Camboriú',
     state: 'SC',
     areaM2: 150,
+    suites: 1,
     bedrooms: 2,
     bathrooms: 1,
     parkingSpaces: 1,
+    furnishedStatus: 'Mobília parcial',
     price: 350000,
     images: ['https://example.com/1.jpg'],
   },
@@ -29,9 +36,11 @@ const sampleProperties: Property[] = [
     city: 'Itajaí',
     state: 'SC',
     areaM2: 95,
+    suites: 1,
     bedrooms: 3,
     bathrooms: 2,
     parkingSpaces: 2,
+    furnishedStatus: 'Mobiliado',
     price: 4500,
     images: ['https://example.com/2.jpg'],
   },
@@ -45,9 +54,11 @@ const sampleProperties: Property[] = [
     city: 'Balneário Camboriú',
     state: 'SC',
     areaM2: 240,
+    suites: 3,
     bedrooms: 4,
     bathrooms: 3,
     parkingSpaces: 3,
+    furnishedStatus: 'Sem mobília',
     price: 1850000,
     images: ['https://example.com/3.jpg'],
   },
@@ -71,18 +82,41 @@ describe('filterProperties', () => {
   })
 
   it('filters by city or neighborhood case-insensitively', () => {
-    expect(filterProperties(sampleProperties, { locationQuery: 'praia brava' })).toHaveLength(1)
-    expect(filterProperties(sampleProperties, { locationQuery: 'balneário' })).toHaveLength(2)
+    expect(
+      filterProperties(sampleProperties, { locationQuery: 'praia brava' }),
+    ).toHaveLength(1)
+    expect(
+      filterProperties(sampleProperties, { locationQuery: 'balneário' }),
+    ).toHaveLength(2)
   })
 
-  it('filters by minBedrooms and maxPrice', () => {
-    const result = filterProperties(sampleProperties, {
+  it('filters by structured city and optional neighborhood', () => {
+    expect(
+      filterProperties(sampleProperties, { city: 'balneário camboriú' }),
+    ).toHaveLength(2)
+    const exact = filterProperties(sampleProperties, {
+      city: 'Balneário Camboriú',
+      neighborhood: 'barra sul',
+    })
+    expect(exact).toHaveLength(1)
+    expect(exact[0].code).toBe('KL-103')
+  })
+
+  it('filters by minBedrooms, minSuites, minBathrooms, minParkingSpaces, area range, price range, and furnishedStatus', () => {
+    const byRoomsAndArea = filterProperties(sampleProperties, {
       purpose: 'Venda',
       minBedrooms: 3,
+      minSuites: 2,
+      minBathrooms: 3,
+      minParkingSpaces: 3,
+      minAreaM2: 200,
+      maxAreaM2: 300,
+      minPrice: 1000000,
       maxPrice: 2000000,
+      furnishedStatus: 'Sem mobília',
     })
-    expect(result).toHaveLength(1)
-    expect(result[0].code).toBe('KL-103')
+    expect(byRoomsAndArea).toHaveLength(1)
+    expect(byRoomsAndArea[0].code).toBe('KL-103')
   })
 
   it('filters by property code case-insensitively and ignores other filters when code is set', () => {
@@ -92,5 +126,59 @@ describe('filterProperties', () => {
     })
     expect(result).toHaveLength(1)
     expect(result[0].id).toBe('1')
+  })
+})
+
+describe('getCatalogSearchOptions', () => {
+  it('computes counts, sorted cities, city-scoped neighborhoods, and furnished statuses from properties', () => {
+    const options = getCatalogSearchOptions(
+      sampleProperties,
+      'Venda',
+      '',
+      'Balneário Camboriú',
+    )
+
+    expect(options.purposeCounts).toEqual({ Venda: 2, Aluguel: 1 })
+    expect(options.typeCounts).toEqual({
+      Casa: 1,
+      Apartamento: 0,
+      Cobertura: 1,
+      Terreno: 0,
+    })
+    expect(options.cities).toEqual(['Balneário Camboriú'])
+    expect(options.neighborhoods).toEqual(['Barra Sul', 'Centro'])
+    expect(options.furnishedStatuses).toEqual([
+      'Mobília parcial',
+      'Mobiliado',
+      'Sem mobília',
+    ])
+  })
+
+  it('falls back to all catalog cities when selected purpose/type has no matches', () => {
+    const options = getCatalogSearchOptions(
+      sampleProperties,
+      'Aluguel',
+      'Terreno',
+      '',
+    )
+    expect(options.cities).toEqual(['Balneário Camboriú', 'Itajaí'])
+    expect(options.neighborhoods).toEqual(['Barra Sul', 'Centro', 'Praia Brava'])
+  })
+})
+
+describe('criteria helpers', () => {
+  it('counts active advanced filters and detects active criteria', () => {
+    expect(countActiveAdvancedFilters({})).toBe(0)
+    expect(hasAnySearchCriteria({})).toBe(false)
+
+    const advanced = {
+      purpose: 'Venda' as const,
+      minBedrooms: 2,
+      minParkingSpaces: 1,
+      minAreaM2: 80,
+      code: 'KL-101',
+    }
+    expect(countActiveAdvancedFilters(advanced)).toBe(4)
+    expect(hasAnySearchCriteria(advanced)).toBe(true)
   })
 })

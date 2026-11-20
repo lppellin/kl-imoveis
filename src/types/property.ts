@@ -24,13 +24,23 @@ export interface Property {
   price: number
   images: string[]
   description?: string
+  isHidden?: boolean
 }
 
 export interface SearchCriteria {
   purpose?: PropertyPurpose | ''
   type?: PropertyType | ''
+  city?: string
+  neighborhood?: string
   locationQuery?: string
   minBedrooms?: number
+  minSuites?: number
+  minBathrooms?: number
+  minParkingSpaces?: number
+  minAreaM2?: number
+  maxAreaM2?: number
+  minPrice?: number
   maxPrice?: number
+  furnishedStatus?: string
   code?: string
 }

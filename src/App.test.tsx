@@ -91,6 +91,47 @@ describe('App Home Page & Navigation', () => {
     ).toBeInTheDocument()
   })
 
+  it('preserves price filters in step 3 after submitting a wizard search', () => {
+    render(<App />)
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Alugar.*Opções selecionadas/i }),
+    )
+    fireEvent.click(screen.getByRole('button', { name: /Apartamentos/i }))
+
+    fireEvent.change(screen.getByLabelText('Preço máximo'), {
+      target: { value: '4000' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
+
+    expect(
+      screen.getByRole('heading', {
+        name: 'Apartamento mobiliado em Meia Praia, Itapema',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', {
+        name: 'Apartamento para locação no bairro Pioneiros',
+      }),
+    ).not.toBeInTheDocument()
+
+    expect(screen.getByLabelText('Preço máximo')).toHaveValue('4000')
+
+    fireEvent.click(screen.getByRole('button', { name: /Mais filtros/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Aplicar filtros/i }))
+
+    expect(
+      screen.getByRole('heading', {
+        name: 'Apartamento mobiliado em Meia Praia, Itapema',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', {
+        name: 'Apartamento para locação no bairro Pioneiros',
+      }),
+    ).not.toBeInTheDocument()
+  })
+
   it('navigates to property details page when clicking a card and returns home via header', () => {
     render(<App />)
 

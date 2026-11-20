@@ -48,12 +48,15 @@ export function HeroSearch({
 
   if (selectedPurpose !== prevSelectedPurpose) {
     setPrevSelectedPurpose(selectedPurpose)
-    setDraft((prev) => ({
-      ...prev,
-      purpose: selectedPurpose ?? '',
-      minPrice: undefined,
-      maxPrice: undefined,
-    }))
+    const nextPurpose = selectedPurpose ?? ''
+    if (nextPurpose !== (draft.purpose ?? '')) {
+      setDraft((prev) => ({
+        ...prev,
+        purpose: nextPurpose,
+        minPrice: undefined,
+        maxPrice: undefined,
+      }))
+    }
     if (!compact && selectedPurpose && step === 1) {
       setStep(2)
     }

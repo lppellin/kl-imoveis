@@ -113,4 +113,60 @@ describe('HeroSearch', () => {
 
     expect(screen.getByText(/Passo 1 de 3/i)).toBeInTheDocument()
   })
+
+  it('preserves min/max price when selectedPurpose echoes wizard choice, but clears price on external purpose switch', () => {
+    const onSearch = vi.fn()
+    const { rerender } = render(
+      <HeroSearch
+        properties={MOCK_PROPERTIES}
+        onSearch={onSearch}
+        selectedPurpose={undefined}
+        activeCriteria={{}}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: /Alugar/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Apartamentos/i }))
+    fireEvent.change(screen.getByLabelText('Preço mínimo'), {
+      target: { value: '2000' },
+    })
+    fireEvent.change(screen.getByLabelText('Preço máximo'), {
+      target: { value: '4000' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
+
+    const submitted = onSearch.mock.calls[0][0]
+    rerender(
+      <HeroSearch
+        properties={MOCK_PROPERTIES}
+        onSearch={onSearch}
+        selectedPurpose="Aluguel"
+        activeCriteria={submitted}
+      />,
+    )
+
+    expect(screen.getByLabelText('Preço mínimo')).toHaveValue('2000')
+    expect(screen.getByLabelText('Preço máximo')).toHaveValue('4000')
+
+    fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
+    expect(onSearch).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        purpose: 'Aluguel',
+        minPrice: 2000,
+        maxPrice: 4000,
+      }),
+    )
+
+    rerender(
+      <HeroSearch
+        properties={MOCK_PROPERTIES}
+        onSearch={onSearch}
+        selectedPurpose="Venda"
+        activeCriteria={{ ...submitted, purpose: 'Venda' }}
+      />,
+    )
+
+    expect(screen.getByLabelText('Preço mínimo')).toHaveValue('')
+    expect(screen.getByLabelText('Preço máximo')).toHaveValue('')
+  })
 })

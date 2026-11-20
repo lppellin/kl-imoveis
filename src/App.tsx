@@ -154,7 +154,13 @@ export function App() {
   }
 
   const handleFilterPurpose = (purpose: PropertyPurpose) => {
-    setCriteria((prev) => ({ ...prev, purpose }))
+    setCriteria((prev) => ({
+      ...prev,
+      purpose,
+      minPrice: undefined,
+      maxPrice: undefined,
+      code: undefined,
+    }))
     if (route.view !== 'home') {
       navigateToHome()
       return

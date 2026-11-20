@@ -7,7 +7,10 @@ import {
 } from 'lucide-react'
 import type { FormEvent } from 'react'
 import type { PropertyPurpose, SearchCriteria } from '../../types/property'
-import type { CatalogSearchOptions } from '../../utils/filterProperties'
+import {
+  parseOptionalNumber,
+  type CatalogSearchOptions,
+} from '../../utils/filterProperties'
 
 interface SearchFilterBarProps {
   criteria: SearchCriteria
@@ -32,13 +35,6 @@ const RENT_PRESETS = [
   { label: 'Até R$ 5.000', maxPrice: 5000 },
   { label: 'Até R$ 8.000', maxPrice: 8000 },
 ]
-
-export function parseOptionalNumber(raw: string): number | undefined {
-  const digits = raw.replace(/\D/g, '')
-  if (!digits) return undefined
-  const parsed = Number(digits)
-  return parsed > 0 ? parsed : undefined
-}
 
 export function SearchFilterBar({
   criteria,
@@ -140,6 +136,7 @@ export function SearchFilterBar({
               <button
                 key={preset.maxPrice}
                 type="button"
+                aria-pressed={isActive}
                 onClick={() =>
                   onChangeCriteria({
                     minPrice: undefined,

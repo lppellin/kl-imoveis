@@ -56,6 +56,7 @@ export function HeroSearch({
         minPrice: undefined,
         maxPrice: undefined,
       }))
+      setShowAdvanced(false)
     }
     if (!compact && selectedPurpose && step === 1) {
       setStep(2)
@@ -89,6 +90,30 @@ export function HeroSearch({
       ),
     [properties, draft.purpose, draft.type, draft.city],
   )
+
+  if (properties.length > 0) {
+    const effectiveCity =
+      draft.city && !options.cities.includes(draft.city)
+        ? ''
+        : (draft.city ?? '')
+    const effectiveNeighborhood =
+      draft.neighborhood &&
+      (!options.neighborhoods.includes(draft.neighborhood) ||
+        (draft.city && !effectiveCity))
+        ? ''
+        : (draft.neighborhood ?? '')
+
+    if (
+      (draft.city ?? '') !== effectiveCity ||
+      (draft.neighborhood ?? '') !== effectiveNeighborhood
+    ) {
+      setDraft((prev) => ({
+        ...prev,
+        city: effectiveCity,
+        neighborhood: effectiveNeighborhood,
+      }))
+    }
+  }
 
   const previewCount = useMemo(
     () => filterProperties(properties, draft).length,

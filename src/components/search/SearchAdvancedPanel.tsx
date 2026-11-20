@@ -1,5 +1,5 @@
 import type { PropertyType, SearchCriteria } from '../../types/property'
-import { parseOptionalNumber } from './SearchFilterBar'
+import { parseOptionalNumber } from '../../utils/filterProperties'
 
 interface SearchAdvancedPanelProps {
   criteria: SearchCriteria
@@ -47,6 +47,7 @@ function renderChipGroup(
               key={val}
               type="button"
               aria-label={ariaLabel}
+              aria-pressed={isSelected}
               onClick={() => onSelect(val === 0 ? undefined : val)}
               className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                 isSelected
@@ -85,6 +86,7 @@ export function SearchAdvancedPanel({
                 <button
                   key={opt.label}
                   type="button"
+                  aria-pressed={isSelected}
                   onClick={() => onChangeCriteria({ type: opt.value })}
                   className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                     isSelected
@@ -173,6 +175,7 @@ export function SearchAdvancedPanel({
             <div className="flex flex-wrap gap-1.5">
               <button
                 type="button"
+                aria-pressed={!criteria.furnishedStatus}
                 onClick={() => onChangeCriteria({ furnishedStatus: '' })}
                 className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                   !criteria.furnishedStatus
@@ -188,6 +191,7 @@ export function SearchAdvancedPanel({
                   <button
                     key={status}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => onChangeCriteria({ furnishedStatus: status })}
                     className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                       isSelected

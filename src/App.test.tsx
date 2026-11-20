@@ -132,6 +132,42 @@ describe('App Home Page & Navigation', () => {
     ).not.toBeInTheDocument()
   })
 
+  it('clears maxPrice and code when switching purpose via header Comprar after filtering Aluguel', () => {
+    render(<App />)
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Alugar.*Opções selecionadas/i }),
+    )
+    fireEvent.click(screen.getByRole('button', { name: /Apartamentos/i }))
+    fireEvent.change(screen.getByLabelText('Preço máximo'), {
+      target: { value: '4000' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
+
+    expect(
+      screen.getByRole('heading', {
+        name: 'Apartamento mobiliado em Meia Praia, Itapema',
+      }),
+    ).toBeInTheDocument()
+
+    const mainNav = screen.getByRole('navigation', {
+      name: 'Navegação principal',
+    })
+    fireEvent.click(within(mainNav).getByRole('button', { name: 'Comprar' }))
+
+    expect(
+      screen.getByRole('heading', {
+        name: 'Apartamento com 3 quartos em Balneário Camboriú, no Centro',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', {
+        name: 'Apartamento mobiliado em Meia Praia, Itapema',
+      }),
+    ).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Preço máximo')).toHaveValue('')
+  })
+
   it('navigates to property details page when clicking a card and returns home via header', () => {
     render(<App />)
 

@@ -23,6 +23,16 @@ function uniqueSorted(values: Iterable<string>): string[] {
 }
 
 /**
+ * Parses an optional positive integer from user numeric input.
+ */
+export function parseOptionalNumber(raw: string): number | undefined {
+  const digits = raw.replace(/\D/g, '')
+  if (!digits) return undefined
+  const parsed = Number(digits)
+  return parsed > 0 ? parsed : undefined
+}
+
+/**
  * Filters properties by code (when provided) or by search criteria.
  */
 export function filterProperties(
@@ -32,7 +42,7 @@ export function filterProperties(
   const normalizedCode = criteria.code?.trim().toLowerCase()
   if (normalizedCode) {
     return properties.filter(
-      (property) => property.code.toLowerCase() === normalizedCode,
+      (property) => property.code.trim().toLowerCase() === normalizedCode,
     )
   }
 

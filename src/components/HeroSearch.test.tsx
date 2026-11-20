@@ -157,6 +157,9 @@ describe('HeroSearch', () => {
       }),
     )
 
+    fireEvent.click(screen.getByRole('button', { name: /Mais filtros/i }))
+    expect(screen.getByLabelText('Código do imóvel')).toBeInTheDocument()
+
     rerender(
       <HeroSearch
         properties={MOCK_PROPERTIES}
@@ -168,5 +171,42 @@ describe('HeroSearch', () => {
 
     expect(screen.getByLabelText('Preço mínimo')).toHaveValue('')
     expect(screen.getByLabelText('Preço máximo')).toHaveValue('')
+    expect(screen.queryByLabelText('Código do imóvel')).not.toBeInTheDocument()
+  })
+
+  it('clears stale city and neighborhood when switching type in Mais filtros narrows catalog options', () => {
+    const onSearch = vi.fn()
+    render(<HeroSearch properties={MOCK_PROPERTIES} onSearch={onSearch} />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Comprar/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Casas/i }))
+
+    fireEvent.change(screen.getByLabelText('Cidade'), {
+      target: { value: 'Rio dos Cedros' },
+    })
+    fireEvent.change(screen.getByLabelText('Bairro (opcional)'), {
+      target: { value: 'Cruzeiro' },
+    })
+    expect(screen.getByLabelText('Cidade')).toHaveValue('Rio dos Cedros')
+    expect(screen.getByLabelText('Bairro (opcional)')).toHaveValue('Cruzeiro')
+
+    fireEvent.click(screen.getByRole('button', { name: /Mais filtros/i }))
+    expect(screen.getByText('1 imóvel encontrado')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Apartamento' }))
+
+    expect(screen.getByLabelText('Cidade')).toHaveValue('')
+    expect(screen.getByLabelText('Bairro (opcional)')).toHaveValue('')
+    expect(screen.getByText('1 imóvel encontrado')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
+    expect(onSearch).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        purpose: 'Venda',
+        type: 'Apartamento',
+        city: '',
+        neighborhood: '',
+      }),
+    )
   })
 })

@@ -84,7 +84,9 @@ describe('SearchFilterBar', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Casa' }))
     expect(onEditStep).toHaveBeenCalledWith(2)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Até R$ 1 mi' }))
+    const presetOneMillion = screen.getByRole('button', { name: 'Até R$ 1 mi' })
+    expect(presetOneMillion).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(presetOneMillion)
     expect(onChangeCriteria).toHaveBeenCalledWith({
       minPrice: undefined,
       maxPrice: 1000000,
@@ -92,7 +94,7 @@ describe('SearchFilterBar', () => {
 
     rerender(
       <SearchFilterBar
-        criteria={{ purpose: 'Venda', type: 'Casa' }}
+        criteria={{ purpose: 'Venda', type: 'Casa', maxPrice: 1000000 }}
         options={mockOptions}
         compact={true}
         showAdvanced={false}
@@ -103,6 +105,14 @@ describe('SearchFilterBar', () => {
         onSubmit={vi.fn()}
       />,
     )
+
+    expect(screen.getByRole('button', { name: 'Até R$ 1 mi' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(
+      screen.getByRole('button', { name: 'Até R$ 500 mil' }),
+    ).toHaveAttribute('aria-pressed', 'false')
 
     fireEvent.click(screen.getByRole('tab', { name: 'Alugar' }))
     expect(onChangeCriteria).toHaveBeenCalledWith({
@@ -119,7 +129,7 @@ describe('SearchAdvancedPanel', () => {
     const onClearAdvanced = vi.fn()
     const onApply = vi.fn()
 
-    render(
+    const { rerender } = render(
       <SearchAdvancedPanel
         criteria={{ purpose: 'Venda', type: 'Casa' }}
         furnishedStatuses={mockOptions.furnishedStatuses}
@@ -131,6 +141,22 @@ describe('SearchAdvancedPanel', () => {
     )
 
     expect(screen.getByText('3 imóveis encontrados')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Casa' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.getByRole('button', { name: '3+ quartos' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+    expect(screen.getByRole('button', { name: 'Mobiliado' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+    expect(screen.getByRole('button', { name: 'Qualquer' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
 
     fireEvent.click(screen.getByRole('button', { name: 'Cobertura' }))
     expect(onChangeCriteria).toHaveBeenCalledWith({ type: 'Cobertura' })
@@ -150,6 +176,43 @@ describe('SearchAdvancedPanel', () => {
     expect(onChangeCriteria).toHaveBeenCalledWith({
       furnishedStatus: 'Mobiliado',
     })
+
+    rerender(
+      <SearchAdvancedPanel
+        criteria={{
+          purpose: 'Venda',
+          type: 'Cobertura',
+          minBedrooms: 3,
+          furnishedStatus: 'Mobiliado',
+        }}
+        furnishedStatuses={mockOptions.furnishedStatuses}
+        previewCount={1}
+        onChangeCriteria={onChangeCriteria}
+        onClearAdvanced={onClearAdvanced}
+        onApply={onApply}
+      />,
+    )
+
+    expect(screen.getByRole('button', { name: 'Cobertura' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.getByRole('button', { name: 'Casa' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+    expect(screen.getByRole('button', { name: '3+ quartos' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.getByRole('button', { name: 'Mobiliado' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.getByRole('button', { name: 'Qualquer' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
 
     fireEvent.change(screen.getByLabelText('Código do imóvel'), {
       target: { value: 'KL-101' },

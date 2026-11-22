@@ -1,0 +1,149 @@
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { Property } from '../types/property'
+import { PropertyCard } from './PropertyCard'
+
+const MAX_FEATURED_PROPERTIES = 6
+
+export interface FeaturedPropertiesCarouselProps {
+  properties: Property[]
+  isLoading?: boolean
+  loadError?: string | null
+  favoriteIdSet: Set<string>
+  onSelectProperty: (property: Property) => void
+  onToggleFavorite: (property: Property) => void
+  onViewAll: () => void
+}
+
+export function FeaturedPropertiesCarousel({
+  properties,
+  isLoading = false,
+  loadError = null,
+  favoriteIdSet,
+  onSelectProperty,
+  onToggleFavorite,
+  onViewAll,
+}: FeaturedPropertiesCarouselProps) {
+  const featured = properties.slice(0, MAX_FEATURED_PROPERTIES)
+  const trackRef = useRef<HTMLDivElement>(null)
+  const [canScrollPrev, setCanScrollPrev] = useState(false)
+  const [canScrollNext, setCanScrollNext] = useState(featured.length > 1)
+
+  const syncScrollState = useCallback(() => {
+    const track = trackRef.current
+    if (!track) return
+    const { scrollLeft, clientWidth, scrollWidth } = track
+    if (scrollWidth <= 0 || clientWidth <= 0) {
+      setCanScrollPrev(false)
+      setCanScrollNext(featured.length > 1)
+      return
+    }
+    setCanScrollPrev(scrollLeft > 4)
+    setCanScrollNext(scrollLeft + clientWidth < scrollWidth - 4)
+  }, [featured.length])
+
+  useEffect(() => {
+    syncScrollState()
+    const track = trackRef.current
+    if (!track || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(syncScrollState)
+    observer.observe(track)
+    return () => observer.disconnect()
+  }, [syncScrollState])
+
+  const scrollPage = (direction: -1 | 1) => {
+    const track = trackRef.current
+    if (!track) return
+    const step = track.clientWidth > 0 ? track.clientWidth : 320
+    track.scrollBy({ left: direction * step, behavior: 'smooth' })
+  }
+
+  return (
+    <section
+      id="imoveis-destaque"
+      className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16"
+    >
+      <div className="mb-8 flex items-end justify-between gap-4">
+        <div>
+          <p className="mb-2 text-xs font-semibold tracking-[0.18em] text-[#7C4A06] uppercase">
+            Últimas novidades
+          </p>
+          <h2 className="font-display text-3xl font-semibold text-[#1F1810] sm:text-4xl">
+            Imóveis em destaque
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          onClick={onViewAll}
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#7C4A06]/25 bg-white px-4 py-2 text-sm font-semibold text-[#7C4A06] shadow-xs transition-colors hover:border-[#7C4A06] hover:bg-[#7C4A06] hover:text-white"
+        >
+          Ver mais
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
+
+      {isLoading ? (
+        <div className="rounded-2xl border border-[#1F1810]/10 bg-white p-10 text-center text-sm text-[#1F1810]/70 shadow-sm">
+          Carregando imóveis...
+        </div>
+      ) : loadError ? (
+        <div
+          role="alert"
+          className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-sm text-red-700"
+        >
+          {loadError}
+        </div>
+      ) : featured.length === 0 ? (
+        <div className="rounded-2xl border border-[#1F1810]/10 bg-white p-10 text-center shadow-sm">
+          <p className="text-base text-[#1F1810]/75">
+            Nenhum imóvel disponível no momento.
+          </p>
+        </div>
+      ) : (
+        <div className="relative">
+          <button
+            type="button"
+            aria-label="Imóveis anteriores"
+            disabled={!canScrollPrev}
+            onClick={() => scrollPage(-1)}
+            className="absolute top-1/2 -left-3 z-10 hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#1F1810]/15 bg-white/95 text-[#1F1810] shadow-lg backdrop-blur transition-all hover:bg-[#7C4A06] hover:text-white disabled:pointer-events-none disabled:opacity-0 sm:inline-flex"
+          >
+            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+          </button>
+
+          <div
+            ref={trackRef}
+            data-testid="featured-carousel-track"
+            onScroll={syncScrollState}
+            className="scrollbar-none flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-2"
+          >
+            {featured.map((property) => (
+              <div
+                key={property.id}
+                className="w-[85%] shrink-0 snap-start sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]"
+              >
+                <PropertyCard
+                  property={property}
+                  onSelect={onSelectProperty}
+                  isSaved={favoriteIdSet.has(property.id)}
+                  onToggleFavorite={onToggleFavorite}
+                />
+              </div>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            aria-label="Próximos imóveis"
+            disabled={!canScrollNext}
+            onClick={() => scrollPage(1)}
+            className="absolute top-1/2 -right-3 z-10 hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#1F1810]/15 bg-white/95 text-[#1F1810] shadow-lg backdrop-blur transition-all hover:bg-[#7C4A06] hover:text-white disabled:pointer-events-none disabled:opacity-0 sm:inline-flex"
+          >
+            <ChevronRight className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+    </section>
+  )
+}

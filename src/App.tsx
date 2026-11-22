@@ -370,10 +370,12 @@ export function App() {
                 </div>
 
                 <div className="flex items-center gap-4">
-                  <span className="text-sm font-medium text-[#1F1810]/60">
-                    {filteredProperties.length}{' '}
-                    {filteredProperties.length === 1 ? 'imóvel' : 'imóveis'}
-                  </span>
+                  {!isLoading && !loadError && (
+                    <span className="text-sm font-medium text-[#1F1810]/60">
+                      {filteredProperties.length}{' '}
+                      {filteredProperties.length === 1 ? 'imóvel' : 'imóveis'}
+                    </span>
+                  )}
                   {hasActiveFilters && filteredProperties.length > 0 && (
                     <button
                       type="button"

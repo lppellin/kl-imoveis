@@ -45,13 +45,14 @@ export function FeaturedPropertiesCarousel({
   }, [featured.length])
 
   useEffect(() => {
+    if (isLoading || loadError) return
     syncScrollState()
     const track = trackRef.current
     if (!track || typeof ResizeObserver === 'undefined') return
     const observer = new ResizeObserver(syncScrollState)
     observer.observe(track)
     return () => observer.disconnect()
-  }, [syncScrollState])
+  }, [syncScrollState, isLoading, loadError])
 
   const scrollPage = (direction: -1 | 1) => {
     const track = trackRef.current

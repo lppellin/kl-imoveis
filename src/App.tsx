@@ -72,6 +72,7 @@ export function App() {
   const [route, setRoute] = useState<AppRoute>(() =>
     parseRoute(window.location.pathname, window.location.search),
   )
+  const [pendingSectionId, setPendingSectionId] = useState<string | null>(null)
   const [properties, setProperties] = useState<Property[]>(() =>
     isSupabaseConfigured() ? [] : getFallbackPropertiesSnapshot(),
   )
@@ -136,6 +137,15 @@ export function App() {
     }
   }, [])
 
+  useEffect(() => {
+    if (route.view !== 'home' || !pendingSectionId) return
+    document
+      .getElementById(pendingSectionId)
+      ?.scrollIntoView({ behavior: 'smooth' })
+    // oxlint-disable-next-line react/set-state-in-effect -- consume one-shot post-commit scroll target
+    setPendingSectionId(null)
+  }, [route.view, pendingSectionId])
+
   const navigateToHome = () => {
     if (`${window.location.pathname}${window.location.search}` !== '/') {
       window.history.pushState({}, '', '/')
@@ -170,20 +180,17 @@ export function App() {
   }
 
   const navigateToSection = (sectionId: string) => {
-    const scrollToTarget = () => {
-      document
-        .getElementById(sectionId)
-        ?.scrollIntoView({ behavior: 'smooth' })
-    }
     if (route.view !== 'home') {
       if (`${window.location.pathname}${window.location.search}` !== '/') {
         window.history.pushState({}, '', '/')
       }
+      setPendingSectionId(sectionId)
       setRoute({ view: 'home' })
-      window.setTimeout(scrollToTarget, 0)
       return
     }
-    scrollToTarget()
+    document
+      .getElementById(sectionId)
+      ?.scrollIntoView({ behavior: 'smooth' })
   }
 
   const handleToggleFavorite = (property: Property) => {

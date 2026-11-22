@@ -302,7 +302,7 @@ describe('App Home Page & Navigation', () => {
     ).toBeInTheDocument()
   })
 
-  it('navigates home and scrolls to target section when clicking anchor links off-home', async () => {
+  it('navigates home and scrolls to target section when clicking anchor links off-home', () => {
     window.history.pushState({}, '', '/imoveis')
     render(<App />)
 
@@ -319,9 +319,17 @@ describe('App Home Page & Navigation', () => {
         name: 'Simples do primeiro contato à chave',
       }),
     ).toBeInTheDocument()
-    await waitFor(() =>
-      expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(1),
-    )
+    const howItWorksSection = document.getElementById('como-funciona')
+    expect(howItWorksSection).not.toBeNull()
+    if (!howItWorksSection) {
+      throw new Error('#como-funciona section should be mounted')
+    }
+    const scrollIntoViewMock = vi.mocked(Element.prototype.scrollIntoView)
+    expect(howItWorksSection.scrollIntoView).toHaveBeenCalled()
+    expect(scrollIntoViewMock.mock.contexts[0]).toBe(howItWorksSection)
+    expect(scrollIntoViewMock).toHaveBeenNthCalledWith(1, {
+      behavior: 'smooth',
+    })
 
     fireEvent.click(within(mainNav).getByRole('button', { name: 'Favoritos' }))
     expect(window.location.pathname).toBe('/favoritos')
@@ -330,9 +338,16 @@ describe('App Home Page & Navigation', () => {
     fireEvent.click(within(footer).getByRole('link', { name: 'Anunciar' }))
 
     expect(window.location.pathname).toBe('/')
-    await waitFor(() =>
-      expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(2),
-    )
+    const sellRentSection = document.getElementById('anuncie')
+    expect(sellRentSection).not.toBeNull()
+    if (!sellRentSection) {
+      throw new Error('#anuncie section should be mounted')
+    }
+    expect(sellRentSection.scrollIntoView).toHaveBeenCalledTimes(2)
+    expect(scrollIntoViewMock.mock.contexts[1]).toBe(sellRentSection)
+    expect(scrollIntoViewMock).toHaveBeenNthCalledWith(2, {
+      behavior: 'smooth',
+    })
   })
 
   it('navigates to property details page when clicking a card and returns home via header', () => {

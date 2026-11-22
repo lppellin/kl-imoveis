@@ -153,4 +153,42 @@ describe('FeaturedPropertiesCarousel', () => {
     fireEvent.click(screen.getAllByRole('article')[0])
     expect(onSelectProperty).toHaveBeenCalledWith(first)
   })
+
+  it('excludes hidden properties and still renders up to 6 visible properties', () => {
+    const mixedProperties = MOCK_PROPERTIES.map((property, index) =>
+      index === 0 || index === 2 ? { ...property, isHidden: true } : property,
+    )
+
+    render(
+      <FeaturedPropertiesCarousel
+        properties={mixedProperties}
+        favoriteIdSet={new Set()}
+        onSelectProperty={vi.fn()}
+        onToggleFavorite={vi.fn()}
+        onViewAll={vi.fn()}
+      />,
+    )
+
+    expect(screen.getAllByRole('article')).toHaveLength(6)
+    expect(
+      screen.queryByRole('heading', {
+        name: 'Casa com 3 quartos em Rio dos Cedros, no bairro Cruzeiro',
+      }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', {
+        name: 'Casa em condomínio na Praia Brava, Itajaí',
+      }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', {
+        name: 'Apartamento mobiliado em Meia Praia, Itapema',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', {
+        name: 'Casa com 3 quartos no bairro Ariribá, Balneário Camboriú',
+      }),
+    ).toBeInTheDocument()
+  })
 })

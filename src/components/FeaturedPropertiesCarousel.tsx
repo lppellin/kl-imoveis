@@ -24,7 +24,9 @@ export function FeaturedPropertiesCarousel({
   onToggleFavorite,
   onViewAll,
 }: FeaturedPropertiesCarouselProps) {
-  const featured = properties.slice(0, MAX_FEATURED_PROPERTIES)
+  const featured = properties
+    .filter((property) => !property.isHidden)
+    .slice(0, MAX_FEATURED_PROPERTIES)
   const trackRef = useRef<HTMLDivElement>(null)
   const [canScrollPrev, setCanScrollPrev] = useState(false)
   const [canScrollNext, setCanScrollNext] = useState(featured.length > 1)
@@ -116,12 +118,12 @@ export function FeaturedPropertiesCarousel({
             ref={trackRef}
             data-testid="featured-carousel-track"
             onScroll={syncScrollState}
-            className="scrollbar-none flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-2"
+            className="scrollbar-none flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pt-1.5 pb-2"
           >
             {featured.map((property) => (
               <div
                 key={property.id}
-                className="w-[85%] shrink-0 snap-start sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]"
+                className="flex w-[85%] shrink-0 snap-start sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)] [&>article]:w-full"
               >
                 <PropertyCard
                   property={property}

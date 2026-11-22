@@ -13,6 +13,7 @@ import {
   getCatalogSearchOptions,
   hasAnySearchCriteria,
 } from '../utils/filterProperties'
+import { areSearchCriteriaEqual } from '../utils/searchQueryParams'
 import { SearchAdvancedPanel } from './search/SearchAdvancedPanel'
 import { SearchFilterBar } from './search/SearchFilterBar'
 import { SearchWizardCards } from './search/SearchWizardCards'
@@ -35,9 +36,14 @@ export function HeroSearch({
   activeCriteria,
 }: HeroSearchProps) {
   const [step, setStep] = useState<WizardStep>(() => (compact ? 3 : 1))
-  const [draft, setDraft] = useState<SearchCriteria>(() => ({
-    purpose: selectedPurpose ?? '',
-  }))
+  const [draft, setDraft] = useState<SearchCriteria>(() =>
+    activeCriteria
+      ? {
+          ...activeCriteria,
+          purpose: activeCriteria.purpose ?? selectedPurpose ?? '',
+        }
+      : { purpose: selectedPurpose ?? '' },
+  )
   const [showAdvanced, setShowAdvanced] = useState(false)
   const [prevSelectedPurpose, setPrevSelectedPurpose] = useState(selectedPurpose)
   const [prevActiveCriteria, setPrevActiveCriteria] = useState(activeCriteria)
@@ -46,10 +52,48 @@ export function HeroSearch({
     setStep(3)
   }
 
-  if (selectedPurpose !== prevSelectedPurpose) {
-    setPrevSelectedPurpose(selectedPurpose)
+  const purposeChanged = selectedPurpose !== prevSelectedPurpose
+  const criteriaChanged = !areSearchCriteriaEqual(
+    activeCriteria,
+    prevActiveCriteria,
+  )
+
+  if (purposeChanged || criteriaChanged) {
     const nextPurpose = selectedPurpose ?? ''
-    if (nextPurpose !== (draft.purpose ?? '')) {
+    const switchedPurposeAwayFromDraft =
+      purposeChanged && nextPurpose !== (draft.purpose ?? '')
+
+    if (purposeChanged) {
+      setPrevSelectedPurpose(selectedPurpose)
+    }
+    if (criteriaChanged) {
+      setPrevActiveCriteria(activeCriteria)
+    }
+
+    if (criteriaChanged) {
+      const nextDraft: SearchCriteria = activeCriteria
+        ? { ...activeCriteria }
+        : {}
+      if (switchedPurposeAwayFromDraft) {
+        nextDraft.purpose = nextPurpose
+        nextDraft.minPrice = undefined
+        nextDraft.maxPrice = undefined
+        setShowAdvanced(false)
+      }
+      setDraft(nextDraft)
+
+      const hasActive = activeCriteria
+        ? hasAnySearchCriteria(activeCriteria)
+        : false
+      if (!hasActive) {
+        setShowAdvanced(false)
+        if (!compact) {
+          setStep(1)
+        }
+      } else if (!compact && selectedPurpose && step === 1) {
+        setStep(2)
+      }
+    } else if (switchedPurposeAwayFromDraft) {
       setDraft((prev) => ({
         ...prev,
         purpose: nextPurpose,
@@ -57,25 +101,8 @@ export function HeroSearch({
         maxPrice: undefined,
       }))
       setShowAdvanced(false)
-    }
-    if (!compact && selectedPurpose && step === 1) {
-      setStep(2)
-    }
-  }
-
-  if (activeCriteria !== prevActiveCriteria) {
-    const hadActive = prevActiveCriteria
-      ? hasAnySearchCriteria(prevActiveCriteria)
-      : false
-    const hasActive = activeCriteria
-      ? hasAnySearchCriteria(activeCriteria)
-      : false
-    setPrevActiveCriteria(activeCriteria)
-    if (hadActive && !hasActive) {
-      setDraft({})
-      setShowAdvanced(false)
-      if (!compact) {
-        setStep(1)
+      if (!compact && selectedPurpose && step === 1) {
+        setStep(2)
       }
     }
   }

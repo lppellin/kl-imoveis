@@ -209,4 +209,40 @@ describe('HeroSearch', () => {
       }),
     )
   })
+
+  it('initializes compact filter bar from activeCriteria and syncs when activeCriteria changes externally', () => {
+    const onSearch = vi.fn()
+    const { rerender } = render(
+      <HeroSearch
+        properties={MOCK_PROPERTIES}
+        onSearch={onSearch}
+        compact
+        selectedPurpose="Aluguel"
+        activeCriteria={{
+          purpose: 'Aluguel',
+          city: 'Itapema',
+          maxPrice: 5000,
+        }}
+      />,
+    )
+
+    expect(screen.getByLabelText('Cidade')).toHaveValue('Itapema')
+    expect(screen.getByLabelText('Preço máximo')).toHaveValue('5000')
+
+    rerender(
+      <HeroSearch
+        properties={MOCK_PROPERTIES}
+        onSearch={onSearch}
+        compact
+        selectedPurpose="Venda"
+        activeCriteria={{
+          purpose: 'Venda',
+          city: 'Balneário Camboriú',
+        }}
+      />,
+    )
+
+    expect(screen.getByLabelText('Cidade')).toHaveValue('Balneário Camboriú')
+    expect(screen.getByLabelText('Preço máximo')).toHaveValue('')
+  })
 })

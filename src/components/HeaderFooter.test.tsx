@@ -7,11 +7,13 @@ describe('Header', () => {
   it('renders brand, navigation links, and WhatsApp CTA', () => {
     const onNavigateHome = vi.fn()
     const onFilterPurpose = vi.fn()
+    const onNavigateFavorites = vi.fn()
 
     render(
       <Header
         onNavigateHome={onNavigateHome}
         onFilterPurpose={onFilterPurpose}
+        onNavigateFavorites={onNavigateFavorites}
       />,
     )
 
@@ -35,6 +37,18 @@ describe('Header', () => {
       '#anuncie',
     )
 
+    fireEvent.click(screen.getByRole('button', { name: 'Favoritos' }))
+    expect(onNavigateFavorites).toHaveBeenCalledTimes(1)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir menu' }))
+    const mobileFavButtons = screen.getAllByRole('button', { name: 'Favoritos' })
+    expect(mobileFavButtons).toHaveLength(2)
+    fireEvent.click(mobileFavButtons[1])
+    expect(onNavigateFavorites).toHaveBeenCalledTimes(2)
+    expect(
+      screen.queryByRole('navigation', { name: 'Menu mobile' }),
+    ).not.toBeInTheDocument()
+
     const cta = screen.getByRole('link', { name: /Fale com a gente/i })
     expect(cta).toHaveAttribute(
       'href',
@@ -46,7 +60,13 @@ describe('Header', () => {
 describe('Footer', () => {
   it('renders brand summary, navigation, and real contact details', () => {
     const onFilterPurpose = vi.fn()
-    render(<Footer onFilterPurpose={onFilterPurpose} />)
+    const onNavigateFavorites = vi.fn()
+    render(
+      <Footer
+        onFilterPurpose={onFilterPurpose}
+        onNavigateFavorites={onNavigateFavorites}
+      />,
+    )
 
     expect(screen.getByText('Balneário Camboriú - SC')).toBeInTheDocument()
     expect(screen.getByText(/CRECI/i)).toBeInTheDocument()
@@ -55,5 +75,45 @@ describe('Footer', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Comprar' }))
     expect(onFilterPurpose).toHaveBeenCalledWith('Venda')
+
+    const navLabels = Array.from(
+      screen.getByText('Navegação').parentElement?.querySelectorAll('li') ?? [],
+    ).map((li) => li.textContent?.trim())
+    expect(navLabels).toEqual([
+      'Comprar',
+      'Alugar',
+      'Como funciona',
+      'Anunciar',
+      'Favoritos',
+    ])
+
+    fireEvent.click(screen.getByRole('button', { name: 'Favoritos' }))
+    expect(onNavigateFavorites).toHaveBeenCalledTimes(1)
+  })
+
+  it('calls onNavigateSection for anchor links when provided', () => {
+    const onNavigateSection = vi.fn()
+
+    render(
+      <div>
+        <Header onNavigateSection={onNavigateSection} />
+        <Footer onNavigateSection={onNavigateSection} />
+      </div>,
+    )
+
+    const howItWorksLinks = screen.getAllByRole('link', {
+      name: 'Como funciona',
+    })
+    fireEvent.click(howItWorksLinks[0])
+    fireEvent.click(howItWorksLinks[1])
+
+    const advertiseLinks = screen.getAllByRole('link', { name: 'Anunciar' })
+    fireEvent.click(advertiseLinks[0])
+    fireEvent.click(advertiseLinks[1])
+
+    expect(onNavigateSection).toHaveBeenNthCalledWith(1, 'como-funciona')
+    expect(onNavigateSection).toHaveBeenNthCalledWith(2, 'como-funciona')
+    expect(onNavigateSection).toHaveBeenNthCalledWith(3, 'anuncie')
+    expect(onNavigateSection).toHaveBeenNthCalledWith(4, 'anuncie')
   })
 })

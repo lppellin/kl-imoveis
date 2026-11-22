@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import { FeaturedPropertiesCarousel } from './components/FeaturedPropertiesCarousel'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { HeroSearch } from './components/HeroSearch'
@@ -22,19 +23,30 @@ import {
   toggleFavoriteId,
 } from './utils/favoritesStorage'
 import { filterProperties, hasAnySearchCriteria } from './utils/filterProperties'
+import {
+  areSearchCriteriaEqual,
+  parseSearchCriteria,
+  serializeSearchCriteria,
+} from './utils/searchQueryParams'
 
 type AppRoute =
   | { view: 'home' }
+  | { view: 'listings'; criteria: SearchCriteria }
   | { view: 'favorites' }
   | { view: 'property'; code: string }
   | { view: 'admin' }
 
-function parseRoute(pathname: string): AppRoute {
+const EMPTY_CRITERIA: SearchCriteria = {}
+
+function parseRoute(pathname: string, search = ''): AppRoute {
   if (/^\/admin(\/|$)/i.test(pathname)) {
     return { view: 'admin' }
   }
   if (/^\/favoritos\/?$/i.test(pathname)) {
     return { view: 'favorites' }
+  }
+  if (/^\/imoveis\/?$/i.test(pathname)) {
+    return { view: 'listings', criteria: parseSearchCriteria(search) }
   }
   const match = pathname.match(/^\/imovel\/([^/]+)\/?$/i)
   if (match) {
@@ -43,10 +55,22 @@ function parseRoute(pathname: string): AppRoute {
   return { view: 'home' }
 }
 
+function getListingsTitle(criteria: SearchCriteria): string {
+  if (!hasAnySearchCriteria(criteria)) {
+    return 'Todos os imóveis'
+  }
+  if (areSearchCriteriaEqual(criteria, { purpose: 'Venda' })) {
+    return 'Imóveis à venda'
+  }
+  if (areSearchCriteriaEqual(criteria, { purpose: 'Aluguel' })) {
+    return 'Imóveis para alugar'
+  }
+  return 'Resultados da busca'
+}
+
 export function App() {
-  const [criteria, setCriteria] = useState<SearchCriteria>({})
   const [route, setRoute] = useState<AppRoute>(() =>
-    parseRoute(window.location.pathname),
+    parseRoute(window.location.pathname, window.location.search),
   )
   const [properties, setProperties] = useState<Property[]>(() =>
     isSupabaseConfigured() ? [] : getFallbackPropertiesSnapshot(),
@@ -61,7 +85,7 @@ export function App() {
 
   useEffect(() => {
     const onPopState = () => {
-      setRoute(parseRoute(window.location.pathname))
+      setRoute(parseRoute(window.location.pathname, window.location.search))
     }
     const onStorage = (event: StorageEvent) => {
       if (!isSupabaseConfigured() && event.key === FALLBACK_STORAGE_KEY) {
@@ -113,10 +137,20 @@ export function App() {
   }, [])
 
   const navigateToHome = () => {
-    if (window.location.pathname !== '/') {
+    if (`${window.location.pathname}${window.location.search}` !== '/') {
       window.history.pushState({}, '', '/')
     }
     setRoute({ view: 'home' })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const navigateToListings = (nextCriteria: SearchCriteria = {}) => {
+    const query = serializeSearchCriteria(nextCriteria)
+    const nextUrl = `/imoveis${query}`
+    if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
+      window.history.pushState({}, '', nextUrl)
+    }
+    setRoute({ view: 'listings', criteria: parseSearchCriteria(query) })
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -128,45 +162,44 @@ export function App() {
   }
 
   const navigateToFavorites = () => {
-    if (window.location.pathname !== '/favoritos') {
+    if (`${window.location.pathname}${window.location.search}` !== '/favoritos') {
       window.history.pushState({}, '', '/favoritos')
     }
     setRoute({ view: 'favorites' })
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  const navigateToSection = (sectionId: string) => {
+    const scrollToTarget = () => {
+      document
+        .getElementById(sectionId)
+        ?.scrollIntoView({ behavior: 'smooth' })
+    }
+    if (route.view !== 'home') {
+      if (`${window.location.pathname}${window.location.search}` !== '/') {
+        window.history.pushState({}, '', '/')
+      }
+      setRoute({ view: 'home' })
+      window.setTimeout(scrollToTarget, 0)
+      return
+    }
+    scrollToTarget()
+  }
+
   const handleToggleFavorite = (property: Property) => {
     setFavoriteIds((prev) => toggleFavoriteId(prev, property.id))
   }
 
-  const scrollToListings = () => {
-    const section = document.getElementById('imoveis-destaque')
-    section?.scrollIntoView({ behavior: 'smooth' })
-  }
-
   const handleSearch = (nextCriteria: SearchCriteria) => {
-    setCriteria(nextCriteria)
-    if (route.view !== 'home') {
-      navigateToHome()
-      return
-    }
-    scrollToListings()
+    navigateToListings(nextCriteria)
   }
 
   const handleFilterPurpose = (purpose: PropertyPurpose) => {
-    setCriteria((prev) => ({
-      ...prev,
-      purpose,
-      minPrice: undefined,
-      maxPrice: undefined,
-      code: undefined,
-    }))
-    if (route.view !== 'home') {
-      navigateToHome()
-      return
-    }
-    scrollToListings()
+    navigateToListings({ purpose })
   }
+
+  const activeCriteria =
+    route.view === 'listings' ? route.criteria : EMPTY_CRITERIA
 
   const selectedCode = route.view === 'property' ? route.code : null
 
@@ -185,8 +218,8 @@ export function App() {
   }, [visibleProperties, selectedCode])
 
   const filteredProperties = useMemo(
-    () => filterProperties(visibleProperties, criteria),
-    [visibleProperties, criteria],
+    () => filterProperties(visibleProperties, activeCriteria),
+    [visibleProperties, activeCriteria],
   )
 
   const favoriteIdSet = useMemo(() => new Set(favoriteIds), [favoriteIds])
@@ -196,7 +229,8 @@ export function App() {
     [visibleProperties, favoriteIdSet],
   )
 
-  const hasActiveFilters = hasAnySearchCriteria(criteria)
+  const hasActiveFilters = hasAnySearchCriteria(activeCriteria)
+  const listingsTitle = getListingsTitle(activeCriteria)
 
   if (route.view === 'admin') {
     return (
@@ -265,10 +299,11 @@ export function App() {
         onNavigateHome={navigateToHome}
         onFilterPurpose={handleFilterPurpose}
         onNavigateFavorites={navigateToFavorites}
+        onNavigateSection={navigateToSection}
       />
 
       <main className="flex-1">
-        {route.view === 'favorites' ? (
+        {route.view === 'favorites' && (
           <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16">
             <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
               <div>
@@ -287,7 +322,7 @@ export function App() {
                 </span>
                 <button
                   type="button"
-                  onClick={navigateToHome}
+                  onClick={() => navigateToListings()}
                   className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-[#7C4A06] transition-colors hover:text-[#5E3804]"
                 >
                   Ver todos
@@ -300,86 +335,118 @@ export function App() {
               favoriteProperties,
               'Nenhum imóvel favoritado ainda.',
               'Explorar imóveis',
-              navigateToHome,
+              () => navigateToListings(),
             )}
           </section>
-        ) : (
+        )}
+
+        {route.view === 'listings' && (
           <>
             <HeroSearch
+              key="listings"
               properties={visibleProperties}
               onSearch={handleSearch}
-              compact={selectedCode !== null}
-              selectedPurpose={criteria.purpose}
-              activeCriteria={criteria}
+              compact
+              selectedPurpose={activeCriteria.purpose}
+              activeCriteria={activeCriteria}
             />
 
-            {selectedCode !== null ? (
-              isLoading ? (
-                <div className="mx-auto max-w-5xl px-4 py-16 text-center text-sm text-[#1F1810]/70 sm:px-6">
-                  Carregando imóvel...
-                </div>
-              ) : selectedProperty ? (
-                <PropertyDetails property={selectedProperty} />
-              ) : (
-                <div className="mx-auto max-w-5xl px-4 py-16 text-center sm:px-6">
-                  <p className="text-base text-[#1F1810]/75">
-                    Imóvel não encontrado.
+            <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16">
+              <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <p className="mb-2 text-xs font-semibold tracking-[0.18em] text-[#7C4A06] uppercase">
+                    Catálogo
                   </p>
-                  <button
-                    type="button"
-                    onClick={navigateToHome}
-                    className="mt-4 cursor-pointer rounded-xl bg-[#7C4A06] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#5E3804]"
-                  >
-                    Voltar para a página inicial
-                  </button>
+                  <h1 className="font-display text-3xl font-semibold text-[#1F1810] sm:text-4xl">
+                    {listingsTitle}
+                  </h1>
                 </div>
-              )
-            ) : (
-              <>
-                <TrustStats />
 
-                <section
-                  id="imoveis-destaque"
-                  className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16"
-                >
-                  <div className="mb-10 flex items-end justify-between gap-4">
-                    <div>
-                      <p className="mb-2 text-xs font-semibold tracking-[0.18em] text-[#7C4A06] uppercase">
-                        Últimas novidades
-                      </p>
-                      <h2 className="font-display text-3xl font-semibold text-[#1F1810] sm:text-4xl">
-                        Imóveis em destaque
-                      </h2>
-                    </div>
-
-                    {hasActiveFilters ? (
-                      <button
-                        type="button"
-                        onClick={() => setCriteria({})}
-                        className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-[#7C4A06] transition-colors hover:text-[#5E3804]"
-                      >
-                        Ver todos
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                    ) : (
-                      <span className="text-sm font-medium text-[#1F1810]/60">
-                        {filteredProperties.length} imóveis
-                      </span>
-                    )}
-                  </div>
-
-                  {renderCatalogGrid(
-                    filteredProperties,
-                    'Nenhum imóvel encontrado para os filtros selecionados.',
-                    'Limpar filtros',
-                    () => setCriteria({}),
+                <div className="flex items-center gap-4">
+                  <span className="text-sm font-medium text-[#1F1810]/60">
+                    {filteredProperties.length}{' '}
+                    {filteredProperties.length === 1 ? 'imóvel' : 'imóveis'}
+                  </span>
+                  {hasActiveFilters && filteredProperties.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => navigateToListings()}
+                      className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-[#7C4A06] transition-colors hover:text-[#5E3804]"
+                    >
+                      Limpar filtros
+                    </button>
                   )}
-                </section>
+                </div>
+              </div>
 
-                <HowItWorks />
-                <SellRentCta />
-              </>
+              {renderCatalogGrid(
+                filteredProperties,
+                hasActiveFilters
+                  ? 'Nenhum imóvel encontrado para os filtros selecionados.'
+                  : 'Nenhum imóvel disponível no momento.',
+                hasActiveFilters
+                  ? 'Limpar filtros'
+                  : 'Voltar para a página inicial',
+                hasActiveFilters ? () => navigateToListings() : navigateToHome,
+              )}
+            </section>
+          </>
+        )}
+
+        {route.view === 'property' && (
+          <>
+            <HeroSearch
+              key="property"
+              properties={visibleProperties}
+              onSearch={handleSearch}
+              compact
+            />
+
+            {isLoading ? (
+              <div className="mx-auto max-w-5xl px-4 py-16 text-center text-sm text-[#1F1810]/70 sm:px-6">
+                Carregando imóvel...
+              </div>
+            ) : selectedProperty ? (
+              <PropertyDetails property={selectedProperty} />
+            ) : (
+              <div className="mx-auto max-w-5xl px-4 py-16 text-center sm:px-6">
+                <p className="text-base text-[#1F1810]/75">
+                  Imóvel não encontrado.
+                </p>
+                <button
+                  type="button"
+                  onClick={navigateToHome}
+                  className="mt-4 cursor-pointer rounded-xl bg-[#7C4A06] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#5E3804]"
+                >
+                  Voltar para a página inicial
+                </button>
+              </div>
             )}
+          </>
+        )}
+
+        {route.view === 'home' && (
+          <>
+            <HeroSearch
+              key="home"
+              properties={visibleProperties}
+              onSearch={handleSearch}
+            />
+
+            <TrustStats />
+
+            <FeaturedPropertiesCarousel
+              properties={visibleProperties}
+              isLoading={isLoading}
+              loadError={loadError}
+              favoriteIdSet={favoriteIdSet}
+              onSelectProperty={navigateToProperty}
+              onToggleFavorite={handleToggleFavorite}
+              onViewAll={() => navigateToListings()}
+            />
+
+            <HowItWorks />
+            <SellRentCta />
           </>
         )}
       </main>
@@ -387,6 +454,7 @@ export function App() {
       <Footer
         onFilterPurpose={handleFilterPurpose}
         onNavigateFavorites={navigateToFavorites}
+        onNavigateSection={navigateToSection}
       />
     </div>
   )

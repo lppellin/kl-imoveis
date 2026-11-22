@@ -19,7 +19,7 @@ describe('App Home Page & Navigation', () => {
     resetFallbackProperties()
   })
 
-  it('renders redesigned home sections, featured properties, and footer', () => {
+  it('renders redesigned home sections, up to 6 featured properties, and navigates to /imoveis on Ver mais', () => {
     render(<App />)
 
     expect(
@@ -48,9 +48,29 @@ describe('App Home Page & Navigation', () => {
         name: 'Casa com 3 quartos em Rio dos Cedros, no bairro Cruzeiro',
       }),
     ).toBeInTheDocument()
+    expect(screen.getAllByRole('article')).toHaveLength(6)
+    expect(
+      screen.queryByRole('heading', {
+        name: 'Apartamento mobiliado em Meia Praia, Itapema',
+      }),
+    ).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /^Ver mais$/ }))
+
+    expect(window.location.pathname).toBe('/imoveis')
+    expect(window.location.search).toBe('')
+    expect(
+      screen.getByRole('heading', { name: 'Todos os imóveis' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', {
+        name: 'Apartamento mobiliado em Meia Praia, Itapema',
+      }),
+    ).toBeInTheDocument()
+    expect(screen.getAllByRole('article')).toHaveLength(10)
   })
 
-  it('filters properties through the search wizard and allows clearing filters', () => {
+  it('navigates to /imoveis with query params through the search wizard and allows clearing filters', () => {
     render(<App />)
 
     fireEvent.click(
@@ -62,6 +82,14 @@ describe('App Home Page & Navigation', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
 
+    expect(window.location.pathname).toBe('/imoveis')
+    const params = new URLSearchParams(window.location.search)
+    expect(params.get('finalidade')).toBe('Aluguel')
+    expect(params.get('tipo')).toBe('Apartamento')
+    expect(params.get('cidade')).toBe('Itapema')
+    expect(
+      screen.getByRole('heading', { name: 'Resultados da busca' }),
+    ).toBeInTheDocument()
     expect(
       screen.getByRole('heading', {
         name: 'Apartamento mobiliado em Meia Praia, Itapema',
@@ -79,19 +107,29 @@ describe('App Home Page & Navigation', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: /Aplicar filtros/i }))
 
+    expect(window.location.pathname).toBe('/imoveis')
+    expect(new URLSearchParams(window.location.search).get('codigo')).toBe(
+      'KL-999999',
+    )
     expect(
       screen.getByText(/Nenhum imóvel encontrado/i),
     ).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Limpar filtros' }))
+    expect(window.location.pathname).toBe('/imoveis')
+    expect(window.location.search).toBe('')
+    expect(
+      screen.getByRole('heading', { name: 'Todos os imóveis' }),
+    ).toBeInTheDocument()
     expect(
       screen.getByRole('heading', {
         name: 'Casa com 3 quartos em Rio dos Cedros, no bairro Cruzeiro',
       }),
     ).toBeInTheDocument()
+    expect(screen.getAllByRole('article')).toHaveLength(10)
   })
 
-  it('preserves price filters in step 3 after submitting a wizard search', () => {
+  it('preserves price filters in compact bar on /imoveis after submitting a wizard search', () => {
     render(<App />)
 
     fireEvent.click(
@@ -104,6 +142,10 @@ describe('App Home Page & Navigation', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
 
+    expect(window.location.pathname).toBe('/imoveis')
+    expect(new URLSearchParams(window.location.search).get('precoMax')).toBe(
+      '4000',
+    )
     expect(
       screen.getByRole('heading', {
         name: 'Apartamento mobiliado em Meia Praia, Itapema',
@@ -132,7 +174,7 @@ describe('App Home Page & Navigation', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('clears maxPrice and code when switching purpose via header Comprar after filtering Aluguel', () => {
+  it('navigates to /imoveis?finalidade=... from header and footer and clears incompatible filters', () => {
     render(<App />)
 
     fireEvent.click(
@@ -155,6 +197,11 @@ describe('App Home Page & Navigation', () => {
     })
     fireEvent.click(within(mainNav).getByRole('button', { name: 'Comprar' }))
 
+    expect(window.location.pathname).toBe('/imoveis')
+    expect(window.location.search).toBe('?finalidade=Venda')
+    expect(
+      screen.getByRole('heading', { name: 'Imóveis à venda' }),
+    ).toBeInTheDocument()
     expect(
       screen.getByRole('heading', {
         name: 'Apartamento com 3 quartos em Balneário Camboriú, no Centro',
@@ -166,6 +213,126 @@ describe('App Home Page & Navigation', () => {
       }),
     ).not.toBeInTheDocument()
     expect(screen.getByLabelText('Preço máximo')).toHaveValue('')
+
+    const footer = screen.getByRole('contentinfo')
+    fireEvent.click(within(footer).getByRole('button', { name: 'Alugar' }))
+
+    expect(window.location.pathname).toBe('/imoveis')
+    expect(window.location.search).toBe('?finalidade=Aluguel')
+    expect(
+      screen.getByRole('heading', { name: 'Imóveis para alugar' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', {
+        name: 'Apartamento mobiliado em Meia Praia, Itapema',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', {
+        name: 'Apartamento com 3 quartos em Balneário Camboriú, no Centro',
+      }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('loads filtered listings directly from /imoveis query params, pre-fills compact bar, and syncs on popstate', () => {
+    window.history.pushState({}, '', '/imoveis?finalidade=Aluguel&cidade=Itapema')
+    render(<App />)
+
+    expect(
+      screen.getByRole('heading', { name: 'Resultados da busca' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Alugar' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    expect(screen.getByLabelText('Cidade')).toHaveValue('Itapema')
+    expect(
+      screen.getByRole('heading', {
+        name: 'Apartamento mobiliado em Meia Praia, Itapema',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', {
+        name: 'Apartamento para locação no bairro Pioneiros',
+      }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', {
+        name: 'Casa para locação no bairro Ressacada, Itajaí',
+      }),
+    ).not.toBeInTheDocument()
+
+    window.history.pushState({}, '', '/imoveis?finalidade=Venda')
+    fireEvent(window, new PopStateEvent('popstate'))
+
+    expect(
+      screen.getByRole('heading', { name: 'Imóveis à venda' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Comprar' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    expect(
+      screen.queryByRole('heading', {
+        name: 'Apartamento mobiliado em Meia Praia, Itapema',
+      }),
+    ).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Limpar filtros' }))
+    expect(window.location.pathname).toBe('/imoveis')
+    expect(window.location.search).toBe('')
+    expect(
+      screen.getByRole('heading', { name: 'Todos os imóveis' }),
+    ).toBeInTheDocument()
+    expect(screen.getAllByRole('article')).toHaveLength(10)
+  })
+
+  it('navigates to /imoveis with purpose filter when clicking Ver todos in wizard step 2', () => {
+    render(<App />)
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Comprar.*Imóveis à venda/i }),
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Ver todos' }))
+
+    expect(window.location.pathname).toBe('/imoveis')
+    expect(window.location.search).toBe('?finalidade=Venda')
+    expect(
+      screen.getByRole('heading', { name: 'Imóveis à venda' }),
+    ).toBeInTheDocument()
+  })
+
+  it('navigates home and scrolls to target section when clicking anchor links off-home', async () => {
+    window.history.pushState({}, '', '/imoveis')
+    render(<App />)
+
+    const mainNav = screen.getByRole('navigation', {
+      name: 'Navegação principal',
+    })
+    fireEvent.click(
+      within(mainNav).getByRole('link', { name: 'Como funciona' }),
+    )
+
+    expect(window.location.pathname).toBe('/')
+    expect(
+      screen.getByRole('heading', {
+        name: 'Simples do primeiro contato à chave',
+      }),
+    ).toBeInTheDocument()
+    await waitFor(() =>
+      expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(1),
+    )
+
+    fireEvent.click(within(mainNav).getByRole('button', { name: 'Favoritos' }))
+    expect(window.location.pathname).toBe('/favoritos')
+
+    const footer = screen.getByRole('contentinfo')
+    fireEvent.click(within(footer).getByRole('link', { name: 'Anunciar' }))
+
+    expect(window.location.pathname).toBe('/')
+    await waitFor(() =>
+      expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(2),
+    )
   })
 
   it('navigates to property details page when clicking a card and returns home via header', () => {
@@ -329,7 +496,10 @@ describe('App Home Page & Navigation', () => {
     ).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Explorar imóveis' }))
-    expect(window.location.pathname).toBe('/')
+    expect(window.location.pathname).toBe('/imoveis')
+    expect(
+      screen.getByRole('heading', { name: 'Todos os imóveis' }),
+    ).toBeInTheDocument()
 
     const mainNav = screen.getByRole('navigation', {
       name: 'Navegação principal',
@@ -338,6 +508,12 @@ describe('App Home Page & Navigation', () => {
     expect(window.location.pathname).toBe('/favoritos')
     expect(
       screen.getByRole('heading', { name: 'Imóveis favoritos' }),
+    ).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ver todos' }))
+    expect(window.location.pathname).toBe('/imoveis')
+    expect(
+      screen.getByRole('heading', { name: 'Todos os imóveis' }),
     ).toBeInTheDocument()
   })
 

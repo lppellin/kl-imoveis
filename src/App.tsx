@@ -376,15 +376,6 @@ export function App() {
                       {filteredProperties.length === 1 ? 'imóvel' : 'imóveis'}
                     </span>
                   )}
-                  {hasActiveFilters && filteredProperties.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => navigateToListings()}
-                      className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-[#7C4A06] transition-colors hover:text-[#5E3804]"
-                    >
-                      Limpar filtros
-                    </button>
-                  )}
                 </div>
               </div>
 
@@ -394,7 +385,7 @@ export function App() {
                   ? 'Nenhum imóvel encontrado para os filtros selecionados.'
                   : 'Nenhum imóvel disponível no momento.',
                 hasActiveFilters
-                  ? 'Limpar filtros'
+                  ? 'Ver todos os imóveis'
                   : 'Voltar para a página inicial',
                 hasActiveFilters ? () => navigateToListings() : navigateToHome,
               )}
@@ -461,6 +452,7 @@ export function App() {
       </main>
 
       <Footer
+        onNavigateHome={navigateToHome}
         onFilterPurpose={handleFilterPurpose}
         onNavigateFavorites={navigateToFavorites}
         onNavigateSection={navigateToSection}

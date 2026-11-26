@@ -23,16 +23,25 @@ function InstagramIcon() {
 }
 
 interface FooterProps {
+  onNavigateHome?: () => void
   onFilterPurpose?: (purpose: PropertyPurpose) => void
   onNavigateFavorites?: () => void
   onNavigateSection?: (sectionId: string) => void
 }
 
 export function Footer({
+  onNavigateHome,
   onFilterPurpose,
   onNavigateFavorites,
   onNavigateSection,
 }: FooterProps) {
+  const handleHomeClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (onNavigateHome) {
+      e.preventDefault()
+      onNavigateHome()
+    }
+  }
+
   const handleSectionClick = (
     e: MouseEvent<HTMLAnchorElement>,
     sectionId: string,
@@ -43,8 +52,8 @@ export function Footer({
     }
   }
   return (
-    <footer className="bg-[#2A1F12] text-white/80">
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-14 sm:grid-cols-3 sm:px-6">
+    <footer className="bg-[#1A140C] text-white/80">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-10 sm:grid-cols-3 sm:gap-10 sm:px-6">
         <div>
           <p className="font-display text-xl font-semibold text-white">
             Kelwim{' '}
@@ -67,7 +76,16 @@ export function Footer({
           <p className="mb-3 text-xs font-semibold tracking-[0.18em] text-white/60 uppercase">
             Navegação
           </p>
-          <ul className="space-y-2 text-sm">
+          <ul className="grid w-fit grid-flow-col grid-rows-3 gap-x-10 gap-y-2 text-sm">
+            <li>
+              <a
+                href="/"
+                onClick={handleHomeClick}
+                className="transition-colors hover:text-white"
+              >
+                Início
+              </a>
+            </li>
             <li>
               <button
                 type="button"
@@ -147,7 +165,7 @@ export function Footer({
         </div>
       </div>
 
-      <div className="border-t border-white/10 py-5 text-center text-xs text-white/55">
+      <div className="border-t border-white/10 py-4 text-center text-xs text-white/55">
         © 2026 Kelwim Longo Imóveis. Todos os direitos reservados.
       </div>
     </footer>

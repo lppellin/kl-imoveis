@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { Footer } from './Footer'
 import { Header } from './Header'
@@ -22,6 +22,15 @@ describe('Header', () => {
     fireEvent.click(brandLink)
     expect(onNavigateHome).toHaveBeenCalledTimes(1)
 
+    const mainNav = screen.getByRole('navigation', {
+      name: 'Navegação principal',
+    })
+    const homeNavLink = within(mainNav).getByRole('link', { name: 'Início' })
+    expect(homeNavLink).toHaveAttribute('href', '/')
+    expect(mainNav.firstElementChild).toBe(homeNavLink)
+    fireEvent.click(homeNavLink)
+    expect(onNavigateHome).toHaveBeenCalledTimes(2)
+
     fireEvent.click(screen.getByRole('button', { name: 'Comprar' }))
     expect(onFilterPurpose).toHaveBeenCalledWith('Venda')
 
@@ -39,6 +48,18 @@ describe('Header', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Favoritos' }))
     expect(onNavigateFavorites).toHaveBeenCalledTimes(1)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir menu' }))
+    const mobileNav = screen.getByRole('navigation', { name: 'Menu mobile' })
+    const mobileHomeLink = within(mobileNav).getByRole('link', {
+      name: 'Início',
+    })
+    expect(mobileHomeLink).toHaveAttribute('href', '/')
+    fireEvent.click(mobileHomeLink)
+    expect(onNavigateHome).toHaveBeenCalledTimes(3)
+    expect(
+      screen.queryByRole('navigation', { name: 'Menu mobile' }),
+    ).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Abrir menu' }))
     const mobileFavButtons = screen.getAllByRole('button', { name: 'Favoritos' })
@@ -59,10 +80,12 @@ describe('Header', () => {
 
 describe('Footer', () => {
   it('renders brand summary, navigation, and real contact details', () => {
+    const onNavigateHome = vi.fn()
     const onFilterPurpose = vi.fn()
     const onNavigateFavorites = vi.fn()
     render(
       <Footer
+        onNavigateHome={onNavigateHome}
         onFilterPurpose={onFilterPurpose}
         onNavigateFavorites={onNavigateFavorites}
       />,
@@ -73,6 +96,11 @@ describe('Footer', () => {
     expect(screen.getByText('(47) 99123-4561')).toBeInTheDocument()
     expect(screen.getByText('@kelwim_longo')).toBeInTheDocument()
 
+    const homeLink = screen.getByRole('link', { name: 'Início' })
+    expect(homeLink).toHaveAttribute('href', '/')
+    fireEvent.click(homeLink)
+    expect(onNavigateHome).toHaveBeenCalledTimes(1)
+
     fireEvent.click(screen.getByRole('button', { name: 'Comprar' }))
     expect(onFilterPurpose).toHaveBeenCalledWith('Venda')
 
@@ -80,6 +108,7 @@ describe('Footer', () => {
       screen.getByText('Navegação').parentElement?.querySelectorAll('li') ?? [],
     ).map((li) => li.textContent?.trim())
     expect(navLabels).toEqual([
+      'Início',
       'Comprar',
       'Alugar',
       'Como funciona',

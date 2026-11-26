@@ -70,6 +70,9 @@ export function Header({
           aria-label="Navegação principal"
           className="hidden items-center gap-7 text-sm font-medium text-[#1F1810]/80 md:flex"
         >
+          <a href="/" onClick={handleHomeClick} className={navLinkClass}>
+            Início
+          </a>
           <button
             type="button"
             onClick={() => handlePurposeClick('Venda')}
@@ -141,6 +144,13 @@ export function Header({
           className="border-t border-[#1F1810]/10 bg-white px-4 py-4 md:hidden"
         >
           <div className="flex flex-col gap-3 text-sm font-medium text-[#1F1810]">
+            <a
+              href="/"
+              onClick={handleHomeClick}
+              className="py-1.5 hover:text-[#7C4A06]"
+            >
+              Início
+            </a>
             <button
               type="button"
               onClick={() => handlePurposeClick('Venda')}

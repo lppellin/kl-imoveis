@@ -77,16 +77,20 @@ describe('App Home Page & Navigation', () => {
       screen.getByRole('button', { name: /Alugar.*Opções selecionadas/i }),
     )
     fireEvent.click(screen.getByRole('button', { name: /Apartamentos/i }))
-    fireEvent.change(screen.getByLabelText('Cidade'), {
-      target: { value: 'Itapema' },
-    })
+    fireEvent.click(screen.getByRole('button', { name: 'Cidade' }))
+    fireEvent.click(
+      within(screen.getByRole('listbox', { name: 'Cidade' })).getByRole(
+        'option',
+        { name: 'Itapema' },
+      ),
+    )
     fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
 
     expect(window.location.pathname).toBe('/imoveis')
     const params = new URLSearchParams(window.location.search)
     expect(params.get('finalidade')).toBe('Aluguel')
     expect(params.get('tipo')).toBe('Apartamento')
-    expect(params.get('cidade')).toBe('Itapema')
+    expect(params.getAll('cidade')).toEqual(['Itapema'])
     expect(
       screen.getByRole('heading', { name: 'Resultados da busca' }),
     ).toBeInTheDocument()
@@ -245,7 +249,9 @@ describe('App Home Page & Navigation', () => {
       'aria-selected',
       'true',
     )
-    expect(screen.getByLabelText('Cidade')).toHaveValue('Itapema')
+    expect(screen.getByRole('button', { name: 'Cidade' })).toHaveTextContent(
+      'Itapema',
+    )
     expect(
       screen.getByRole('heading', {
         name: 'Apartamento mobiliado em Meia Praia, Itapema',
@@ -287,19 +293,47 @@ describe('App Home Page & Navigation', () => {
     expect(screen.getAllByRole('article')).toHaveLength(10)
   })
 
-  it('navigates to /imoveis with purpose filter when clicking Ver todos in wizard step 2', () => {
+  it('navigates to /imoveis with purpose filter after clicking Ver todos in wizard step 2 and submitting', () => {
     render(<App />)
 
     fireEvent.click(
       screen.getByRole('button', { name: /Comprar.*Imóveis à venda/i }),
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Ver todos' }))
+    fireEvent.click(screen.getByRole('button', { name: /Ver todos/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
 
     expect(window.location.pathname).toBe('/imoveis')
     expect(window.location.search).toBe('?finalidade=Venda')
     expect(
       screen.getByRole('heading', { name: 'Imóveis à venda' }),
     ).toBeInTheDocument()
+  })
+
+  it('skips step 2 on step 1 Ver todos and immediately shows all listings when clicking Todos tab in /imoveis', () => {
+    render(<App />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Ver todos/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
+
+    expect(window.location.pathname).toBe('/imoveis')
+    expect(window.location.search).toBe('')
+    expect(
+      screen.getByRole('heading', { name: 'Todos os imóveis' }),
+    ).toBeInTheDocument()
+    expect(screen.getAllByRole('article')).toHaveLength(10)
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Comprar' }))
+    expect(window.location.search).toBe('?finalidade=Venda')
+    expect(
+      screen.getByRole('heading', { name: 'Imóveis à venda' }),
+    ).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Todos' }))
+    expect(window.location.search).toBe('')
+    expect(
+      screen.getByRole('heading', { name: 'Todos os imóveis' }),
+    ).toBeInTheDocument()
+    expect(screen.getAllByRole('article')).toHaveLength(10)
   })
 
   it('navigates home and scrolls to target section when clicking anchor links off-home', () => {
@@ -348,6 +382,32 @@ describe('App Home Page & Navigation', () => {
     expect(scrollIntoViewMock).toHaveBeenNthCalledWith(2, {
       behavior: 'smooth',
     })
+  })
+
+  it('navigates home when clicking Início in header or footer off-home', () => {
+    window.history.pushState({}, '', '/imoveis')
+    render(<App />)
+
+    const mainNav = screen.getByRole('navigation', {
+      name: 'Navegação principal',
+    })
+    fireEvent.click(within(mainNav).getByRole('link', { name: 'Início' }))
+
+    expect(window.location.pathname).toBe('/')
+    expect(
+      screen.getByRole('heading', { name: 'Imóveis em destaque' }),
+    ).toBeInTheDocument()
+
+    fireEvent.click(within(mainNav).getByRole('button', { name: 'Favoritos' }))
+    expect(window.location.pathname).toBe('/favoritos')
+
+    const footer = screen.getByRole('contentinfo')
+    fireEvent.click(within(footer).getByRole('link', { name: 'Início' }))
+
+    expect(window.location.pathname).toBe('/')
+    expect(
+      screen.getByRole('heading', { name: 'Imóveis em destaque' }),
+    ).toBeInTheDocument()
   })
 
   it('navigates to property details page when clicking a card and returns home via header', () => {

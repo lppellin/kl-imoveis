@@ -16,11 +16,19 @@ import { formatArea, formatPrice, pluralize } from '../utils/formatters'
 interface PropertyCardProps {
   property: Property
   onSelect?: (property: Property) => void
+  isSaved?: boolean
+  onToggleFavorite?: (property: Property) => void
 }
 
-export function PropertyCard({ property, onSelect }: PropertyCardProps) {
+export function PropertyCard({
+  property,
+  onSelect,
+  isSaved: controlledIsSaved,
+  onToggleFavorite,
+}: PropertyCardProps) {
   const [imageIndex, setImageIndex] = useState(0)
-  const [isSaved, setIsSaved] = useState(false)
+  const [uncontrolledIsSaved, setUncontrolledIsSaved] = useState(false)
+  const isSaved = controlledIsSaved ?? uncontrolledIsSaved
   const totalImages = property.images.length
   const displayTitle = property.headline ?? property.title
 
@@ -36,17 +44,22 @@ export function PropertyCard({ property, onSelect }: PropertyCardProps) {
 
   const toggleSaved = (e: MouseEvent) => {
     e.stopPropagation()
-    setIsSaved((prev) => !prev)
+    if (onToggleFavorite) {
+      onToggleFavorite(property)
+    }
+    if (controlledIsSaved === undefined) {
+      setUncontrolledIsSaved((prev) => !prev)
+    }
   }
 
   return (
     <article
       onClick={() => onSelect?.(property)}
-      className={`group flex flex-col overflow-hidden rounded-2xl border border-[#134E4A]/10 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#134E4A]/10 ${
+      className={`group flex flex-col overflow-hidden rounded-2xl border border-[#1F1810]/10 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#1F1810]/10 ${
         onSelect ? 'cursor-pointer' : ''
       }`}
     >
-      <div className="relative h-56 w-full shrink-0 overflow-hidden bg-[#EFF5F4]">
+      <div className="relative h-56 w-full shrink-0 overflow-hidden bg-[#F1EBE0]">
         {totalImages > 0 ? (
           <img
             src={property.images[imageIndex]}
@@ -55,7 +68,7 @@ export function PropertyCard({ property, onSelect }: PropertyCardProps) {
             loading="lazy"
           />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-[#134E4A]/45">
+          <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-[#1F1810]/45">
             <Building2 className="h-8 w-8" aria-hidden="true" />
             <span className="text-xs font-medium">Sem foto</span>
           </div>
@@ -64,8 +77,8 @@ export function PropertyCard({ property, onSelect }: PropertyCardProps) {
         <span
           className={`absolute top-3 left-3 rounded-full bg-white/95 px-3 py-1 text-[11px] font-semibold tracking-wider uppercase shadow-xs backdrop-blur ${
             property.purpose === 'Aluguel'
-              ? 'text-[#B45309]'
-              : 'text-[#134E4A]'
+              ? 'text-[#2E5A4E]'
+              : 'text-[#7C4A06]'
           }`}
         >
           {property.purpose}
@@ -79,7 +92,7 @@ export function PropertyCard({ property, onSelect }: PropertyCardProps) {
           className={`absolute top-3 right-3 cursor-pointer rounded-full bg-white/90 p-2 shadow-xs backdrop-blur transition-colors hover:bg-white ${
             isSaved
               ? 'text-[#DC2626]'
-              : 'text-[#134E4A] hover:text-[#DC2626]'
+              : 'text-[#1F1810] hover:text-[#DC2626]'
           }`}
         >
           <Heart
@@ -94,7 +107,7 @@ export function PropertyCard({ property, onSelect }: PropertyCardProps) {
               type="button"
               onClick={goPrev}
               aria-label="Foto anterior"
-              className="absolute top-1/2 left-2.5 -translate-y-1/2 cursor-pointer rounded-full bg-[#0F2B28]/55 p-1.5 text-white opacity-90 transition-all hover:bg-[#0F2B28]/80 sm:opacity-0 sm:group-hover:opacity-100"
+              className="absolute top-1/2 left-2.5 -translate-y-1/2 cursor-pointer rounded-full bg-[#1A140C]/60 p-1.5 text-white opacity-90 transition-all hover:bg-[#1A140C]/85 sm:opacity-0 sm:group-hover:opacity-100"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -102,7 +115,7 @@ export function PropertyCard({ property, onSelect }: PropertyCardProps) {
               type="button"
               onClick={goNext}
               aria-label="Próxima foto"
-              className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded-full bg-[#0F2B28]/55 p-1.5 text-white opacity-90 transition-all hover:bg-[#0F2B28]/80 sm:opacity-0 sm:group-hover:opacity-100"
+              className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded-full bg-[#1A140C]/60 p-1.5 text-white opacity-90 transition-all hover:bg-[#1A140C]/85 sm:opacity-0 sm:group-hover:opacity-100"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -129,10 +142,10 @@ export function PropertyCard({ property, onSelect }: PropertyCardProps) {
 
       <div className="flex flex-1 flex-col gap-2.5 p-5">
         <div className="flex items-baseline justify-between gap-2">
-          <p className="text-2xl font-bold tracking-tight text-[#134E4A]">
+          <p className="text-2xl font-bold tracking-tight text-[#1F1810]">
             {formatPrice(property.price)}
             {property.purpose === 'Aluguel' && (
-              <span className="text-xs font-normal text-[#134E4A]/60">
+              <span className="text-xs font-normal text-[#1F1810]/60">
                 {' '}
                 / mês
               </span>
@@ -141,22 +154,22 @@ export function PropertyCard({ property, onSelect }: PropertyCardProps) {
           <span
             className={`text-[11px] font-semibold tracking-[0.14em] uppercase ${
               property.purpose === 'Aluguel'
-                ? 'text-[#B45309]'
-                : 'text-[#0F766E]'
+                ? 'text-[#2E5A4E]'
+                : 'text-[#7C4A06]'
             }`}
           >
             {property.purpose}
           </span>
         </div>
 
-        <h3 className="text-base leading-snug font-semibold text-[#134E4A]">
+        <h3 className="text-base leading-snug font-semibold text-[#1F1810]">
           {displayTitle}
         </h3>
 
         <div className="flex items-end justify-between gap-3 pt-0.5">
-          <p className="flex items-center gap-1.5 text-sm text-[#134E4A]/65">
+          <p className="flex items-center gap-1.5 text-sm text-[#1F1810]/65">
             <MapPin
-              className="h-3.5 w-3.5 shrink-0 text-[#0F766E]"
+              className="h-3.5 w-3.5 shrink-0 text-[#7C4A06]"
               aria-hidden="true"
             />
             <span>
@@ -170,16 +183,16 @@ export function PropertyCard({ property, onSelect }: PropertyCardProps) {
               e.stopPropagation()
               onSelect?.(property)
             }}
-            className="shrink-0 cursor-pointer text-sm font-medium text-[#0F766E] transition-colors hover:text-[#0C5F5B] hover:underline"
+            className="shrink-0 cursor-pointer text-sm font-medium text-[#7C4A06] transition-colors hover:text-[#5E3804] hover:underline"
           >
             ver mais
           </button>
         </div>
 
-        <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#134E4A]/10 pt-3 text-xs font-medium text-[#134E4A]/75">
+        <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#1F1810]/10 pt-3 text-xs font-medium text-[#1F1810]/75">
           <span className="inline-flex items-center gap-1.5">
             <Maximize2
-              className="h-3.5 w-3.5 text-[#0F766E]"
+              className="h-3.5 w-3.5 text-[#7C4A06]"
               aria-hidden="true"
             />
             {formatArea(property.areaM2)}
@@ -188,7 +201,7 @@ export function PropertyCard({ property, onSelect }: PropertyCardProps) {
           {property.bedrooms > 0 && (
             <span className="inline-flex items-center gap-1.5">
               <BedDouble
-                className="h-3.5 w-3.5 text-[#0F766E]"
+                className="h-3.5 w-3.5 text-[#7C4A06]"
                 aria-hidden="true"
               />
               {pluralize(property.bedrooms, 'quarto', 'quartos')}
@@ -198,7 +211,7 @@ export function PropertyCard({ property, onSelect }: PropertyCardProps) {
           {property.bathrooms > 0 && (
             <span className="inline-flex items-center gap-1.5">
               <Bath
-                className="h-3.5 w-3.5 text-[#0F766E]"
+                className="h-3.5 w-3.5 text-[#7C4A06]"
                 aria-hidden="true"
               />
               {pluralize(property.bathrooms, 'banheiro', 'banheiros')}
@@ -208,7 +221,7 @@ export function PropertyCard({ property, onSelect }: PropertyCardProps) {
           {property.parkingSpaces > 0 && (
             <span className="inline-flex items-center gap-1.5">
               <Car
-                className="h-3.5 w-3.5 text-[#0F766E]"
+                className="h-3.5 w-3.5 text-[#7C4A06]"
                 aria-hidden="true"
               />
               {pluralize(property.parkingSpaces, 'vaga', 'vagas')}

@@ -1,22 +1,39 @@
-import { MessageCircle } from 'lucide-react'
+import { Check, MessageCircle } from 'lucide-react'
 import { BROKER_WHATSAPP_URL } from './BrokerContact'
+
+const OWNER_BENEFITS = [
+  'Avaliação sem custo',
+  'Fotos profissionais',
+  'Comissão só no fechamento',
+]
 
 export function SellRentCta() {
   return (
-    <section id="anuncie" className="bg-[#0F2B28]">
-      <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 px-4 py-16 text-center sm:px-6">
-        <h2 className="font-display max-w-2xl text-3xl font-semibold text-white sm:text-4xl">
+    <section id="anuncie" className="bg-[#F1EBE0]">
+      <div className="mx-auto flex max-w-6xl flex-col items-center px-4 py-20 text-center sm:px-6 sm:py-24">
+        <span className="mb-4 inline-flex items-center rounded-full bg-[#7C4A06]/12 px-3.5 py-1 text-[11px] font-semibold tracking-[0.16em] text-[#7C4A06] uppercase">
+          Para proprietários
+        </span>
+        <h2 className="font-display max-w-2xl text-3xl font-semibold text-[#1F1810] sm:text-4xl">
           Tem um imóvel para vender ou alugar?
         </h2>
-        <p className="max-w-xl text-white/75">
+        <p className="mt-4 max-w-xl leading-relaxed text-[#1F1810]/75">
           Anuncie com a Kelwim: avaliação gratuita, fotos profissionais e
           divulgação completa. Você só paga quando fechar.
         </p>
+        <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-[#1F1810]/70">
+          {OWNER_BENEFITS.map((benefit) => (
+            <li key={benefit} className="inline-flex items-center gap-1.5">
+              <Check className="h-3.5 w-3.5 text-[#7C4A06]" aria-hidden="true" />
+              <span>{benefit}</span>
+            </li>
+          ))}
+        </ul>
         <a
           href={BROKER_WHATSAPP_URL}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex h-12 items-center gap-2 rounded-full bg-[#0F766E] px-7 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#14B8A6] hover:text-[#0F2B28] active:scale-[0.98]"
+          className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-[#7C4A06] px-7 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#5E3804] active:scale-[0.98]"
         >
           <MessageCircle className="h-4 w-4" aria-hidden="true" />
           Entrar em contato

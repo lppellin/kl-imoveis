@@ -122,7 +122,7 @@ export function PropertyDetails({ property }: PropertyDetailsProps) {
       </div>
 
       {/* Title */}
-      <h1 className="font-display mt-6 text-2xl font-semibold text-[#134E4A] sm:text-3xl">
+      <h1 className="font-display mt-6 text-2xl font-semibold text-[#1F1810] sm:text-3xl">
         {displayHeadline}
       </h1>
 
@@ -133,11 +133,11 @@ export function PropertyDetails({ property }: PropertyDetailsProps) {
             const Icon = item.icon
             return (
               <div key={item.primary} className="flex items-start gap-2.5">
-                <Icon className="mt-0.5 h-5 w-5 shrink-0 text-[#0F766E]" />
-                <div className="text-xs leading-snug text-[#134E4A]">
+                <Icon className="mt-0.5 h-5 w-5 shrink-0 text-[#7C4A06]" />
+                <div className="text-xs leading-snug text-[#1F1810]">
                   <p className="font-medium">{item.primary}</p>
                   {item.secondary && (
-                    <p className="text-[#134E4A]/60">{item.secondary}</p>
+                    <p className="text-[#1F1810]/60">{item.secondary}</p>
                   )}
                 </div>
               </div>
@@ -145,18 +145,18 @@ export function PropertyDetails({ property }: PropertyDetailsProps) {
           })}
         </div>
 
-        <aside className="w-full shrink-0 rounded-2xl border border-[#0F766E]/25 bg-white p-5 text-center shadow-sm lg:w-72">
+        <aside className="w-full shrink-0 rounded-2xl border border-[#7C4A06]/25 bg-white p-5 text-center shadow-sm lg:w-72">
           <div className="flex items-baseline justify-center gap-3">
-            <span className="text-sm font-medium text-[#134E4A]/75">
+            <span className="text-sm font-medium text-[#1F1810]/75">
               {property.purpose}
             </span>
-            <span className="text-xl font-bold text-[#0F766E]">
+            <span className="text-xl font-bold text-[#7C4A06]">
               {formatPrice(property.price, true)}
             </span>
           </div>
 
           {property.iptu !== undefined && (
-            <p className="mt-1.5 text-xs text-[#134E4A]/65">
+            <p className="mt-1.5 text-xs text-[#1F1810]/65">
               IPTU {formatPrice(property.iptu, true)}
             </p>
           )}
@@ -165,7 +165,7 @@ export function PropertyDetails({ property }: PropertyDetailsProps) {
             href={whatsappUrl}
             target="_blank"
             rel="noreferrer"
-            className="mt-4 block w-full rounded-xl bg-[#0F766E] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0C5F5B]"
+            className="mt-4 block w-full rounded-xl bg-[#7C4A06] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#5E3804]"
           >
             Entrar em contato
           </a>
@@ -173,7 +173,7 @@ export function PropertyDetails({ property }: PropertyDetailsProps) {
       </div>
 
       {/* Description */}
-      <div className="mt-8 whitespace-pre-line text-sm leading-relaxed text-[#134E4A]/85">
+      <div className="mt-8 whitespace-pre-line text-sm leading-relaxed text-[#1F1810]/85">
         {property.description}
       </div>
 

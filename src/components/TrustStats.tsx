@@ -28,26 +28,26 @@ export function TrustStats() {
   return (
     <section
       aria-label="Diferenciais da Kelwim Imóveis"
-      className="border-b border-[#134E4A]/10 bg-white"
+      className="border-b border-[#1F1810]/10 bg-white"
     >
       <div className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 py-8 sm:px-6 md:grid-cols-4">
         {TRUST_METRICS.map((item) => {
           const Icon = item.icon
           return (
             <div key={item.label} className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0F766E]/10 text-[#0F766E]">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#7C4A06]/10 text-[#7C4A06]">
                 <Icon className="h-5 w-5" aria-hidden="true" />
               </div>
               <div>
-                <p className="text-lg font-bold text-[#134E4A]">
+                <p className="text-lg font-bold text-[#1F1810]">
                   {item.value}
                   {item.suffix && (
-                    <span className="text-sm font-semibold text-[#134E4A]/50">
+                    <span className="text-sm font-semibold text-[#1F1810]/50">
                       {item.suffix}
                     </span>
                   )}
                 </p>
-                <p className="text-xs text-[#134E4A]/65">{item.label}</p>
+                <p className="text-xs text-[#1F1810]/65">{item.label}</p>
               </div>
             </div>
           )

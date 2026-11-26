@@ -79,4 +79,56 @@ describe('PropertyCard', () => {
 
     expect(screen.getByText('Sem foto')).toBeInTheDocument()
   })
+
+  it('supports controlled favorite state via isSaved and onToggleFavorite', () => {
+    const onSelect = vi.fn()
+    const onToggleFavorite = vi.fn()
+
+    const { rerender } = render(
+      <PropertyCard
+        property={mockProperty}
+        onSelect={onSelect}
+        isSaved={false}
+        onToggleFavorite={onToggleFavorite}
+      />,
+    )
+
+    const favBtn = screen.getByRole('button', { name: 'Salvar imóvel' })
+    expect(favBtn).toHaveAttribute('aria-pressed', 'false')
+
+    fireEvent.click(favBtn)
+    expect(onToggleFavorite).toHaveBeenCalledWith(mockProperty)
+    expect(onSelect).not.toHaveBeenCalled()
+    expect(favBtn).toHaveAttribute('aria-pressed', 'false')
+
+    rerender(
+      <PropertyCard
+        property={mockProperty}
+        onSelect={onSelect}
+        isSaved={true}
+        onToggleFavorite={onToggleFavorite}
+      />,
+    )
+    expect(favBtn).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('colors the image chip amber for Venda and green for Aluguel', () => {
+    const { rerender } = render(<PropertyCard property={mockProperty} />)
+
+    const saleChips = screen.getAllByText('Venda')
+    const saleImageChip = saleChips.find((el) =>
+      el.className.includes('rounded-full'),
+    )
+    expect(saleImageChip).toHaveClass('text-[#7C4A06]')
+
+    rerender(
+      <PropertyCard property={{ ...mockProperty, purpose: 'Aluguel' }} />,
+    )
+
+    const rentChips = screen.getAllByText('Aluguel')
+    const rentImageChip = rentChips.find((el) =>
+      el.className.includes('rounded-full'),
+    )
+    expect(rentImageChip).toHaveClass('text-[#2E5A4E]')
+  })
 })

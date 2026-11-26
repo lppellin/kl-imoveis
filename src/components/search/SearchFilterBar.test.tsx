@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { SearchAdvancedPanel } from './SearchAdvancedPanel'
 import { SearchFilterBar } from './SearchFilterBar'
@@ -31,18 +31,29 @@ describe('SearchFilterBar', () => {
       />,
     )
 
-    fireEvent.change(screen.getByLabelText('Cidade'), {
-      target: { value: 'Balneário Camboriú' },
-    })
+    fireEvent.click(screen.getByRole('button', { name: 'Cidade' }))
+    const cityListbox = screen.getByRole('listbox', { name: 'Cidade' })
+    expect(cityListbox).toHaveAttribute('aria-multiselectable', 'true')
+    fireEvent.click(
+      within(cityListbox).getByRole('option', { name: 'Balneário Camboriú' }),
+    )
     expect(onChangeCriteria).toHaveBeenCalledWith({
-      city: 'Balneário Camboriú',
-      neighborhood: '',
+      cities: ['Balneário Camboriú'],
     })
 
-    fireEvent.change(screen.getByLabelText('Bairro (opcional)'), {
-      target: { value: 'Centro' },
+    // Keeps dropdown open for multi-selection and exposes Desmarcar todos checkbox
+    expect(screen.getByRole('listbox', { name: 'Cidade' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Bairro (opcional)' }))
+    const neighborhoodListbox = screen.getByRole('listbox', {
+      name: 'Bairro (opcional)',
     })
-    expect(onChangeCriteria).toHaveBeenCalledWith({ neighborhood: 'Centro' })
+    fireEvent.click(
+      within(neighborhoodListbox).getByRole('option', { name: 'Centro' }),
+    )
+    expect(onChangeCriteria).toHaveBeenCalledWith({
+      neighborhoods: ['Centro'],
+    })
 
     fireEvent.change(screen.getByLabelText('Preço máximo'), {
       target: { value: '1000000' },
@@ -60,8 +71,9 @@ describe('SearchFilterBar', () => {
     expect(onSubmit).toHaveBeenCalledTimes(1)
   })
 
-  it('supports compact purpose tabs, step edit chips, and price presets', () => {
+  it('supports compact purpose tabs including Todos, step edit chips, and price presets', () => {
     const onChangeCriteria = vi.fn()
+    const onSelectCompactPurpose = vi.fn()
     const onEditStep = vi.fn()
 
     const { rerender } = render(
@@ -72,11 +84,16 @@ describe('SearchFilterBar', () => {
         showAdvanced={false}
         activeAdvancedCount={0}
         onChangeCriteria={onChangeCriteria}
+        onSelectCompactPurpose={onSelectCompactPurpose}
         onToggleAdvanced={vi.fn()}
         onEditStep={onEditStep}
         onSubmit={vi.fn()}
       />,
     )
+
+    expect(
+      screen.getByText(/Passo 3 de 3 · Localização e faixa de preço/i),
+    ).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Comprar' }))
     expect(onEditStep).toHaveBeenCalledWith(1)
@@ -84,7 +101,18 @@ describe('SearchFilterBar', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Casa' }))
     expect(onEditStep).toHaveBeenCalledWith(2)
 
-    const presetOneMillion = screen.getByRole('button', { name: 'Até R$ 1 mi' })
+    fireEvent.click(screen.getByRole('button', { name: 'Voltar' }))
+    expect(onEditStep).toHaveBeenCalledWith(2)
+
+    const presetsBar = screen.getByTestId('price-presets-bar')
+    const priceGroup = screen.getByTestId('price-range-group')
+    expect(
+      within(priceGroup).queryByRole('button', { name: 'Até R$ 1 mi' }),
+    ).not.toBeInTheDocument()
+
+    const presetOneMillion = within(presetsBar).getByRole('button', {
+      name: 'Até R$ 1 mi',
+    })
     expect(presetOneMillion).toHaveAttribute('aria-pressed', 'false')
     fireEvent.click(presetOneMillion)
     expect(onChangeCriteria).toHaveBeenCalledWith({
@@ -100,26 +128,280 @@ describe('SearchFilterBar', () => {
         showAdvanced={false}
         activeAdvancedCount={0}
         onChangeCriteria={onChangeCriteria}
+        onSelectCompactPurpose={onSelectCompactPurpose}
         onToggleAdvanced={vi.fn()}
         onEditStep={onEditStep}
         onSubmit={vi.fn()}
       />,
     )
 
-    expect(screen.getByRole('button', { name: 'Até R$ 1 mi' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
     expect(
-      screen.getByRole('button', { name: 'Até R$ 500 mil' }),
+      screen.queryByText(/Passo 3 de 3/i),
+    ).not.toBeInTheDocument()
+    const compactPresetsBar = screen.getByTestId('price-presets-bar')
+    expect(
+      within(compactPresetsBar).getByRole('button', {
+        name: 'Até R$ 1 mi',
+      }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    expect(
+      within(compactPresetsBar).getByRole('button', {
+        name: 'Até R$ 350 mil',
+      }),
+    ).toHaveAttribute('aria-pressed', 'false')
+    expect(
+      within(compactPresetsBar).getByRole('button', {
+        name: 'Até R$ 600 mil',
+      }),
+    ).toHaveAttribute('aria-pressed', 'false')
+    expect(
+      within(compactPresetsBar).getByRole('button', {
+        name: 'Até R$ 2 mi',
+      }),
     ).toHaveAttribute('aria-pressed', 'false')
 
+    expect(screen.getByRole('tab', { name: 'Todos' })).toHaveAttribute(
+      'aria-selected',
+      'false',
+    )
+
     fireEvent.click(screen.getByRole('tab', { name: 'Alugar' }))
-    expect(onChangeCriteria).toHaveBeenCalledWith({
-      purpose: 'Aluguel',
-      minPrice: undefined,
-      maxPrice: undefined,
+    expect(onSelectCompactPurpose).toHaveBeenCalledWith('Aluguel')
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Todos' }))
+    expect(onSelectCompactPurpose).toHaveBeenCalledWith('')
+
+    rerender(
+      <SearchFilterBar
+        criteria={{ purpose: '', type: '' }}
+        options={mockOptions}
+        compact={true}
+        showAdvanced={false}
+        activeAdvancedCount={0}
+        onChangeCriteria={onChangeCriteria}
+        onSelectCompactPurpose={onSelectCompactPurpose}
+        onToggleAdvanced={vi.fn()}
+        onEditStep={onEditStep}
+        onSubmit={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByRole('tab', { name: 'Todos' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    expect(screen.queryByTestId('price-presets-bar')).not.toBeInTheDocument()
+
+    rerender(
+      <SearchFilterBar
+        criteria={{ purpose: 'Aluguel', maxPrice: 2200 }}
+        options={mockOptions}
+        compact={true}
+        showAdvanced={false}
+        activeAdvancedCount={0}
+        onChangeCriteria={onChangeCriteria}
+        onSelectCompactPurpose={onSelectCompactPurpose}
+        onToggleAdvanced={vi.fn()}
+        onEditStep={onEditStep}
+        onSubmit={vi.fn()}
+      />,
+    )
+
+    const rentPresetsBar = screen.getByTestId('price-presets-bar')
+    expect(
+      within(rentPresetsBar).getByRole('button', { name: 'Até R$ 1.500' }),
+    ).toHaveAttribute('aria-pressed', 'false')
+    expect(
+      within(rentPresetsBar).getByRole('button', { name: 'Até R$ 2.200' }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    expect(
+      within(rentPresetsBar).getByRole('button', { name: 'Até R$ 3.500' }),
+    ).toHaveAttribute('aria-pressed', 'false')
+    expect(
+      within(rentPresetsBar).getByRole('button', { name: 'Até R$ 5.000' }),
+    ).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('navigates Voltar to step 1 when no purpose is selected in step 3', () => {
+    const onEditStep = vi.fn()
+    render(
+      <SearchFilterBar
+        criteria={{ purpose: '', type: '' }}
+        options={mockOptions}
+        compact={false}
+        showAdvanced={false}
+        activeAdvancedCount={0}
+        onChangeCriteria={vi.fn()}
+        onToggleAdvanced={vi.fn()}
+        onEditStep={onEditStep}
+        onSubmit={vi.fn()}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Voltar' }))
+    expect(onEditStep).toHaveBeenCalledWith(1)
+  })
+
+  it('closes location dropdowns on Escape, outside click, or switching to another dropdown', () => {
+    render(
+      <div>
+        <SearchFilterBar
+          criteria={{ purpose: 'Venda', type: 'Casa' }}
+          options={mockOptions}
+          compact={true}
+          showAdvanced={false}
+          activeAdvancedCount={0}
+          onChangeCriteria={vi.fn()}
+          onToggleAdvanced={vi.fn()}
+          onEditStep={vi.fn()}
+          onSubmit={vi.fn()}
+        />
+        <button type="button">Outside</button>
+      </div>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cidade' }))
+    expect(screen.getByRole('listbox', { name: 'Cidade' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Bairro (opcional)' }))
+    expect(
+      screen.queryByRole('listbox', { name: 'Cidade' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('listbox', { name: 'Bairro (opcional)' }),
+    ).toBeInTheDocument()
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(
+      screen.queryByRole('listbox', { name: 'Bairro (opcional)' }),
+    ).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cidade' }))
+    expect(screen.getByRole('listbox', { name: 'Cidade' })).toBeInTheDocument()
+
+    fireEvent.mouseDown(screen.getByRole('button', { name: 'Outside' }))
+    expect(
+      screen.queryByRole('listbox', { name: 'Cidade' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('supports selecting multiple cities and neighborhoods and clearing all with Desmarcar todos checkbox', () => {
+    const onChangeCriteria = vi.fn()
+    const { rerender } = render(
+      <SearchFilterBar
+        criteria={{
+          purpose: 'Venda',
+          cities: ['Balneário Camboriú'],
+          neighborhoods: ['Centro'],
+        }}
+        options={mockOptions}
+        compact={true}
+        showAdvanced={false}
+        activeAdvancedCount={0}
+        onChangeCriteria={onChangeCriteria}
+        onToggleAdvanced={vi.fn()}
+        onEditStep={vi.fn()}
+        onSubmit={vi.fn()}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cidade' }))
+    const cityListbox = screen.getByRole('listbox', { name: 'Cidade' })
+    fireEvent.click(
+      within(cityListbox).getByRole('option', { name: 'Itapema' }),
+    )
+    expect(onChangeCriteria).toHaveBeenLastCalledWith({
+      cities: ['Balneário Camboriú', 'Itapema'],
     })
+
+    rerender(
+      <SearchFilterBar
+        criteria={{
+          purpose: 'Venda',
+          cities: ['Balneário Camboriú', 'Itapema'],
+          neighborhoods: ['Centro'],
+        }}
+        options={mockOptions}
+        compact={true}
+        showAdvanced={false}
+        activeAdvancedCount={0}
+        onChangeCriteria={onChangeCriteria}
+        onToggleAdvanced={vi.fn()}
+        onEditStep={vi.fn()}
+        onSubmit={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByRole('button', { name: 'Cidade' })).toHaveTextContent(
+      'Balneário Camboriú +1',
+    )
+
+    fireEvent.click(
+      screen.getByRole('checkbox', { name: /Desmarcar todos/i }),
+    )
+    expect(onChangeCriteria).toHaveBeenLastCalledWith({ cities: [] })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Bairro (opcional)' }))
+    fireEvent.click(
+      screen.getByRole('checkbox', { name: /Desmarcar todos/i }),
+    )
+    expect(onChangeCriteria).toHaveBeenLastCalledWith({ neighborhoods: [] })
+  })
+
+  it('renders Limpar filtros in the top bar right slot when filters are active and keeps price presets above price inputs', () => {
+    const onClearFilters = vi.fn()
+    const { rerender } = render(
+      <SearchFilterBar
+        criteria={{}}
+        options={mockOptions}
+        compact={true}
+        showAdvanced={false}
+        activeAdvancedCount={0}
+        onChangeCriteria={vi.fn()}
+        onClearFilters={onClearFilters}
+        onToggleAdvanced={vi.fn()}
+        onEditStep={vi.fn()}
+        onSubmit={vi.fn()}
+      />,
+    )
+
+    const topBar = screen.getByTestId('filter-top-bar')
+    expect(topBar).toHaveClass('lg:grid', 'lg:grid-cols-[1.35fr_auto_1fr]')
+    expect(
+      screen.queryByRole('button', { name: 'Limpar filtros' }),
+    ).not.toBeInTheDocument()
+
+    const actionsGroup = screen.getByTestId('filter-actions-group')
+    expect(actionsGroup).toHaveClass('lg:pb-2')
+    expect(actionsGroup.closest('form')).toHaveClass('lg:items-end')
+
+    rerender(
+      <SearchFilterBar
+        criteria={{ purpose: 'Venda', cities: ['Itapema'] }}
+        options={mockOptions}
+        compact={true}
+        showAdvanced={false}
+        activeAdvancedCount={0}
+        onChangeCriteria={vi.fn()}
+        onClearFilters={onClearFilters}
+        onToggleAdvanced={vi.fn()}
+        onEditStep={vi.fn()}
+        onSubmit={vi.fn()}
+      />,
+    )
+
+    expect(
+      within(screen.getByTestId('filter-actions-group')).queryByRole(
+        'button',
+        { name: 'Limpar filtros' },
+      ),
+    ).not.toBeInTheDocument()
+
+    const clearButton = within(topBar).getByRole('button', {
+      name: 'Limpar filtros',
+    })
+    fireEvent.click(clearButton)
+    expect(onClearFilters).toHaveBeenCalledTimes(1)
   })
 })
 

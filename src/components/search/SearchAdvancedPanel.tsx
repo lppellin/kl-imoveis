@@ -73,7 +73,7 @@ export function SearchAdvancedPanel({
   onApply,
 }: SearchAdvancedPanelProps) {
   return (
-    <div className="mt-3 rounded-2xl border border-[#1F1810]/10 bg-white p-4 text-[#1F1810] shadow-xl">
+    <div className="max-h-[75vh] overflow-y-auto rounded-b-2xl border border-t-0 border-[#1F1810]/10 bg-white p-4 pt-8 text-[#1F1810] shadow-2xl shadow-[#1A140C]/25">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         <div>
           <span className="mb-1.5 block text-[11px] font-bold tracking-[0.12em] text-[#1F1810]/60 uppercase">

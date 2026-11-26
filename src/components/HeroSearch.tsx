@@ -1,5 +1,5 @@
 import { BadgeCheck } from 'lucide-react'
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { HERO_IMAGE_URL } from '../data/properties'
 import type {
   Property,
@@ -45,6 +45,9 @@ export function HeroSearch({
       : { purpose: selectedPurpose ?? '' },
   )
   const [showAdvanced, setShowAdvanced] = useState(false)
+  const [renderedAdvanced, setRenderedAdvanced] = useState(false)
+  const searchContainerRef = useRef<HTMLDivElement>(null)
+  const overlayRef = useRef<HTMLDivElement>(null)
   const [prevSelectedPurpose, setPrevSelectedPurpose] = useState(selectedPurpose)
   const [prevActiveCriteria, setPrevActiveCriteria] = useState(activeCriteria)
 
@@ -113,31 +116,37 @@ export function HeroSearch({
         properties,
         draft.purpose,
         draft.type,
-        draft.city,
+        draft.cities,
       ),
-    [properties, draft.purpose, draft.type, draft.city],
+    [properties, draft.purpose, draft.type, draft.cities],
   )
 
   if (properties.length > 0) {
-    const effectiveCity =
-      draft.city && !options.cities.includes(draft.city)
-        ? ''
-        : (draft.city ?? '')
-    const effectiveNeighborhood =
-      draft.neighborhood &&
-      (!options.neighborhoods.includes(draft.neighborhood) ||
-        (draft.city && !effectiveCity))
-        ? ''
-        : (draft.neighborhood ?? '')
+    const currentCities = draft.cities ?? []
+    const currentNeighborhoods = draft.neighborhoods ?? []
+    const effectiveCities = currentCities.filter((city) =>
+      options.cities.includes(city),
+    )
+    const effectiveNeighborhoods = currentNeighborhoods.filter(
+      (neighborhood) =>
+        options.neighborhoods.includes(neighborhood) &&
+        (currentCities.length === 0 || effectiveCities.length > 0),
+    )
 
-    if (
-      (draft.city ?? '') !== effectiveCity ||
-      (draft.neighborhood ?? '') !== effectiveNeighborhood
-    ) {
+    const citiesChanged =
+      effectiveCities.length !== currentCities.length ||
+      effectiveCities.some((city, idx) => city !== currentCities[idx])
+    const neighborhoodsChanged =
+      effectiveNeighborhoods.length !== currentNeighborhoods.length ||
+      effectiveNeighborhoods.some(
+        (neighborhood, idx) => neighborhood !== currentNeighborhoods[idx],
+      )
+
+    if (citiesChanged || neighborhoodsChanged) {
       setDraft((prev) => ({
         ...prev,
-        city: effectiveCity,
-        neighborhood: effectiveNeighborhood,
+        cities: effectiveCities,
+        neighborhoods: effectiveNeighborhoods,
       }))
     }
   }
@@ -151,33 +160,48 @@ export function HeroSearch({
     () => countActiveAdvancedFilters(draft),
     [draft],
   )
+  const isAdvancedOpen = step === 3 && showAdvanced
+  if (isAdvancedOpen && !renderedAdvanced) {
+    setRenderedAdvanced(true)
+  }
 
   const updateDraft = (patch: Partial<SearchCriteria>) => {
     setDraft((prev) => ({ ...prev, ...patch }))
   }
 
-  const handleSelectPurpose = (purpose: PropertyPurpose) => {
+  const handleSelectPurpose = (purpose: PropertyPurpose | '') => {
     setDraft({ purpose })
-    setStep(2)
+    setStep(purpose ? 2 : 3)
   }
 
-  const handleSelectType = (type: PropertyType) => {
+  const handleSelectType = (type: PropertyType | '') => {
     updateDraft({ type })
     setStep(3)
   }
 
-  const handleViewAllForPurpose = () => {
+  const handleSelectCompactPurpose = (purpose: PropertyPurpose | '') => {
     const nextCriteria: SearchCriteria = {
-      purpose: draft.purpose ?? '',
-      type: '',
+      ...draft,
+      purpose,
+      minPrice: undefined,
+      maxPrice: undefined,
     }
     setDraft(nextCriteria)
     setShowAdvanced(false)
     onSearch(nextCriteria)
   }
 
+  const handleClearFilters = () => {
+    setDraft({})
+    setShowAdvanced(false)
+    if (compact) {
+      onSearch({})
+    }
+  }
+
   const handleSubmit = (event?: FormEvent) => {
     event?.preventDefault()
+    setShowAdvanced(false)
     onSearch(draft)
   }
 
@@ -194,18 +218,81 @@ export function HeroSearch({
     })
   }
 
+  useEffect(() => {
+    if (isAdvancedOpen || !renderedAdvanced) return
+
+    const el = overlayRef.current
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    const animName = el ? getComputedStyle(el).animationName : ''
+
+    if (prefersReducedMotion || !animName || animName === 'none') {
+      setRenderedAdvanced(false)
+      return
+    }
+
+    const handleAnimationEnd = (event: Event) => {
+      if (event.target === el) {
+        setRenderedAdvanced(false)
+      }
+    }
+
+    el?.addEventListener('animationend', handleAnimationEnd)
+    const fallbackTimer = window.setTimeout(() => {
+      setRenderedAdvanced(false)
+    }, 360)
+
+    return () => {
+      el?.removeEventListener('animationend', handleAnimationEnd)
+      window.clearTimeout(fallbackTimer)
+    }
+  }, [isAdvancedOpen, renderedAdvanced])
+
+  useEffect(() => {
+    if (!showAdvanced || step !== 3) return
+
+    const handleMouseDown = (event: MouseEvent) => {
+      if (
+        searchContainerRef.current &&
+        !searchContainerRef.current.contains(event.target as Node)
+      ) {
+        setShowAdvanced(false)
+      }
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setShowAdvanced(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handleMouseDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handleMouseDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [showAdvanced, step])
+
   return (
-    <section className="relative overflow-hidden bg-[#1A140C]">
-      <img
-        src={HERO_IMAGE_URL}
-        alt="Sala de estar moderna"
-        className="absolute inset-0 h-full w-full object-cover"
-      />
-      <div className="absolute inset-0 bg-gradient-to-b from-[#1A140C]/80 via-[#1A140C]/55 to-[#1A140C]/75" />
+    <section
+      className={`relative z-30 bg-[#1A140C] ${
+        compact ? '' : 'min-h-[820px] lg:min-h-[700px]'
+      }`}
+    >
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <img
+          src={HERO_IMAGE_URL}
+          alt="Sala de estar moderna"
+          className="h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#1A140C]/80 via-[#1A140C]/55 to-[#1A140C]/75" />
+      </div>
 
       <div
         className={`relative mx-auto flex max-w-5xl flex-col items-center px-4 sm:px-6 ${
-          compact ? 'py-6' : 'pt-16 pb-14 sm:pt-24 sm:pb-20'
+          compact ? 'py-6' : 'pt-14 pb-12 sm:pt-20 sm:pb-14'
         }`}
       >
         {!compact && (
@@ -231,54 +318,71 @@ export function HeroSearch({
         )}
 
         <div
-          className={`w-full rounded-2xl bg-white p-2.5 text-[#1F1810] shadow-2xl shadow-[#1A140C]/35 sm:p-3 ${
-            compact ? '' : 'mt-9'
-          }`}
+          ref={searchContainerRef}
+          className={`relative w-full ${compact ? '' : 'mt-9'}`}
         >
-          {step !== 3 ? (
-            <SearchWizardCards
-              step={step}
-              selectedPurpose={draft.purpose ?? ''}
-              purposeCounts={options.purposeCounts}
-              typeCounts={options.typeCounts}
-              onSelectPurpose={handleSelectPurpose}
-              onSelectType={handleSelectType}
-              onViewAllForPurpose={handleViewAllForPurpose}
-              onBackToPurpose={() => setStep(1)}
-            />
-          ) : (
-            <SearchFilterBar
-              criteria={draft}
-              options={options}
-              compact={compact}
-              showAdvanced={showAdvanced}
-              activeAdvancedCount={activeAdvancedCount}
-              onChangeCriteria={updateDraft}
-              onToggleAdvanced={() => setShowAdvanced((prev) => !prev)}
-              onEditStep={(targetStep) => {
-                setShowAdvanced(false)
-                setStep(targetStep)
-              }}
-              onSubmit={handleSubmit}
-            />
+          <div
+            data-testid="search-bar-card"
+            className={`relative z-20 w-full rounded-2xl bg-white p-2.5 text-[#1F1810] transition-shadow duration-300 ease-out sm:p-3 ${
+              renderedAdvanced
+                ? 'shadow-[0_8px_18px_-6px_rgba(26,20,12,0.2)]'
+                : 'shadow-2xl shadow-[#1A140C]/35'
+            }`}
+          >
+            {step !== 3 ? (
+              <SearchWizardCards
+                step={step}
+                selectedPurpose={draft.purpose ?? ''}
+                purposeCounts={options.purposeCounts}
+                typeCounts={options.typeCounts}
+                onSelectPurpose={handleSelectPurpose}
+                onSelectType={handleSelectType}
+                onBackToPurpose={() => setStep(1)}
+              />
+            ) : (
+              <SearchFilterBar
+                criteria={draft}
+                options={options}
+                compact={compact}
+                showAdvanced={showAdvanced}
+                activeAdvancedCount={activeAdvancedCount}
+                onChangeCriteria={updateDraft}
+                onSelectCompactPurpose={handleSelectCompactPurpose}
+                onClearFilters={handleClearFilters}
+                onToggleAdvanced={() => setShowAdvanced((prev) => !prev)}
+                onEditStep={(targetStep) => {
+                  setShowAdvanced(false)
+                  setStep(targetStep)
+                }}
+                onSubmit={handleSubmit}
+              />
+            )}
+          </div>
+
+          {renderedAdvanced && (
+            <div
+              ref={overlayRef}
+              data-testid="advanced-filters-overlay"
+              className={`absolute top-[calc(100%-1rem)] right-0 left-0 z-10 ${
+                isAdvancedOpen
+                  ? 'animate-slide-down'
+                  : 'animate-slide-up pointer-events-none'
+              }`}
+            >
+              <SearchAdvancedPanel
+                criteria={draft}
+                furnishedStatuses={options.furnishedStatuses}
+                previewCount={previewCount}
+                onChangeCriteria={updateDraft}
+                onClearAdvanced={handleClearAdvanced}
+                onApply={() => {
+                  setShowAdvanced(false)
+                  onSearch(draft)
+                }}
+              />
+            </div>
           )}
         </div>
-
-        {step === 3 && showAdvanced && (
-          <div className="w-full">
-            <SearchAdvancedPanel
-              criteria={draft}
-              furnishedStatuses={options.furnishedStatuses}
-              previewCount={previewCount}
-              onChangeCriteria={updateDraft}
-              onClearAdvanced={handleClearAdvanced}
-              onApply={() => {
-                setShowAdvanced(false)
-                onSearch(draft)
-              }}
-            />
-          </div>
-        )}
       </div>
     </section>
   )

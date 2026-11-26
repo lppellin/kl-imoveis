@@ -1,16 +1,18 @@
 import {
   ArrowLeft,
-  ChevronDown,
   MapPin,
+  RotateCcw,
   Search,
   SlidersHorizontal,
 } from 'lucide-react'
-import type { FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import type { PropertyPurpose, SearchCriteria } from '../../types/property'
 import {
+  hasAnySearchCriteria,
   parseOptionalNumber,
   type CatalogSearchOptions,
 } from '../../utils/filterProperties'
+import { SearchSelect } from './SearchSelect'
 
 interface SearchFilterBarProps {
   criteria: SearchCriteria
@@ -19,21 +21,34 @@ interface SearchFilterBarProps {
   showAdvanced: boolean
   activeAdvancedCount: number
   onChangeCriteria: (patch: Partial<SearchCriteria>) => void
+  onSelectCompactPurpose?: (purpose: PropertyPurpose | '') => void
+  onClearFilters?: () => void
   onToggleAdvanced: () => void
   onEditStep: (step: 1 | 2) => void
   onSubmit: (event: FormEvent) => void
 }
 
+const COMPACT_PURPOSE_TABS: Array<{
+  label: string
+  value: PropertyPurpose | ''
+}> = [
+  { label: 'Comprar', value: 'Venda' },
+  { label: 'Alugar', value: 'Aluguel' },
+  { label: 'Todos', value: '' },
+]
+
 const SALE_PRESETS = [
-  { label: 'Até R$ 500 mil', maxPrice: 500000 },
+  { label: 'Até R$ 350 mil', maxPrice: 350000 },
+  { label: 'Até R$ 600 mil', maxPrice: 600000 },
   { label: 'Até R$ 1 mi', maxPrice: 1000000 },
   { label: 'Até R$ 2 mi', maxPrice: 2000000 },
 ]
 
 const RENT_PRESETS = [
+  { label: 'Até R$ 1.500', maxPrice: 1500 },
+  { label: 'Até R$ 2.200', maxPrice: 2200 },
   { label: 'Até R$ 3.500', maxPrice: 3500 },
   { label: 'Até R$ 5.000', maxPrice: 5000 },
-  { label: 'Até R$ 8.000', maxPrice: 8000 },
 ]
 
 export function SearchFilterBar({
@@ -43,10 +58,16 @@ export function SearchFilterBar({
   showAdvanced,
   activeAdvancedCount,
   onChangeCriteria,
+  onSelectCompactPurpose,
+  onClearFilters,
   onToggleAdvanced,
   onEditStep,
   onSubmit,
 }: SearchFilterBarProps) {
+  const [openDropdown, setOpenDropdown] = useState<
+    'city' | 'neighborhood' | null
+  >(null)
+
   const purposeLabel =
     criteria.purpose === 'Venda'
       ? 'Comprar'
@@ -56,12 +77,21 @@ export function SearchFilterBar({
 
   const typeLabel = criteria.type || 'Todos os tipos'
   const presets =
-    criteria.purpose === 'Aluguel' ? RENT_PRESETS : SALE_PRESETS
+    criteria.purpose === 'Venda'
+      ? SALE_PRESETS
+      : criteria.purpose === 'Aluguel'
+        ? RENT_PRESETS
+        : []
+  const canClearFilters = Boolean(onClearFilters) && hasAnySearchCriteria(criteria)
 
-  const handlePurposeToggle = (next: PropertyPurpose) => {
-    const resolved = criteria.purpose === next ? '' : next
+  const handlePurposeSelect = (next: PropertyPurpose | '') => {
+    setOpenDropdown(null)
+    if (onSelectCompactPurpose) {
+      onSelectCompactPurpose(next)
+      return
+    }
     onChangeCriteria({
-      purpose: resolved,
+      purpose: next,
       minPrice: undefined,
       maxPrice: undefined,
     })
@@ -69,168 +99,191 @@ export function SearchFilterBar({
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1F1810]/10 px-2 pb-2.5">
-        {compact ? (
-          <div
-            role="tablist"
-            aria-label="Finalidade do imóvel"
-            className="flex items-center gap-1.5"
-          >
-            {(
-              [
-                { label: 'Comprar', value: 'Venda' },
-                { label: 'Alugar', value: 'Aluguel' },
-              ] as const
-            ).map((tab) => {
-              const isSelected = criteria.purpose === tab.value
-              return (
-                <button
-                  key={tab.value}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => handlePurposeToggle(tab.value)}
-                  className={`cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                    isSelected
-                      ? 'bg-[#F1EBE0] text-[#7C4A06]'
-                      : 'text-[#1F1810]/65 hover:bg-[#FAF7F1] hover:text-[#1F1810]'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              )
-            })}
-          </div>
-        ) : (
-          <div className="flex flex-wrap items-center gap-2">
+      {!compact && (
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-2 pt-0.5">
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => onEditStep(2)}
+              onClick={() => onEditStep(criteria.purpose ? 2 : 1)}
               className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-[#1F1810]/70 transition-colors hover:bg-[#FAF7F1] hover:text-[#1F1810]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Voltar
             </button>
-            <button
-              type="button"
-              onClick={() => onEditStep(1)}
-              className="cursor-pointer rounded-full bg-[#F1EBE0] px-3 py-1 text-xs font-semibold text-[#7C4A06] transition-colors hover:bg-[#E7DDD0]"
-            >
-              {purposeLabel}
-            </button>
-            <button
-              type="button"
-              onClick={() => onEditStep(2)}
-              className="cursor-pointer rounded-full bg-[#FAF7F1] px-3 py-1 text-xs font-semibold text-[#1F1810] ring-1 ring-[#1F1810]/10 transition-colors hover:bg-[#F1EBE0]"
-            >
-              {typeLabel}
-            </button>
+            <span className="text-[11px] font-bold tracking-[0.16em] text-[#7C4A06] uppercase">
+              Passo 3 de 3 · Localização e faixa de preço
+            </span>
           </div>
-        )}
+        </div>
+      )}
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          {presets.map((preset) => {
-            const isActive =
-              !criteria.minPrice && criteria.maxPrice === preset.maxPrice
-            return (
+      <div
+        data-testid="filter-top-bar"
+        className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1F1810]/10 px-2 pb-2.5 lg:grid lg:grid-cols-[1.35fr_auto_1fr] lg:items-center"
+      >
+        <div className="lg:justify-self-start">
+          {compact ? (
+            <div
+              role="tablist"
+              aria-label="Finalidade do imóvel"
+              className="flex items-center gap-1.5"
+            >
+              {COMPACT_PURPOSE_TABS.map((tab) => {
+                const isSelected = (criteria.purpose ?? '') === tab.value
+                return (
+                  <button
+                    key={tab.label}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => handlePurposeSelect(tab.value)}
+                    className={`cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                      isSelected
+                        ? 'bg-[#F1EBE0] text-[#7C4A06]'
+                        : 'text-[#1F1810]/65 hover:bg-[#FAF7F1] hover:text-[#1F1810]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                )
+              })}
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2">
               <button
-                key={preset.maxPrice}
                 type="button"
-                aria-pressed={isActive}
-                onClick={() =>
-                  onChangeCriteria({
-                    minPrice: undefined,
-                    maxPrice: isActive ? undefined : preset.maxPrice,
-                  })
-                }
-                className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
-                  isActive
-                    ? 'bg-[#7C4A06] text-white'
-                    : 'bg-[#FAF7F1] text-[#1F1810]/75 hover:bg-[#F1EBE0]'
-                }`}
+                onClick={() => onEditStep(1)}
+                className="cursor-pointer rounded-full bg-[#F1EBE0] px-3 py-1 text-xs font-semibold text-[#7C4A06] transition-colors hover:bg-[#E7DDD0]"
               >
-                {preset.label}
+                {purposeLabel}
               </button>
-            )
-          })}
+              <button
+                type="button"
+                onClick={() => onEditStep(2)}
+                className="cursor-pointer rounded-full bg-[#FAF7F1] px-3 py-1 text-xs font-semibold text-[#1F1810] ring-1 ring-[#1F1810]/10 transition-colors hover:bg-[#F1EBE0]"
+              >
+                {typeLabel}
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div className="lg:justify-self-center">
+          {presets.length > 0 && (
+            <div
+              data-testid="price-presets-bar"
+              className="flex flex-wrap items-center gap-1.5"
+            >
+              {presets.map((preset) => {
+                const isActive =
+                  !criteria.minPrice && criteria.maxPrice === preset.maxPrice
+                return (
+                  <button
+                    key={preset.maxPrice}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() =>
+                      onChangeCriteria({
+                        minPrice: undefined,
+                        maxPrice: isActive ? undefined : preset.maxPrice,
+                      })
+                    }
+                    className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                      isActive
+                        ? 'bg-[#7C4A06] text-white'
+                        : 'bg-[#FAF7F1] text-[#1F1810]/75 hover:bg-[#F1EBE0]'
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className="flex items-center justify-end lg:justify-self-end">
+          {canClearFilters && (
+            <button
+              type="button"
+              onClick={() => {
+                setOpenDropdown(null)
+                onClearFilters?.()
+              }}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-[#7C4A06] transition-colors hover:bg-[#FAF7F1] hover:text-[#5E3804]"
+            >
+              <RotateCcw className="h-3 w-3" aria-hidden="true" />
+              Limpar filtros
+            </button>
+          )}
         </div>
       </div>
 
       <form
-        onSubmit={onSubmit}
-        className="grid grid-cols-1 items-center gap-2 pt-2.5 lg:grid-cols-[1fr_1fr_1.15fr_auto]"
+        onSubmit={(event) => {
+          setOpenDropdown(null)
+          onSubmit(event)
+        }}
+        className="grid grid-cols-1 items-center gap-2 pt-2.5 lg:grid-cols-[1fr_1fr_1.15fr_auto] lg:items-end"
       >
-        <div className="relative flex flex-col gap-0.5 rounded-xl px-3 py-2 transition-colors hover:bg-[#FAF7F1]">
+        <div className="relative flex flex-col gap-1 rounded-xl px-2.5 py-2 transition-colors hover:bg-[#FAF7F1]">
           <label
             htmlFor="hero-city"
             className="text-[11px] font-bold tracking-[0.12em] text-[#1F1810]/60 uppercase"
           >
             Cidade
           </label>
-          <div className="relative flex items-center gap-2">
-            <MapPin
-              className="h-4 w-4 shrink-0 text-[#7C4A06]"
-              aria-hidden="true"
-            />
-            <select
-              id="hero-city"
-              aria-label="Cidade"
-              value={criteria.city ?? ''}
-              onChange={(e) => {
-                const nextCity = e.target.value
-                onChangeCriteria({
-                  city: nextCity,
-                  neighborhood: '',
-                })
-              }}
-              className="w-full cursor-pointer appearance-none bg-transparent pr-6 text-sm font-medium text-[#1F1810] focus:outline-none"
-            >
-              <option value="">Todas as cidades</option>
-              {options.cities.map((city) => (
-                <option key={city} value={city}>
-                  {city}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className="pointer-events-none absolute right-0 h-4 w-4 text-[#1F1810]/50"
-              aria-hidden="true"
-            />
-          </div>
+          <SearchSelect
+            id="hero-city"
+            label="Cidade"
+            placeholder="Todas as cidades"
+            values={criteria.cities ?? []}
+            options={options.cities}
+            isOpen={openDropdown === 'city'}
+            onToggle={() =>
+              setOpenDropdown((prev) => (prev === 'city' ? null : 'city'))
+            }
+            onClose={() => setOpenDropdown(null)}
+            onChange={(nextCities) => onChangeCriteria({ cities: nextCities })}
+            icon={
+              <MapPin
+                className="h-4 w-4 shrink-0 text-[#7C4A06]"
+                aria-hidden="true"
+              />
+            }
+          />
         </div>
 
-        <div className="relative flex flex-col gap-0.5 rounded-xl px-3 py-2 transition-colors hover:bg-[#FAF7F1] lg:border-l lg:border-[#1F1810]/10">
+        <div className="relative flex flex-col gap-1 rounded-xl px-2.5 py-2 transition-colors hover:bg-[#FAF7F1] lg:border-l lg:border-[#1F1810]/10">
           <label
             htmlFor="hero-neighborhood"
             className="text-[11px] font-bold tracking-[0.12em] text-[#1F1810]/60 uppercase"
           >
             Bairro (opcional)
           </label>
-          <div className="relative flex items-center">
-            <select
-              id="hero-neighborhood"
-              aria-label="Bairro (opcional)"
-              value={criteria.neighborhood ?? ''}
-              onChange={(e) =>
-                onChangeCriteria({ neighborhood: e.target.value })
-              }
-              className="w-full cursor-pointer appearance-none bg-transparent pr-6 text-sm font-medium text-[#1F1810] focus:outline-none"
-            >
-              <option value="">Todos os bairros</option>
-              {options.neighborhoods.map((neighborhood) => (
-                <option key={neighborhood} value={neighborhood}>
-                  {neighborhood}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className="pointer-events-none absolute right-0 h-4 w-4 text-[#1F1810]/50"
-              aria-hidden="true"
-            />
-          </div>
+          <SearchSelect
+            id="hero-neighborhood"
+            label="Bairro (opcional)"
+            placeholder="Todos os bairros"
+            values={criteria.neighborhoods ?? []}
+            options={options.neighborhoods}
+            isOpen={openDropdown === 'neighborhood'}
+            onToggle={() =>
+              setOpenDropdown((prev) =>
+                prev === 'neighborhood' ? null : 'neighborhood',
+              )
+            }
+            onClose={() => setOpenDropdown(null)}
+            onChange={(nextNeighborhoods) =>
+              onChangeCriteria({ neighborhoods: nextNeighborhoods })
+            }
+          />
         </div>
 
-        <div className="flex flex-col gap-0.5 rounded-xl px-3 py-2 transition-colors hover:bg-[#FAF7F1] lg:border-l lg:border-[#1F1810]/10">
+        <div
+          data-testid="price-range-group"
+          className="flex flex-col gap-1 rounded-xl px-2.5 py-2 transition-colors hover:bg-[#FAF7F1] lg:border-l lg:border-[#1F1810]/10"
+        >
           <span className="text-[11px] font-bold tracking-[0.12em] text-[#1F1810]/60 uppercase">
             Faixa de preço (R$)
           </span>
@@ -246,7 +299,7 @@ export function SearchFilterBar({
                   minPrice: parseOptionalNumber(e.target.value),
                 })
               }
-              className="w-full rounded-lg border border-[#1F1810]/15 bg-white px-2.5 py-1 text-sm font-medium text-[#1F1810] placeholder:font-normal placeholder:text-[#1F1810]/45 focus:border-[#7C4A06] focus:outline-none"
+              className="w-full rounded-lg border border-[#1F1810]/15 bg-white px-2.5 py-1.5 text-sm font-medium text-[#1F1810] placeholder:font-normal placeholder:text-[#1F1810]/45 focus:border-[#7C4A06] focus:outline-none"
             />
             <input
               type="text"
@@ -259,16 +312,22 @@ export function SearchFilterBar({
                   maxPrice: parseOptionalNumber(e.target.value),
                 })
               }
-              className="w-full rounded-lg border border-[#1F1810]/15 bg-white px-2.5 py-1 text-sm font-medium text-[#1F1810] placeholder:font-normal placeholder:text-[#1F1810]/45 focus:border-[#7C4A06] focus:outline-none"
+              className="w-full rounded-lg border border-[#1F1810]/15 bg-white px-2.5 py-1.5 text-sm font-medium text-[#1F1810] placeholder:font-normal placeholder:text-[#1F1810]/45 focus:border-[#7C4A06] focus:outline-none"
             />
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+        <div
+          data-testid="filter-actions-group"
+          className="flex flex-wrap items-center gap-2 sm:flex-nowrap lg:pb-2"
+        >
           <button
             type="button"
             aria-expanded={showAdvanced}
-            onClick={onToggleAdvanced}
+            onClick={() => {
+              setOpenDropdown(null)
+              onToggleAdvanced()
+            }}
             className={`inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 text-sm font-semibold transition-colors ${
               showAdvanced || activeAdvancedCount > 0
                 ? 'border-[#7C4A06] bg-[#F1EBE0] text-[#7C4A06]'

@@ -13,18 +13,19 @@ describe('searchQueryParams', () => {
       serializeSearchCriteria({
         purpose: '',
         type: '',
-        city: '   ',
+        cities: ['   ', ''],
+        neighborhoods: [],
         minPrice: 0,
       }),
     ).toBe('')
   })
 
-  it('serializes and parses all SearchCriteria fields in round-trip', () => {
+  it('serializes and parses all SearchCriteria fields including multi-city and multi-neighborhood in round-trip', () => {
     const criteria: SearchCriteria = {
       purpose: 'Aluguel',
       type: 'Apartamento',
-      city: 'Itapema',
-      neighborhood: 'Meia Praia',
+      cities: ['Balneário Camboriú', 'Itapema'],
+      neighborhoods: ['Centro', 'Meia Praia'],
       locationQuery: 'SC',
       minPrice: 2000,
       maxPrice: 5000,
@@ -43,24 +44,31 @@ describe('searchQueryParams', () => {
     expect(serialized).toContain('finalidade=Aluguel')
     expect(serialized).toContain('tipo=Apartamento')
     expect(serialized).toContain('cidade=Itapema')
+    expect(serialized).toContain('bairro=Meia+Praia')
     expect(parseSearchCriteria(serialized)).toEqual(criteria)
   })
 
   it('ignores invalid purpose, invalid type, and non-positive numeric params', () => {
     const parsed = parseSearchCriteria(
-      '?finalidade=Invalido&tipo=Outro&precoMin=0&precoMax=-50&quartos=abc&cidade=Itaja%C3%AD',
+      '?finalidade=Invalido&tipo=Outro&precoMin=0&precoMax=-50&quartos=abc&cidade=Itaja%C3%AD&cidade=Itapema',
     )
 
     expect(parsed).toEqual({
-      city: 'Itajaí',
+      cities: ['Itajaí', 'Itapema'],
     })
   })
 
   it('compares two SearchCriteria objects canonically', () => {
     expect(
       areSearchCriteriaEqual(
-        { purpose: 'Venda', city: '' },
+        { purpose: 'Venda', cities: [] },
         { purpose: 'Venda' },
+      ),
+    ).toBe(true)
+    expect(
+      areSearchCriteriaEqual(
+        { purpose: 'Venda', cities: ['Itapema', 'Itajaí'] },
+        { purpose: 'Venda', cities: ['Itajaí', 'Itapema'] },
       ),
     ).toBe(true)
     expect(

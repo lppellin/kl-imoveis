@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { MOCK_PROPERTIES } from '../data/properties'
 import { HeroSearch } from './HeroSearch'
@@ -22,12 +22,19 @@ describe('HeroSearch', () => {
     fireEvent.click(screen.getByRole('button', { name: /Apartamentos/i }))
 
     // Step 3: City, optional Neighborhood, Price, and Mais filtros
-    fireEvent.change(screen.getByLabelText('Cidade'), {
-      target: { value: 'Itapema' },
-    })
-    fireEvent.change(screen.getByLabelText('Bairro (opcional)'), {
-      target: { value: 'Meia Praia' },
-    })
+    fireEvent.click(screen.getByRole('button', { name: 'Cidade' }))
+    fireEvent.click(
+      within(screen.getByRole('listbox', { name: 'Cidade' })).getByRole(
+        'option',
+        { name: 'Itapema' },
+      ),
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Bairro (opcional)' }))
+    fireEvent.click(
+      within(
+        screen.getByRole('listbox', { name: 'Bairro (opcional)' }),
+      ).getByRole('option', { name: 'Meia Praia' }),
+    )
     fireEvent.change(screen.getByLabelText('Preço máximo'), {
       target: { value: '5000' },
     })
@@ -42,8 +49,8 @@ describe('HeroSearch', () => {
       expect.objectContaining({
         purpose: 'Aluguel',
         type: 'Apartamento',
-        city: 'Itapema',
-        neighborhood: 'Meia Praia',
+        cities: ['Itapema'],
+        neighborhoods: ['Meia Praia'],
         maxPrice: 5000,
         minBedrooms: 2,
         minParkingSpaces: 1,
@@ -51,17 +58,92 @@ describe('HeroSearch', () => {
     )
   })
 
-  it('triggers purpose-only search when clicking Ver todos in step 2', () => {
+  it('skips step 2 when clicking Ver todos in step 1 and advances to step 3 when clicking Ver todos in step 2', () => {
     const onSearch = vi.fn()
     render(<HeroSearch properties={MOCK_PROPERTIES} onSearch={onSearch} />)
 
+    // Step 1 -> Ver todos skips step 2 and goes directly to step 3
+    fireEvent.click(screen.getByRole('button', { name: /Ver todos/i }))
+
+    expect(onSearch).not.toHaveBeenCalled()
+    expect(screen.getByText(/Passo 3 de 3/i)).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Comprar ou Alugar' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Todos os tipos' }),
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText('Cidade')).toBeInTheDocument()
+
+    // Voltar from step 3 without purpose returns to step 1
+    fireEvent.click(screen.getByRole('button', { name: /Voltar/i }))
+    expect(screen.getByText(/Passo 1 de 3/i)).toBeInTheDocument()
+
+    // Step 1 -> Comprar -> Step 2 -> Ver todos goes to step 3 with Todos os tipos
     fireEvent.click(screen.getByRole('button', { name: /Comprar/i }))
     fireEvent.click(screen.getByRole('button', { name: /Ver todos/i }))
 
+    expect(onSearch).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Comprar' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Todos os tipos' }),
+    ).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
     expect(onSearch).toHaveBeenCalledWith({
       purpose: 'Venda',
       type: '',
     })
+  })
+
+  it('triggers immediate search when switching purpose tabs including Todos in compact mode', () => {
+    const onSearch = vi.fn()
+    render(
+      <HeroSearch
+        properties={MOCK_PROPERTIES}
+        onSearch={onSearch}
+        compact
+        selectedPurpose="Venda"
+        activeCriteria={{
+          purpose: 'Venda',
+          cities: ['Balneário Camboriú'],
+          maxPrice: 1000000,
+        }}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: /Mais filtros/i }))
+    expect(screen.getByLabelText('Código do imóvel')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Todos' }))
+
+    expect(screen.queryByLabelText('Código do imóvel')).not.toBeInTheDocument()
+    expect(onSearch).toHaveBeenLastCalledWith({
+      purpose: '',
+      cities: ['Balneário Camboriú'],
+      minPrice: undefined,
+      maxPrice: undefined,
+    })
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Alugar' }))
+    expect(onSearch).toHaveBeenLastCalledWith({
+      purpose: 'Aluguel',
+      cities: ['Balneário Camboriú'],
+      minPrice: undefined,
+      maxPrice: undefined,
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Limpar filtros' }))
+    expect(onSearch).toHaveBeenLastCalledWith({})
+  })
+
+  it('keeps a fixed minimum hero height in non-compact mode so wizard steps do not shift background layout', () => {
+    const { container } = render(
+      <HeroSearch properties={MOCK_PROPERTIES} onSearch={vi.fn()} />,
+    )
+
+    const section = container.querySelector('section')
+    expect(section).toHaveClass('min-h-[820px]', 'lg:min-h-[700px]')
   })
 
   it('starts directly in step 3 when compact mode is active', () => {
@@ -181,22 +263,37 @@ describe('HeroSearch', () => {
     fireEvent.click(screen.getByRole('button', { name: /Comprar/i }))
     fireEvent.click(screen.getByRole('button', { name: /Casas/i }))
 
-    fireEvent.change(screen.getByLabelText('Cidade'), {
-      target: { value: 'Rio dos Cedros' },
-    })
-    fireEvent.change(screen.getByLabelText('Bairro (opcional)'), {
-      target: { value: 'Cruzeiro' },
-    })
-    expect(screen.getByLabelText('Cidade')).toHaveValue('Rio dos Cedros')
-    expect(screen.getByLabelText('Bairro (opcional)')).toHaveValue('Cruzeiro')
+    fireEvent.click(screen.getByRole('button', { name: 'Cidade' }))
+    fireEvent.click(
+      within(screen.getByRole('listbox', { name: 'Cidade' })).getByRole(
+        'option',
+        { name: 'Rio dos Cedros' },
+      ),
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Bairro (opcional)' }))
+    fireEvent.click(
+      within(
+        screen.getByRole('listbox', { name: 'Bairro (opcional)' }),
+      ).getByRole('option', { name: 'Cruzeiro' }),
+    )
+    expect(screen.getByRole('button', { name: 'Cidade' })).toHaveTextContent(
+      'Rio dos Cedros',
+    )
+    expect(
+      screen.getByRole('button', { name: 'Bairro (opcional)' }),
+    ).toHaveTextContent('Cruzeiro')
 
     fireEvent.click(screen.getByRole('button', { name: /Mais filtros/i }))
     expect(screen.getByText('1 imóvel encontrado')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Apartamento' }))
 
-    expect(screen.getByLabelText('Cidade')).toHaveValue('')
-    expect(screen.getByLabelText('Bairro (opcional)')).toHaveValue('')
+    expect(screen.getByRole('button', { name: 'Cidade' })).toHaveTextContent(
+      'Todas as cidades',
+    )
+    expect(
+      screen.getByRole('button', { name: 'Bairro (opcional)' }),
+    ).toHaveTextContent('Todos os bairros')
     expect(screen.getByText('1 imóvel encontrado')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
@@ -204,9 +301,56 @@ describe('HeroSearch', () => {
       expect.objectContaining({
         purpose: 'Venda',
         type: 'Apartamento',
-        city: '',
-        neighborhood: '',
+        cities: [],
+        neighborhoods: [],
       }),
+    )
+  })
+
+  it('allows selecting multiple cities and neighborhoods and unchecking all via Desmarcar todos', () => {
+    const onSearch = vi.fn()
+    render(<HeroSearch properties={MOCK_PROPERTIES} onSearch={onSearch} compact />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cidade' }))
+    const cityListbox = screen.getByRole('listbox', { name: 'Cidade' })
+    fireEvent.click(
+      within(cityListbox).getByRole('option', { name: 'Balneário Camboriú' }),
+    )
+    fireEvent.click(
+      within(cityListbox).getByRole('option', { name: 'Itapema' }),
+    )
+    expect(screen.getByRole('button', { name: 'Cidade' })).toHaveTextContent(
+      'Balneário Camboriú +1',
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Bairro (opcional)' }))
+    const neighborhoodListbox = screen.getByRole('listbox', {
+      name: 'Bairro (opcional)',
+    })
+    fireEvent.click(
+      within(neighborhoodListbox).getByRole('option', { name: 'Centro' }),
+    )
+    fireEvent.click(
+      within(neighborhoodListbox).getByRole('option', { name: 'Meia Praia' }),
+    )
+    expect(
+      screen.getByRole('button', { name: 'Bairro (opcional)' }),
+    ).toHaveTextContent('Centro +1')
+
+    fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
+    expect(onSearch).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        cities: ['Balneário Camboriú', 'Itapema'],
+        neighborhoods: ['Centro', 'Meia Praia'],
+      }),
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cidade' }))
+    fireEvent.click(
+      screen.getByRole('checkbox', { name: /Desmarcar todos/i }),
+    )
+    expect(screen.getByRole('button', { name: 'Cidade' })).toHaveTextContent(
+      'Todas as cidades',
     )
   })
 
@@ -220,13 +364,15 @@ describe('HeroSearch', () => {
         selectedPurpose="Aluguel"
         activeCriteria={{
           purpose: 'Aluguel',
-          city: 'Itapema',
+          cities: ['Itapema'],
           maxPrice: 5000,
         }}
       />,
     )
 
-    expect(screen.getByLabelText('Cidade')).toHaveValue('Itapema')
+    expect(screen.getByRole('button', { name: 'Cidade' })).toHaveTextContent(
+      'Itapema',
+    )
     expect(screen.getByLabelText('Preço máximo')).toHaveValue('5000')
 
     rerender(
@@ -237,12 +383,93 @@ describe('HeroSearch', () => {
         selectedPurpose="Venda"
         activeCriteria={{
           purpose: 'Venda',
-          city: 'Balneário Camboriú',
+          cities: ['Balneário Camboriú'],
         }}
       />,
     )
 
-    expect(screen.getByLabelText('Cidade')).toHaveValue('Balneário Camboriú')
+    expect(screen.getByRole('button', { name: 'Cidade' })).toHaveTextContent(
+      'Balneário Camboriú',
+    )
     expect(screen.getByLabelText('Preço máximo')).toHaveValue('')
+  })
+
+  it('renders Mais filtros as a connected floating overlay without clipping on the hero section', () => {
+    const { container } = render(
+      <HeroSearch properties={MOCK_PROPERTIES} onSearch={vi.fn()} compact />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: /Mais filtros/i }))
+
+    const section = container.querySelector('section')
+    expect(section).not.toHaveClass('overflow-hidden')
+
+    const searchBar = screen.getByTestId('search-bar-card')
+    expect(searchBar).toHaveClass('rounded-2xl')
+    expect(searchBar).not.toHaveClass('rounded-t-2xl')
+
+    const overlay = screen.getByTestId('advanced-filters-overlay')
+    expect(overlay).toHaveClass('absolute')
+    expect(overlay).not.toHaveClass('pt-3')
+
+    const panel = overlay.firstElementChild
+    expect(panel).toHaveClass('rounded-b-2xl')
+    expect(panel).not.toHaveClass('rounded-2xl', 'mt-3')
+  })
+
+  it('closes Mais filtros on Escape key or clicking outside the search container', () => {
+    render(
+      <div>
+        <HeroSearch properties={MOCK_PROPERTIES} onSearch={vi.fn()} compact />
+        <button type="button">Outside target</button>
+      </div>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: /Mais filtros/i }))
+    expect(screen.getByLabelText('Código do imóvel')).toBeInTheDocument()
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByLabelText('Código do imóvel')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /Mais filtros/i }))
+    expect(screen.getByLabelText('Código do imóvel')).toBeInTheDocument()
+
+    fireEvent.mouseDown(screen.getByRole('button', { name: /Outside target/i }))
+    expect(screen.queryByLabelText('Código do imóvel')).not.toBeInTheDocument()
+  })
+
+  it('plays slide-up exit animation before unmounting when CSS animations are active', () => {
+    const originalGetComputedStyle = window.getComputedStyle
+    const getComputedStyleSpy = vi
+      .spyOn(window, 'getComputedStyle')
+      .mockImplementation((elt, pseudoElt) => {
+        const style = originalGetComputedStyle(elt, pseudoElt)
+        if (elt.getAttribute('data-testid') === 'advanced-filters-overlay') {
+          return {
+            ...style,
+            animationName: 'slideUpOverlay',
+          } as CSSStyleDeclaration
+        }
+        return style
+      })
+
+    try {
+      render(
+        <HeroSearch properties={MOCK_PROPERTIES} onSearch={vi.fn()} compact />,
+      )
+
+      fireEvent.click(screen.getByRole('button', { name: /^Mais filtros/i }))
+      const overlay = screen.getByTestId('advanced-filters-overlay')
+      expect(overlay).toHaveClass('animate-slide-down')
+
+      fireEvent.click(screen.getByRole('button', { name: /^Mais filtros/i }))
+      expect(overlay).toHaveClass('animate-slide-up', 'pointer-events-none')
+      expect(screen.getByLabelText('Código do imóvel')).toBeInTheDocument()
+
+      fireEvent.animationEnd(overlay)
+      expect(screen.queryByLabelText('Código do imóvel')).not.toBeInTheDocument()
+    } finally {
+      getComputedStyleSpy.mockRestore()
+    }
   })
 })

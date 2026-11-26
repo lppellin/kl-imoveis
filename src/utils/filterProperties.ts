@@ -22,6 +22,16 @@ function uniqueSorted(values: Iterable<string>): string[] {
   return Array.from(cleaned).sort((a, b) => a.localeCompare(b, 'pt-BR'))
 }
 
+function normalizeList(values?: string[]): Set<string> {
+  const normalized = new Set<string>()
+  if (!values) return normalized
+  for (const raw of values) {
+    const trimmed = raw.trim().toLowerCase()
+    if (trimmed) normalized.add(trimmed)
+  }
+  return normalized
+}
+
 /**
  * Parses an optional positive integer from user numeric input.
  */
@@ -46,8 +56,8 @@ export function filterProperties(
     )
   }
 
-  const normalizedCity = criteria.city?.trim().toLowerCase()
-  const normalizedNeighborhood = criteria.neighborhood?.trim().toLowerCase()
+  const selectedCities = normalizeList(criteria.cities)
+  const selectedNeighborhoods = normalizeList(criteria.neighborhoods)
   const normalizedLocation = criteria.locationQuery?.trim().toLowerCase()
   const normalizedFurnished = criteria.furnishedStatus?.trim().toLowerCase()
 
@@ -59,14 +69,14 @@ export function filterProperties(
       return false
     }
     if (
-      normalizedCity &&
-      property.city.trim().toLowerCase() !== normalizedCity
+      selectedCities.size > 0 &&
+      !selectedCities.has(property.city.trim().toLowerCase())
     ) {
       return false
     }
     if (
-      normalizedNeighborhood &&
-      property.neighborhood.trim().toLowerCase() !== normalizedNeighborhood
+      selectedNeighborhoods.size > 0 &&
+      !selectedNeighborhoods.has(property.neighborhood.trim().toLowerCase())
     ) {
       return false
     }
@@ -151,7 +161,7 @@ export function getCatalogSearchOptions(
   properties: Property[],
   purpose?: PropertyPurpose | '',
   type?: PropertyType | '',
-  city?: string,
+  cities?: string[],
 ): CatalogSearchOptions {
   const purposeCounts: Record<PropertyPurpose, number> = {
     Venda: 0,
@@ -178,13 +188,16 @@ export function getCatalogSearchOptions(
   })
   const locationPool = scoped.length > 0 ? scoped : properties
 
-  const cities = uniqueSorted(locationPool.map((property) => property.city))
-  const normalizedCity = city?.trim().toLowerCase()
-  const neighborhoodPool = normalizedCity
-    ? locationPool.filter(
-        (property) => property.city.trim().toLowerCase() === normalizedCity,
-      )
-    : locationPool
+  const availableCities = uniqueSorted(
+    locationPool.map((property) => property.city),
+  )
+  const selectedCities = normalizeList(cities)
+  const neighborhoodPool =
+    selectedCities.size > 0
+      ? locationPool.filter((property) =>
+          selectedCities.has(property.city.trim().toLowerCase()),
+        )
+      : locationPool
 
   const neighborhoods = uniqueSorted(
     neighborhoodPool.map((property) => property.neighborhood),
@@ -196,7 +209,7 @@ export function getCatalogSearchOptions(
   return {
     purposeCounts,
     typeCounts,
-    cities,
+    cities: availableCities,
     neighborhoods,
     furnishedStatuses,
   }
@@ -229,8 +242,8 @@ export function hasAnySearchCriteria(criteria: SearchCriteria): boolean {
   return Boolean(
     criteria.purpose ||
       criteria.type ||
-      criteria.city?.trim() ||
-      criteria.neighborhood?.trim() ||
+      criteria.cities?.some((city) => city.trim()) ||
+      criteria.neighborhoods?.some((neighborhood) => neighborhood.trim()) ||
       criteria.locationQuery?.trim() ||
       (criteria.minPrice && criteria.minPrice > 0) ||
       (criteria.maxPrice && criteria.maxPrice > 0) ||

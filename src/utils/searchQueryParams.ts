@@ -23,6 +23,16 @@ function parseNonEmptyText(raw: string | null): string | undefined {
   return trimmed ? trimmed : undefined
 }
 
+function cleanUniqueList(rawValues?: string[]): string[] {
+  if (!rawValues) return []
+  const seen = new Set<string>()
+  for (const raw of rawValues) {
+    const trimmed = raw.trim()
+    if (trimmed) seen.add(trimmed)
+  }
+  return Array.from(seen).sort((a, b) => a.localeCompare(b, 'pt-BR'))
+}
+
 /**
  * Parses URL query string parameters into a SearchCriteria object.
  */
@@ -40,11 +50,11 @@ export function parseSearchCriteria(search: string): SearchCriteria {
     criteria.type = type as PropertyType
   }
 
-  const city = parseNonEmptyText(params.get('cidade'))
-  if (city) criteria.city = city
+  const cities = cleanUniqueList(params.getAll('cidade'))
+  if (cities.length > 0) criteria.cities = cities
 
-  const neighborhood = parseNonEmptyText(params.get('bairro'))
-  if (neighborhood) criteria.neighborhood = neighborhood
+  const neighborhoods = cleanUniqueList(params.getAll('bairro'))
+  if (neighborhoods.length > 0) criteria.neighborhoods = neighborhoods
 
   const locationQuery = parseNonEmptyText(params.get('busca'))
   if (locationQuery) criteria.locationQuery = locationQuery
@@ -100,10 +110,16 @@ export function serializeSearchCriteria(criteria: SearchCriteria): string {
     }
   }
 
+  const setList = (key: string, values?: string[]) => {
+    for (const item of cleanUniqueList(values)) {
+      params.append(key, item)
+    }
+  }
+
   setText('finalidade', criteria.purpose)
   setText('tipo', criteria.type)
-  setText('cidade', criteria.city)
-  setText('bairro', criteria.neighborhood)
+  setList('cidade', criteria.cities)
+  setList('bairro', criteria.neighborhoods)
   setText('busca', criteria.locationQuery)
   setPositive('precoMin', criteria.minPrice)
   setPositive('precoMax', criteria.maxPrice)

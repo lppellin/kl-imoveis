@@ -90,16 +90,23 @@ describe('filterProperties', () => {
     ).toHaveLength(2)
   })
 
-  it('filters by structured city and optional neighborhood', () => {
+  it('filters by multiple structured cities and optional neighborhoods', () => {
     expect(
-      filterProperties(sampleProperties, { city: 'balneário camboriú' }),
+      filterProperties(sampleProperties, { cities: ['balneário camboriú'] }),
     ).toHaveLength(2)
+
+    expect(
+      filterProperties(sampleProperties, {
+        cities: ['Balneário Camboriú', 'Itajaí'],
+      }),
+    ).toHaveLength(3)
+
     const exact = filterProperties(sampleProperties, {
-      city: 'Balneário Camboriú',
-      neighborhood: 'barra sul',
+      cities: ['Balneário Camboriú', 'Itajaí'],
+      neighborhoods: ['barra sul', 'Praia Brava'],
     })
-    expect(exact).toHaveLength(1)
-    expect(exact[0].code).toBe('KL-103')
+    expect(exact).toHaveLength(2)
+    expect(exact.map((p) => p.code)).toEqual(['KL-102', 'KL-103'])
   })
 
   it('filters by minBedrooms, minSuites, minBathrooms, minParkingSpaces, area range, price range, and furnishedStatus', () => {
@@ -130,12 +137,12 @@ describe('filterProperties', () => {
 })
 
 describe('getCatalogSearchOptions', () => {
-  it('computes counts, sorted cities, city-scoped neighborhoods, and furnished statuses from properties', () => {
+  it('computes counts, sorted cities, multi-city scoped neighborhoods, and furnished statuses from properties', () => {
     const options = getCatalogSearchOptions(
       sampleProperties,
       'Venda',
       '',
-      'Balneário Camboriú',
+      ['Balneário Camboriú'],
     )
 
     expect(options.purposeCounts).toEqual({ Venda: 2, Aluguel: 1 })
@@ -152,6 +159,18 @@ describe('getCatalogSearchOptions', () => {
       'Mobiliado',
       'Sem mobília',
     ])
+
+    const multiCityOptions = getCatalogSearchOptions(
+      sampleProperties,
+      '',
+      '',
+      ['Balneário Camboriú', 'Itajaí'],
+    )
+    expect(multiCityOptions.neighborhoods).toEqual([
+      'Barra Sul',
+      'Centro',
+      'Praia Brava',
+    ])
   })
 
   it('falls back to all catalog cities when selected purpose/type has no matches', () => {
@@ -159,7 +178,7 @@ describe('getCatalogSearchOptions', () => {
       sampleProperties,
       'Aluguel',
       'Terreno',
-      '',
+      [],
     )
     expect(options.cities).toEqual(['Balneário Camboriú', 'Itajaí'])
     expect(options.neighborhoods).toEqual(['Barra Sul', 'Centro', 'Praia Brava'])

@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kelwim Longo Imóveis — Mock ui-ux-pro-max</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Josefin+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script type="module">
+    import * as lucide from 'https://cdn.jsdelivr.net/npm/lucide@0.469.0/+esm'
+    lucide.createIcons()
+  </script>
+  <style>
+    :root {
+      --primary: #0F766E;
+      --primary-hover: #0C5F5B;
+      --secondary: #14B8A6;
+      --accent: #0369A1;
+      --bg: #F0FDFA;
+      --fg: #134E4A;
+      --muted: #E8F0F3;
+      --border: #99F6E4;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Josefin Sans', system-ui, sans-serif;
+      background-color: var(--bg);
+      color: var(--fg);
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-display { font-family: 'Cinzel', Georgia, serif; }
+    /* Contraste de foco visível para navegação por teclado (accent blue) */
+    *:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+    /* Micro-interações 150-300ms */
+    .transition-ui { transition: all 200ms ease; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- ============ HEADER ============ -->
+  <header class="sticky top-0 z-50 border-b border-[#99F6E4] bg-white/90 backdrop-blur">
+    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      <a href="#" class="flex items-baseline gap-1.5" aria-label="Kelwim Longo Imóveis — página inicial">
+        <span class="font-display text-xl font-bold text-[#0F766E]">Kelwim</span>
+        <span class="text-xs font-semibold tracking-[0.25em] text-[#134E4A]/70 uppercase">Longo</span>
+      </a>
+
+      <nav class="hidden items-center gap-8 text-sm font-medium text-[#134E4A]/80 md:flex" aria-label="Principal">
+        <a href="#destaques" class="transition-ui hover:text-[#0F766E]">Comprar</a>
+        <a href="#destaques" class="transition-ui hover:text-[#0F766E]">Alugar</a>
+        <a href="#categorias" class="transition-ui hover:text-[#0F766E]">Tipos de imóvel</a>
+        <a href="#confianca" class="transition-ui hover:text-[#0F766E]">Sobre</a>
+      </nav>
+
+      <a
+        href="https://wa.me/5547991234561"
+        target="_blank"
+        rel="noreferrer"
+        class="inline-flex h-11 items-center gap-2 rounded-full bg-[#0F766E] px-5 text-sm font-semibold text-white shadow-sm transition-ui hover:bg-[#0C5F5B] hover:shadow-md"
+      >
+        <i data-lucide="message-circle" class="h-4 w-4" aria-hidden="true"></i>
+        <span class="hidden sm:inline">Fale com a gente</span>
+        <span class="sm:hidden">WhatsApp</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- ============ HERO + BUSCA ============ -->
+  <section class="relative overflow-hidden">
+    <div class="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 pt-14 pb-24 sm:px-6 lg:grid-cols-12 lg:pt-20">
+      <!-- Tipografia gigante (Exaggerated Minimalism) -->
+      <div class="lg:col-span-7">
+        <p class="text-xs font-semibold tracking-[0.3em] text-[#0F766E] uppercase">
+          Balneário Camboriú · Itajaí · Itapema
+        </p>
+        <h1 class="font-display mt-4 text-[clamp(2.4rem,6vw,4.6rem)] leading-[1.04] font-bold tracking-tight text-[#134E4A]">
+          O imóvel certo para o seu próximo&nbsp;capítulo.
+        </h1>
+        <p class="mt-5 max-w-xl text-lg leading-relaxed text-[#134E4A]/75">
+          Consultoria de verdade na compra, venda e locação na Costa de Santa
+          Catarina. Documentação OK, financiamento e negociação sem dor de cabeça.
+        </p>
+        <div class="mt-7 flex flex-wrap items-center gap-4">
+          <a
+            href="#destaques"
+            class="inline-flex h-12 items-center gap-2 rounded-full bg-[#0369A1] px-7 text-sm font-semibold text-white transition-ui hover:bg-[#02547f] hover:shadow-lg"
+          >
+            Ver imóveis em destaque
+            <i data-lucide="arrow-down" class="h-4 w-4" aria-hidden="true"></i>
+          </a>
+          <a
+            href="#confianca"
+            class="inline-flex h-12 items-center gap-2 rounded-full border border-[#99F6E4] bg-white px-7 text-sm font-semibold text-[#134E4A] transition-ui hover:border-[#0F766E] hover:text-[#0F766E]"
+          >
+            Como funciona
+          </a>
+        </div>
+      </div>
+
+      <!-- Foto assimétrica com selo de confiança -->
+      <div class="relative lg:col-span-5">
+        <img
+          src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80"
+          alt="Sala de estar moderna de imóvel à venda"
+          class="aspect-4/5 w-full rounded-3xl object-cover shadow-2xl"
+        />
+        <div class="absolute -bottom-5 left-4 flex items-center gap-3 rounded-2xl border border-[#99F6E4] bg-white px-5 py-3 shadow-xl sm:left-6">
+          <span class="flex h-11 w-11 items-center justify-center rounded-full bg-[#F0FDFA] text-[#0F766E]">
+            <i data-lucide="badge-check" class="h-6 w-6" aria-hidden="true"></i>
+          </span>
+          <div class="text-sm leading-tight">
+            <p class="font-semibold text-[#134E4A]">CRECI ativo</p>
+            <p class="text-[#134E4A]/60">Corretor responsável</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de busca em destaque -->
+    <div class="mx-auto -mt-14 max-w-5xl px-4 sm:px-6">
+      <form
+        class="flex flex-col gap-2 rounded-2xl border border-[#99F6E4] bg-white p-2 shadow-xl md:flex-row md:items-center"
+        role="search"
+        aria-label="Buscar imóveis"
+      >
+        <div class="relative md:w-44">
+          <label for="finalidade" class="sr-only">Comprar ou alugar</label>
+          <select
+            id="finalidade"
+            class="h-12 w-full cursor-pointer appearance-none rounded-xl border border-[#E8F0F3] bg-white px-4 pr-9 text-sm text-[#134E4A] transition-ui hover:border-[#99F6E4] focus:border-[#0F766E]"
+          >
+            <option value="">Comprar ou alugar</option>
+            <option>Comprar</option>
+            <option>Alugar</option>
+          </select>
+          <i data-lucide="chevron-down" class="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-[#134E4A]/50" aria-hidden="true"></i>
+        </div>
+
+        <div class="relative md:w-44">
+          <label for="tipo" class="sr-only">Tipo de imóvel</label>
+          <select
+            id="tipo"
+            class="h-12 w-full cursor-pointer appearance-none rounded-xl border border-[#E8F0F3] bg-white px-4 pr-9 text-sm text-[#134E4A] transition-ui hover:border-[#99F6E4] focus:border-[#0F766E]"
+          >
+            <option value="">Tipo de imóvel</option>
+            <option>Casa</option>
+            <option>Apartamento</option>
+            <option>Cobertura</option>
+            <option>Terreno</option>
+          </select>
+          <i data-lucide="chevron-down" class="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-[#134E4A]/50" aria-hidden="true"></i>
+        </div>
+
+        <div class="relative flex-1">
+          <label for="local" class="sr-only">Cidade ou bairro</label>
+          <i data-lucide="map-pin" class="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[#0F766E]" aria-hidden="true"></i>
+          <input
+            id="local"
+            type="search"
+            placeholder="Cidade ou bairro (ex.: Itajaí)"
+            class="h-12 w-full rounded-xl border border-[#E8F0F3] bg-white pr-4 pl-11 text-sm text-[#134E4A] placeholder:text-[#134E4A]/45 transition-ui hover:border-[#99F6E4] focus:border-[#0F766E]"
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-7 text-sm font-semibold text-white transition-ui hover:bg-[#0C5F5B] hover:shadow-md active:scale-[0.98]"
+        >
+          <i data-lucide="search" class="h-4 w-4" aria-hidden="true"></i>
+          Encontrar imóvel
+        </button>
+      </form>
+
+      <!-- Buscas populares: reduz atrito na busca -->
+      <div class="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm">
+        <span class="text-[#134E4A]/60">Buscas populares:</span>
+        <button class="cursor-pointer rounded-full border border-[#99F6E4] bg-white px-3.5 py-1.5 text-[#134E4A] transition-ui hover:border-[#0F766E] hover:text-[#0F766E]">Casa em Itajaí</button>
+        <button class="cursor-pointer rounded-full border border-[#99F6E4] bg-white px-3.5 py-1.5 text-[#134E4A] transition-ui hover:border-[#0F766E] hover:text-[#0F766E]">Cobertura na Barra Sul</button>
+        <button class="cursor-pointer rounded-full border border-[#99F6E4] bg-white px-3.5 py-1.5 text-[#134E4A] transition-ui hover:border-[#0F766E] hover:text-[#0F766E]">Aluguel mobiliado</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MÉTRICAS / SINAIS DE CONFIANÇA ============ -->
+  <section class="border-y border-[#99F6E4] bg-white" aria-label="Números da Kelwim Longo">
+    <div class="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 py-10 sm:px-6 lg:grid-cols-4">
+      <div class="text-center lg:text-left">
+        <p class="font-display text-4xl font-bold text-[#0F766E]">12</p>
+        <p class="mt-1 text-sm text-[#134E4A]/70">anos no mercado imobiliário</p>
+      </div>
+      <div class="text-center lg:text-left">
+        <p class="font-display text-4xl font-bold text-[#0F766E]">850+</p>
+        <p class="mt-1 text-sm text-[#134E4A]/70">famílias e negócios fechados</p>
+      </div>
+      <div class="text-center lg:text-left">
+        <p class="font-display text-4xl font-bold text-[#0F766E]">4</p>
+        <p class="mt-1 text-sm text-[#134E4A]/70">cidades atendidas na Costa</p>
+      </div>
+      <div class="text-center lg:text-left">
+        <p class="font-display text-4xl font-bold text-[#0F766E]">7 dias</p>
+        <p class="mt-1 text-sm text-[#134E4A]/70">por semana no WhatsApp</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CATEGORIAS ============ -->
+  <section id="categorias" class="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+    <p class="text-xs font-semibold tracking-[0.3em] text-[#0F766E] uppercase">Explore</p>
+    <h2 class="font-display mt-3 text-3xl font-bold text-[#134E4A] sm:text-4xl">
+      Busque por tipo de imóvel
+    </h2>
+
+    <div class="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <a href="#destaques" class="group flex flex-col gap-4 rounded-2xl border border-[#99F6E4] bg-white p-6 transition-ui hover:-translate-y-1 hover:border-[#0F766E] hover:shadow-xl">
+        <span class="flex h-12 w-12 items-center justify-center rounded-full bg-[#F0FDFA] text-[#0F766E] transition-ui group-hover:bg-[#0F766E] group-hover:text-white">
+          <i data-lucide="house" class="h-6 w-6" aria-hidden="true"></i>
+        </span>
+        <div>
+          <p class="font-semibold text-[#134E4A]">Casas</p>
+          <p class="text-sm text-[#134E4A]/60">12 imóveis</p>
+        </div>
+        <i data-lucide="arrow-right" class="h-4 w-4 self-end text-[#0F766E] transition-ui group-hover:translate-x-1" aria-hidden="true"></i>
+      </a>
+
+      <a href="#destaques" class="group flex flex-col gap-4 rounded-2xl border border-[#99F6E4] bg-white p-6 transition-ui hover:-translate-y-1 hover:border-[#0F766E] hover:shadow-xl">
+        <span class="flex h-12 w-12 items-center justify-center rounded-full bg-[#F0FDFA] text-[#0F766E] transition-ui group-hover:bg-[#0F766E] group-hover:text-white">
+          <i data-lucide="building-2" class="h-6 w-6" aria-hidden="true"></i>
+        </span>
+        <div>
+          <p class="font-semibold text-[#134E4A]">Apartamentos</p>
+          <p class="text-sm text-[#134E4A]/60">28 imóveis</p>
+        </div>
+        <i data-lucide="arrow-right" class="h-4 w-4 self-end text-[#0F766E] transition-ui group-hover:translate-x-1" aria-hidden="true"></i>
+      </a>
+
+      <a href="#destaques" class="group flex flex-col gap-4 rounded-2xl border border-[#99F6E4] bg-white p-6 transition-ui hover:-translate-y-1 hover:border-[#0F766E] hover:shadow-xl">
+        <span class="flex h-12 w-12 items-center justify-center rounded-full bg-[#F0FDFA] text-[#0F766E] transition-ui group-hover:bg-[#0F766E] group-hover:text-white">
+          <i data-lucide="layers" class="h-6 w-6" aria-hidden="true"></i>
+        </span>
+        <div>
+          <p class="font-semibold text-[#134E4A]">Coberturas</p>
+          <p class="text-sm text-[#134E4A]/60">5 imóveis</p>
+        </div>
+        <i data-lucide="arrow-right" class="h-4 w-4 self-end text-[#0F766E] transition-ui group-hover:translate-x-1" aria-hidden="true"></i>
+      </a>
+
+      <a href="#destaques" class="group flex flex-col gap-4 rounded-2xl border border-[#99F6E4] bg-white p-6 transition-ui hover:-translate-y-1 hover:border-[#0F766E] hover:shadow-xl">
+        <span class="flex h-12 w-12 items-center justify-center rounded-full bg-[#F0FDFA] text-[#0F766E] transition-ui group-hover:bg-[#0F766E] group-hover:text-white">
+          <i data-lucide="square-dashed" class="h-6 w-6" aria-hidden="true"></i>
+        </span>
+        <div>
+          <p class="font-semibold text-[#134E4A]">Terrenos</p>
+          <p class="text-sm text-[#134E4A]/60">9 imóveis</p>
+        </div>
+        <i data-lucide="arrow-right" class="h-4 w-4 self-end text-[#0F766E] transition-ui group-hover:translate-x-1" aria-hidden="true"></i>
+      </a>
+    </div>
+  </section>
+
+  <!-- ============ IMÓVEIS EM DESTAQUE ============ -->
+  <section id="destaques" class="bg-white py-20">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="text-xs font-semibold tracking-[0.3em] text-[#0F766E] uppercase">Seleção da semana</p>
+          <h2 class="font-display mt-3 text-3xl font-bold text-[#134E4A] sm:text-4xl">
+            Imóveis em destaque
+          </h2>
+        </div>
+        <a href="#" class="inline-flex items-center gap-2 text-sm font-semibold text-[#0369A1] transition-ui hover:underline">
+          Ver todos os imóveis
+          <i data-lucide="arrow-right" class="h-4 w-4" aria-hidden="true"></i>
+        </a>
+      </div>
+
+      <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+
+        <!-- Card 1 -->
+        <article class="group cursor-pointer overflow-hidden rounded-2xl border border-[#99F6E4] bg-white transition-ui hover:-translate-y-1 hover:shadow-2xl">
+          <div class="relative">
+            <img
+              src="https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=900&q=80"
+              alt="Casa para venda no bairro Cruzeiro, Rio dos Cedros"
+              class="aspect-4/3 w-full object-cover transition-ui duration-300 group-hover:scale-105"
+              loading="lazy"
+            />
+            <span class="absolute top-3 left-3 rounded-full bg-[#0F766E] px-3 py-1 text-xs font-semibold text-white">Venda</span>
+            <span class="absolute top-3 right-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-[#134E4A]">KL-101</span>
+          </div>
+          <div class="p-5">
+            <h3 class="font-display text-lg font-bold text-[#134E4A]">Casa com 3 quartos no Cruzeiro</h3>
+            <p class="mt-1 flex items-center gap-1.5 text-sm text-[#134E4A]/65">
+              <i data-lucide="map-pin" class="h-3.5 w-3.5 shrink-0 text-[#0F766E]" aria-hidden="true"></i>
+              Cruzeiro, Rio dos Cedros — SC
+            </p>
+            <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-[#E8F0F3] pt-4 text-xs text-[#134E4A]/70">
+              <span class="flex items-center gap-1.5"><i data-lucide="ruler" class="h-3.5 w-3.5" aria-hidden="true"></i>250 m²</span>
+              <span class="flex items-center gap-1.5"><i data-lucide="bed-double" class="h-3.5 w-3.5" aria-hidden="true"></i>2 quartos</span>
+              <span class="flex items-center gap-1.5"><i data-lucide="bath" class="h-3.5 w-3.5" aria-hidden="true"></i>2 banheiros</span>
+              <span class="flex items-center gap-1.5"><i data-lucide="car" class="h-3.5 w-3.5" aria-hidden="true"></i>2 vagas</span>
+            </div>
+            <p class="font-display mt-4 text-2xl font-bold text-[#0F766E]">R$ 400.000</p>
+          </div>
+        </article>
+
+        <!-- Card 2 -->
+        <article class="group cursor-pointer overflow-hidden rounded-2xl border border-[#99F6E4] bg-white transition-ui hover:-translate-y-1 hover:shadow-2xl">
+          <div class="relative">
+            <img
+              src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80"
+              alt="Apartamento para venda no Centro de Balneário Camboriú"
+              class="aspect-4/3 w-full object-cover transition-ui duration-300 group-hover:scale-105"
+              loading="lazy"
+            />
+            <span class="absolute top-3 left-3 rounded-full bg-[#0F766E] px-3 py-1 text-xs font-semibold text-white">Venda</span>
+            <span class="absolute top-3 right-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-[#134E4A]">KL-102</span>
+          </div>
+          <div class="p-5">
+            <h3 class="font-display text-lg font-bold text-[#134E4A]">Apartamento moderno no Centro</h3>
+            <p class="mt-1 flex items-center gap-1.5 text-sm text-[#134E4A]/65">
+              <i data-lucide="map-pin" class="h-3.5 w-3.5 shrink-0 text-[#0F766E]" aria-hidden="true"></i>
+              Centro, Balneário Camboriú — SC
+            </p>
+            <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-[#E8F0F3] pt-4 text-xs text-[#134E4A]/70">
+              <span class="flex items-center gap-1.5"><i data-lucide="ruler" class="h-3.5 w-3.5" aria-hidden="true"></i>112 m²</span>
+              <span class="flex items-center gap-1.5"><i data-lucide="bed-double" class="h-3.5 w-3.5" aria-hidden="true"></i>3 quartos</span>
+              <span class="flex items-center gap-1.5"><i data-lucide="bath" class="h-3.5 w-3.5" aria-hidden="true"></i>2 banheiros</span>
+              <span class="flex items-center gap-1.5"><i data-lucide="car" class="h-3.5 w-3.5" aria-hidden="true"></i>2 vagas</span>
+            </div>
+            <p class="font-display mt-4 text-2xl font-bold text-[#0F766E]">R$ 890.000</p>
+          </div>
+        </article>
+
+        <!-- Card 3 -->
+        <article class="group cursor-pointer overflow-hidden rounded-2xl border border-[#99F6E4] bg-white transition-ui hover:-translate-y-1 hover:shadow-2xl">
+          <div class="relative">
+            <img
+              src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=80"
+              alt="Cobertura duplex na Barra Sul, Balneário Camboriú"
+              class="aspect-4/3 w-full object-cover transition-ui duration-300 group-hover:scale-105"
+              loading="lazy"
+            />
+            <span class="absolute top-3 left-3 rounded-full bg-[#0F766E] px-3 py-1 text-xs font-semibold text-white">Venda</span>
+            <span class="absolute top-3 right-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-[#134E4A]">KL-105</span>
+          </div>
+          <div class="p-5">
+            <h3 class="font-display text-lg font-bold text-[#134E4A]">Cobertura duplex na Barra Sul</h3>
+            <p class="mt-1 flex items-center gap-1.5 text-sm text-[#134E4A]/65">
+              <i data-lucide="map-pin" class="h-3.5 w-3.5 shrink-0 text-[#0F766E]" aria-hidden="true"></i>
+              Barra Sul, Balneário Camboriú — SC
+            </p>
+            <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-[#E8F0F3] pt-4 text-xs text-[#134E4A]/70">
+              <span class="flex items-center gap-1.5"><i data-lucide="ruler" class="h-3.5 w-3.5" aria-hidden="true"></i>260 m²</span>
+              <span class="flex items-center gap-1.5"><i data-lucide="bed-double" class="h-3.5 w-3.5" aria-hidden="true"></i>4 quartos</span>
+              <span class="flex items-center gap-1.5"><i data-lucide="bath" class="h-3.5 w-3.5" aria-hidden="true"></i>4 banheiros</span>
+              <span class="flex items-center gap-1.5"><i data-lucide="car" class="h-3.5 w-3.5" aria-hidden="true"></i>3 vagas</span>
+            </div>
+            <p class="font-display mt-4 text-2xl font-bold text-[#0F766E]">R$ 2.450.000</p>
+          </div>
+        </article>
+
+        <!-- Card 4 (Aluguel — accent blue) -->
+        <article class="group cursor-pointer overflow-hidden rounded-2xl border border-[#99F6E4] bg-white transition-ui hover:-translate-y-1 hover:shadow-2xl">
+          <div class="relative">
+            <img
+              src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=900&q=80"
+              alt="Apartamento para locação no bairro Pioneiros"
+              class="aspect-4/3 w-full object-cover transition-ui duration-300 group-hover:scale-105"
+              loading="lazy"
+            />
+            <span class="absolute top-3 left-3 rounded-full bg-[#0369A1] px-3 py-1 text-xs font-semibold text-white">Aluguel</span>
+            <span class="absolute top-3 right-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-[#134E4A]">KL-104</span>
+          </div>
+          <div class="p-5">
+            <h3 class="font-display text-lg font-bold text-[#134E4A]">Apartamento no Pioneiros</h3>
+            <p class="mt-1 flex items-center gap-1.5 text-sm text-[#134E4A]/65">
+              <i data-lucide="map-pin" class="h-3.5 w-3.5 shrink-0 text-[#0F766E]" aria-hidden="true"></i>
+              Pioneiros, Balneário Camboriú — SC
+            </p>
+            <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-[#E8F0F3] pt-4 text-xs text-[#134E4A]/70">
+              <span class="flex items-center gap-1.5"><i data-lucide="ruler" class="h-3.5 w-3.5" aria-hidden="true"></i>85 m²</span>
+              <span class="flex items-center gap-1.5"><i data-lucide="bed-double" class="h-3.5 w-3.5" aria-hidden="true"></i>2 quartos</span>
+              <span class="flex items-center gap-1.5"><i data-lucide="bath" class="h-3.5 w-3.5" aria-hidden="true"></i>2 banheiros</span>
+              <span class="flex items-center gap-1.5"><i data-lucide="car" class="h-3.5 w-3.5" aria-hidden="true"></i>1 vaga</span>
+            </div>
+            <p class="font-display mt-4 text-2xl font-bold text-[#0369A1]">R$ 4.200<span class="text-base font-semibold">/mês</span></p>
+          </div>
+        </article>
+
+        <!-- Card 5 (Aluguel) -->
+        <article class="group cursor-pointer overflow-hidden rounded-2xl border border-[#99F6E4] bg-white transition-ui hover:-translate-y-1 hover:shadow-2xl">
+          <div class="relative">
+            <img
+              src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=80"
+              alt="Apartamento mobiliado para locação em Meia Praia, Itapema"
+              class="aspect-4/3 w-full object-cover transition-ui duration-300 group-hover:scale-105"
+              loading="lazy"
+            />
+            <span class="absolute top-3 left-3 rounded-full bg-[#0369A1] px-3 py-1 text-xs font-semibold text-white">Aluguel</span>
+            <span class="absolute top-3 right-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-[#134E4A]">KL-107</span>
+          </div>
+          <div class="p-5">
+            <h3 class="font-display text-lg font-bold text-[#134E4A]">Apartamento mobiliado na Meia Praia</h3>
+            <p class="mt-1 flex items-center gap-1.5 text-sm text-[#134E4A]/65">
+              <i data-lucide="map-pin" class="h-3.5 w-3.5 shrink-0 text-[#0F766E]" aria-hidden="true"></i>
+              Meia Praia, Itapema — SC
+            </p>
+            <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-[#E8F0F3] pt-4 text-xs text-[#134E4A]/70">
+              <span class="flex items-center gap-1.5"><i data-lucide="ruler" class="h-3.5 w-3.5" aria-hidden="true"></i>98 m²</span>
+              <span class="flex items-center gap-1.5"><i data-lucide="bed-double" class="h-3.5 w-3.5" aria-hidden="true"></i>2 quartos</span>
+              <span class="flex items-center gap-1.5"><i data-lucide="bath" class="h-3.5 w-3.5" aria-hidden="true"></i>2 banheiros</span>
+              <span class="flex items-center gap-1.5"><i data-lucide="car" class="h-3.5 w-3.5" aria-hidden="true"></i>1 vaga</span>
+            </div>
+            <p class="font-display mt-4 text-2xl font-bold text-[#0369A1]">R$ 3.800<span class="text-base font-semibold">/mês</span></p>
+          </div>
+        </article>
+
+        <!-- Card 6 -->
+        <article class="group cursor-pointer overflow-hidden rounded-2xl border border-[#99F6E4] bg-white transition-ui hover:-translate-y-1 hover:shadow-2xl">
+          <div class="relative">
+            <img
+              src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80"
+              alt="Casa em condomínio na Praia Brava, Itajaí"
+              class="aspect-4/3 w-full object-cover transition-ui duration-300 group-hover:scale-105"
+              loading="lazy"
+            />
+            <span class="absolute top-3 left-3 rounded-full bg-[#0F766E] px-3 py-1 text-xs font-semibold text-white">Venda</span>
+            <span class="absolute top-3 right-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-[#134E4A]">KL-103</span>
+          </div>
+          <div class="p-5">
+            <h3 class="font-display text-lg font-bold text-[#134E4A]">Casa em condomínio na Praia Brava</h3>
+            <p class="mt-1 flex items-center gap-1.5 text-sm text-[#134E4A]/65">
+              <i data-lucide="map-pin" class="h-3.5 w-3.5 shrink-0 text-[#0F766E]" aria-hidden="true"></i>
+              Praia Brava, Itajaí — SC
+            </p>
+            <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-[#E8F0F3] pt-4 text-xs text-[#134E4A]/70">
+              <span class="flex items-center gap-1.5"><i data-lucide="ruler" class="h-3.5 w-3.5" aria-hidden="true"></i>210 m²</span>
+              <span class="flex items-center gap-1.5"><i data-lucide="bed-double" class="h-3.5 w-3.5" aria-hidden="true"></i>3 quartos</span>
+              <span class="flex items-center gap-1.5"><i data-lucide="bath" class="h-3.5 w-3.5" aria-hidden="true"></i>3 banheiros</span>
+              <span class="flex items-center gap-1.5"><i data-lucide="car" class="h-3.5 w-3.5" aria-hidden="true"></i>2 vagas</span>
+            </div>
+            <p class="font-display mt-4 text-2xl font-bold text-[#0F766E]">R$ 1.250.000</p>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONFIANÇA / COMO FUNCIONA ============ -->
+  <section id="confianca" class="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+    <p class="text-xs font-semibold tracking-[0.3em] text-[#0F766E] uppercase">Por que Kelwim</p>
+    <h2 class="font-display mt-3 max-w-2xl text-3xl font-bold text-[#134E4A] sm:text-4xl">
+      Negociação segura, do primeiro contato às chaves.
+    </h2>
+
+    <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+      <div class="rounded-2xl border border-[#99F6E4] bg-white p-7">
+        <span class="flex h-12 w-12 items-center justify-center rounded-full bg-[#0F766E] text-white">
+          <i data-lucide="file-check-2" class="h-6 w-6" aria-hidden="true"></i>
+        </span>
+        <h3 class="font-display mt-4 text-lg font-bold text-[#134E4A]">Documentação OK</h3>
+        <p class="mt-2 text-sm leading-relaxed text-[#134E4A]/70">
+          Imóvel com matrícula revisada e apto para financiamento bancário —
+          agilidade e segurança na sua negociação.
+        </p>
+      </div>
+
+      <div class="rounded-2xl border border-[#99F6E4] bg-white p-7">
+        <span class="flex h-12 w-12 items-center justify-center rounded-full bg-[#0F766E] text-white">
+          <i data-lucide="handshake" class="h-6 w-6" aria-hidden="true"></i>
+        </span>
+        <h3 class="font-display mt-4 text-lg font-bold text-[#134E4A]">Corretor do começo ao fim</h3>
+        <p class="mt-2 text-sm leading-relaxed text-[#134E4A]/70">
+          Visitas, propostas e cartório com acompanhamento pessoal. Você fala
+          sempre com a mesma pessoa.
+        </p>
+      </div>
+
+      <div class="rounded-2xl border border-[#99F6E4] bg-white p-7">
+        <span class="flex h-12 w-12 items-center justify-center rounded-full bg-[#0F766E] text-white">
+          <i data-lucide="messages-square" class="h-6 w-6" aria-hidden="true"></i>
+        </span>
+        <h3 class="font-display mt-4 text-lg font-bold text-[#134E4A]">Resposta no mesmo dia</h3>
+        <p class="mt-2 text-sm leading-relaxed text-[#134E4A]/70">
+          Atendimento direto no WhatsApp, de segunda a domingo. Sem formulário
+          longo, sem espera.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CTA ANUNCIAR ============ -->
+  <section class="bg-[#0F766E]">
+    <div class="mx-auto flex max-w-6xl flex-col items-start gap-8 px-4 py-16 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+      <div class="max-w-2xl">
+        <h2 class="font-display text-3xl font-bold text-white sm:text-4xl">
+          Quer vender ou alugar o seu imóvel?
+        </h2>
+        <p class="mt-3 text-lg text-white/80">
+          Avaliação gratuita, fotos profissionais e divulgação para os compradores
+          certos. Sem custo até o fechamento.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a
+          href="https://wa.me/5547991234561"
+          target="_blank"
+          rel="noreferrer"
+          class="inline-flex h-12 items-center gap-2 rounded-full bg-white px-7 text-sm font-semibold text-[#0F766E] transition-ui hover:bg-[#F0FDFA] hover:shadow-lg"
+        >
+          <i data-lucide="message-circle" class="h-4 w-4" aria-hidden="true"></i>
+          Anunciar meu imóvel
+        </a>
+        <a
+          href="#destaques"
+          class="inline-flex h-12 items-center gap-2 rounded-full border border-white/50 px-7 text-sm font-semibold text-white transition-ui hover:bg-white/10"
+        >
+          Só quero comprar
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="bg-[#134E4A] text-white">
+    <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-14 sm:px-6 md:grid-cols-3">
+      <div>
+        <p class="font-display text-xl font-bold">
+          <span class="text-[#5EEAD4]">Kelwim</span> Longo Imóveis
+        </p>
+        <p class="mt-3 text-sm text-white/60">
+          Balneário Camboriú — SC<br />
+          Atendendo Costa de Santa Catarina
+        </p>
+      </div>
+
+      <nav aria-label="Rodapé">
+        <p class="text-xs font-semibold tracking-[0.25em] text-[#5EEAD4] uppercase">Navegue</p>
+        <ul class="mt-4 space-y-2.5 text-sm text-white/75">
+          <li><a href="#destaques" class="transition-ui hover:text-white">Comprar imóvel</a></li>
+          <li><a href="#destaques" class="transition-ui hover:text-white">Alugar imóvel</a></li>
+          <li><a href="#categorias" class="transition-ui hover:text-white">Tipos de imóvel</a></li>
+          <li><a href="#confianca" class="transition-ui hover:text-white">Sobre a Kelwim</a></li>
+        </ul>
+      </nav>
+
+      <div>
+        <p class="text-xs font-semibold tracking-[0.25em] text-[#5EEAD4] uppercase">Contato</p>
+        <a
+          href="https://wa.me/5547991234561"
+          target="_blank"
+          rel="noreferrer"
+          class="mt-4 flex items-center gap-2.5 text-sm font-semibold text-white transition-ui hover:text-[#5EEAD4]"
+        >
+          <i data-lucide="message-circle" class="h-5 w-5" aria-hidden="true"></i>
+          47 99123-4561
+        </a>
+        <p class="mt-1.5 text-sm text-white/60">Kelwim Longo · CRECI</p>
+        <div class="mt-5 flex gap-3">
+          <a href="#" aria-label="Facebook da Kelwim Longo" class="flex h-10 w-10 items-center justify-center rounded-full border border-white/40 transition-ui hover:bg-white hover:text-[#134E4A]">
+            <i data-lucide="facebook" class="h-4 w-4" aria-hidden="true"></i>
+          </a>
+          <a href="https://instagram.com/kelwim_longo" target="_blank" rel="noreferrer" aria-label="Instagram @kelwim_longo" class="flex h-10 w-10 items-center justify-center rounded-full border border-white/40 transition-ui hover:bg-white hover:text-[#134E4A]">
+            <i data-lucide="instagram" class="h-4 w-4" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="border-t border-white/10">
+      <p class="mx-auto max-w-6xl px-4 py-5 text-xs text-white/45 sm:px-6">
+        © 2026 Kelwim Longo Imóveis. Todos os direitos reservados.
+      </p>
+    </div>
+  </footer>
+
+</body>
+</html>

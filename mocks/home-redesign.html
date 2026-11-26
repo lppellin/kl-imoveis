@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kelwim Longo Imóveis — Mock de redesign</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script type="module">
+    import * as lucide from 'https://cdn.jsdelivr.net/npm/lucide@0.469.0/+esm'
+    lucide.createIcons()
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .font-display { font-family: 'Playfair Display', Georgia, serif; }
+  </style>
+  <script>
+    // Tailwind v4 browser: tokens do design system
+    document.addEventListener('DOMContentLoaded', () => {})
+  </script>
+</head>
+<body class="bg-[#F7FAF9] text-[#0F2B28] antialiased">
+
+  <!-- ============ HEADER ============ -->
+  <header class="sticky top-0 z-50 border-b border-[#134E4A]/10 bg-white/90 backdrop-blur">
+    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
+      <a href="#" class="flex items-baseline gap-1">
+        <span class="font-display text-xl font-bold text-[#0F766E]">Kelwim</span>
+        <span class="text-sm font-semibold tracking-[0.2em] text-[#134E4A]/70 uppercase">Imóveis</span>
+      </a>
+      <nav class="hidden items-center gap-7 text-sm font-medium text-[#134E4A]/80 md:flex">
+        <a href="#" class="transition-colors hover:text-[#0F766E]">Comprar</a>
+        <a href="#" class="transition-colors hover:text-[#0F766E]">Alugar</a>
+        <a href="#" class="transition-colors hover:text-[#0F766E]">Anunciar</a>
+        <a href="#" class="transition-colors hover:text-[#0F766E]">Sobre</a>
+      </nav>
+      <a
+        href="#"
+        class="inline-flex h-10 items-center gap-2 rounded-full bg-[#0F766E] px-5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#0C5F5B] hover:shadow-md"
+      >
+        <i data-lucide="message-circle" class="h-4 w-4"></i>
+        Fale com a gente
+      </a>
+    </div>
+  </header>
+
+  <!-- ============ HERO + BUSCA ============ -->
+  <section class="relative overflow-hidden">
+    <img
+      src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80"
+      alt="Sala de estar moderna"
+      class="absolute inset-0 h-full w-full object-cover"
+    />
+    <div class="absolute inset-0 bg-gradient-to-b from-[#0F2B28]/80 via-[#0F2B28]/55 to-[#0F2B28]/70"></div>
+
+    <div class="relative mx-auto flex max-w-4xl flex-col items-center px-4 pt-20 pb-16 sm:px-6 sm:pt-28 sm:pb-24">
+      <span class="mb-5 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-medium tracking-wide text-white/95 backdrop-blur">
+        <i data-lucide="badge-check" class="h-3.5 w-3.5 text-[#5EEAD4]"></i>
+        CRECI ativo · Atendimento humano
+      </span>
+
+      <h1 class="font-display text-center text-4xl leading-tight font-semibold text-white sm:text-5xl lg:text-6xl">
+        O imóvel ideal,<br /><em class="text-[#5EEAD4] not-italic">sem complicação.</em>
+      </h1>
+      <p class="mt-4 max-w-xl text-center text-base text-white/85 sm:text-lg">
+        Casas, apartamentos e terrenos para comprar ou alugar — com corretor de verdade do início ao fim.
+      </p>
+
+      <!-- Busca (CTA principal) -->
+      <form class="mt-9 w-full rounded-3xl bg-white p-3 shadow-2xl shadow-[#0F2B28]/30">
+        <!-- Toggle Comprar / Alugar -->
+        <div class="grid grid-cols-2 gap-1 rounded-2xl bg-[#EFF5F4] p-1">
+          <button type="button" class="h-10 rounded-xl bg-white text-sm font-semibold text-[#0F766E] shadow-sm">
+            Comprar
+          </button>
+          <button type="button" class="h-10 rounded-xl text-sm font-medium text-[#134E4A]/60 transition-colors hover:text-[#134E4A]">
+            Alugar
+          </button>
+        </div>
+
+        <div class="mt-2 flex flex-col gap-2 md:flex-row md:items-center">
+          <div class="relative md:w-44">
+            <select
+              aria-label="Tipo de imóvel"
+              class="h-12 w-full appearance-none rounded-xl border border-[#134E4A]/15 bg-white px-3.5 pr-9 text-sm text-[#134E4A] transition-colors focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/25 focus:outline-none"
+            >
+              <option>Tipo de imóvel</option>
+              <option>Casa</option>
+              <option>Apartamento</option>
+              <option>Cobertura</option>
+              <option>Terreno</option>
+            </select>
+            <i data-lucide="chevron-down" class="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-[#134E4A]/50"></i>
+          </div>
+
+          <div class="relative flex-1">
+            <i data-lucide="map-pin" class="absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#134E4A]/40"></i>
+            <input
+              type="text"
+              placeholder="Cidade, bairro ou código (ex.: KL-101)"
+              aria-label="Cidade, bairro ou código"
+              class="h-12 w-full rounded-xl border border-[#134E4A]/15 bg-white pr-3 pl-10 text-sm text-[#134E4A] transition-colors placeholder:text-[#134E4A]/40 focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/25 focus:outline-none"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-6 text-sm font-semibold text-white transition-all hover:bg-[#0C5F5B] hover:shadow-lg hover:shadow-[#0F766E]/30"
+          >
+            <i data-lucide="search" class="h-4 w-4"></i>
+            Encontrar imóvel
+          </button>
+        </div>
+      </form>
+
+      <!-- Buscas populares -->
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs text-white/80">
+        <span class="font-medium">Populares:</span>
+        <a href="#" class="rounded-full border border-white/25 bg-white/10 px-3 py-1.5 backdrop-blur transition-colors hover:bg-white/20">Apartamentos Centro</a>
+        <a href="#" class="rounded-full border border-white/25 bg-white/10 px-3 py-1.5 backdrop-blur transition-colors hover:bg-white/20">Casas 3 quartos</a>
+        <a href="#" class="rounded-full border border-white/25 bg-white/10 px-3 py-1.5 backdrop-blur transition-colors hover:bg-white/20">Aluguel até R$ 5 mil</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ NÚMEROS / CONFIANÇA RÁPIDA ============ -->
+  <section class="border-b border-[#134E4A]/10 bg-white">
+    <div class="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 py-8 sm:px-6 md:grid-cols-4">
+      <div class="flex items-center gap-3">
+        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0F766E]/10 text-[#0F766E]">
+          <i data-lucide="badge-check" class="h-5 w-5"></i>
+        </div>
+        <div>
+          <p class="text-lg font-bold text-[#134E4A]">100%</p>
+          <p class="text-xs text-[#134E4A]/60">Anúncios verificados</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0F766E]/10 text-[#0F766E]">
+          <i data-lucide="home" class="h-5 w-5"></i>
+        </div>
+        <div>
+          <p class="text-lg font-bold text-[#134E4A]">120+</p>
+          <p class="text-xs text-[#134E4A]/60">Imóveis disponíveis</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0F766E]/10 text-[#0F766E]">
+          <i data-lucide="clock-3" class="h-5 w-5"></i>
+        </div>
+        <div>
+          <p class="text-lg font-bold text-[#134E4A]">24h</p>
+          <p class="text-xs text-[#134E4A]/60">Resposta do corretor</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0F766E]/10 text-[#0F766E]">
+          <i data-lucide="star" class="h-5 w-5"></i>
+        </div>
+        <div>
+          <p class="text-lg font-bold text-[#134E4A]">4,9<span class="text-sm text-[#134E4A]/50">/5</span></p>
+          <p class="text-xs text-[#134E4A]/60">Avaliação dos clientes</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LISTAGENS EM DESTAQUE ============ -->
+  <section class="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16">
+    <div class="mb-10 flex items-end justify-between">
+      <div>
+        <p class="mb-2 text-xs font-semibold tracking-[0.18em] text-[#0F766E] uppercase">Últimas novidades</p>
+        <h2 class="font-display text-3xl font-semibold text-[#134E4A] sm:text-4xl">
+          Imóveis em destaque
+        </h2>
+      </div>
+      <a href="#" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F766E] transition-colors hover:text-[#0C5F5B]">
+        Ver todos
+        <i data-lucide="arrow-right" class="h-4 w-4"></i>
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+
+      <!-- Card 1 -->
+      <article class="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#134E4A]/10 bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#134E4A]/10">
+        <div class="relative h-56 overflow-hidden">
+          <img
+            src="https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=900&q=80"
+            alt="Casa moderna com jardim"
+            class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            loading="lazy"
+          />
+          <span class="absolute top-3 left-3 rounded-full bg-[#0F766E] px-3 py-1 text-[11px] font-semibold tracking-wide text-white uppercase">
+            À venda
+          </span>
+          <button
+            type="button"
+            aria-label="Salvar imóvel"
+            class="absolute top-3 right-3 rounded-full bg-white/90 p-2 text-[#134E4A] shadow-sm backdrop-blur transition-colors hover:bg-white hover:text-[#DC2626]"
+          >
+            <i data-lucide="heart" class="h-4 w-4"></i>
+          </button>
+          <div class="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5">
+            <span class="h-1.5 w-4 rounded-full bg-white"></span>
+            <span class="h-1.5 w-4 rounded-full bg-white/50"></span>
+            <span class="h-1.5 w-4 rounded-full bg-white/50"></span>
+          </div>
+        </div>
+
+        <div class="flex flex-1 flex-col gap-3 p-5">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="font-display text-lg leading-snug font-semibold text-[#134E4A]">
+              Casa em condomínio fechado
+            </h3>
+            <span class="shrink-0 rounded-md bg-[#EFF5F4] px-2 py-0.5 text-[11px] font-semibold text-[#0F766E]">
+              KL-101
+            </span>
+          </div>
+
+          <p class="flex items-center gap-1.5 text-sm text-[#134E4A]/60">
+            <i data-lucide="map-pin" class="h-3.5 w-3.5"></i>
+            Jardim Botânico · Curitiba · PR
+          </p>
+
+          <div class="flex items-center gap-4 border-t border-[#134E4A]/10 pt-3 text-sm text-[#134E4A]/75">
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="ruler" class="h-4 w-4 text-[#0F766E]"></i> 180 m²
+            </span>
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="bed-double" class="h-4 w-4 text-[#0F766E]"></i> 3
+            </span>
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="bath" class="h-4 w-4 text-[#0F766E]"></i> 2
+            </span>
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="car" class="h-4 w-4 text-[#0F766E]"></i> 2
+            </span>
+          </div>
+
+          <div class="mt-auto flex items-baseline justify-between pt-2">
+            <p>
+              <span class="block text-xs text-[#134E4A]/55">Preço de venda</span>
+              <span class="text-xl font-bold text-[#0F766E]">R$ 890.000</span>
+            </p>
+            <span class="inline-flex h-9 items-center gap-1 rounded-lg bg-[#0F766E]/10 px-3 text-sm font-semibold text-[#0F766E] transition-colors group-hover:bg-[#0F766E] group-hover:text-white">
+              Ver detalhes
+              <i data-lucide="chevron-right" class="h-4 w-4"></i>
+            </span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 2 -->
+      <article class="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#134E4A]/10 bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#134E4A]/10">
+        <div class="relative h-56 overflow-hidden">
+          <img
+            src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80"
+            alt="Apartamento claro e moderno"
+            class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            loading="lazy"
+          />
+          <span class="absolute top-3 left-3 rounded-full bg-[#B45309] px-3 py-1 text-[11px] font-semibold tracking-wide text-white uppercase">
+            Aluguel
+          </span>
+          <button
+            type="button"
+            aria-label="Salvar imóvel"
+            class="absolute top-3 right-3 rounded-full bg-white/90 p-2 text-[#134E4A] shadow-sm backdrop-blur transition-colors hover:bg-white hover:text-[#DC2626]"
+          >
+            <i data-lucide="heart" class="h-4 w-4"></i>
+          </button>
+          <div class="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5">
+            <span class="h-1.5 w-4 rounded-full bg-white"></span>
+            <span class="h-1.5 w-4 rounded-full bg-white/50"></span>
+          </div>
+        </div>
+
+        <div class="flex flex-1 flex-col gap-3 p-5">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="font-display text-lg leading-snug font-semibold text-[#134E4A]">
+              Apartamento reformado
+            </h3>
+            <span class="shrink-0 rounded-md bg-[#EFF5F4] px-2 py-0.5 text-[11px] font-semibold text-[#0F766E]">
+              KL-102
+            </span>
+          </div>
+
+          <p class="flex items-center gap-1.5 text-sm text-[#134E4A]/60">
+            <i data-lucide="map-pin" class="h-3.5 w-3.5"></i>
+            Batel · Curitiba · PR
+          </p>
+
+          <div class="flex items-center gap-4 border-t border-[#134E4A]/10 pt-3 text-sm text-[#134E4A]/75">
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="ruler" class="h-4 w-4 text-[#0F766E]"></i> 95 m²
+            </span>
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="bed-double" class="h-4 w-4 text-[#0F766E]"></i> 2
+            </span>
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="bath" class="h-4 w-4 text-[#0F766E]"></i> 2
+            </span>
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="car" class="h-4 w-4 text-[#0F766E]"></i> 1
+            </span>
+          </div>
+
+          <div class="mt-auto flex items-baseline justify-between pt-2">
+            <p>
+              <span class="block text-xs text-[#134E4A]/55">Aluguel mensal</span>
+              <span class="text-xl font-bold text-[#0F766E]">R$ 3.200</span>
+            </p>
+            <span class="inline-flex h-9 items-center gap-1 rounded-lg bg-[#0F766E]/10 px-3 text-sm font-semibold text-[#0F766E] transition-colors group-hover:bg-[#0F766E] group-hover:text-white">
+              Ver detalhes
+              <i data-lucide="chevron-right" class="h-4 w-4"></i>
+            </span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 3 -->
+      <article class="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#134E4A]/10 bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#134E4A]/10">
+        <div class="relative h-56 overflow-hidden">
+          <img
+            src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80"
+            alt="Cobertura com vista"
+            class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            loading="lazy"
+          />
+          <span class="absolute top-3 left-3 rounded-full bg-[#0F766E] px-3 py-1 text-[11px] font-semibold tracking-wide text-white uppercase">
+            À venda
+          </span>
+          <button
+            type="button"
+            aria-label="Salvar imóvel"
+            class="absolute top-3 right-3 rounded-full bg-white/90 p-2 text-[#134E4A] shadow-sm backdrop-blur transition-colors hover:bg-white hover:text-[#DC2626]"
+          >
+            <i data-lucide="heart" class="h-4 w-4"></i>
+          </button>
+          <div class="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5">
+            <span class="h-1.5 w-4 rounded-full bg-white"></span>
+            <span class="h-1.5 w-4 rounded-full bg-white/50"></span>
+            <span class="h-1.5 w-4 rounded-full bg-white/50"></span>
+          </div>
+        </div>
+
+        <div class="flex flex-1 flex-col gap-3 p-5">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="font-display text-lg leading-snug font-semibold text-[#134E4A]">
+              Cobertura duplex vista livre
+            </h3>
+            <span class="shrink-0 rounded-md bg-[#EFF5F4] px-2 py-0.5 text-[11px] font-semibold text-[#0F766E]">
+              KL-103
+            </span>
+          </div>
+
+          <p class="flex items-center gap-1.5 text-sm text-[#134E4A]/60">
+            <i data-lucide="map-pin" class="h-3.5 w-3.5"></i>
+            Água Verde · Curitiba · PR
+          </p>
+
+          <div class="flex items-center gap-4 border-t border-[#134E4A]/10 pt-3 text-sm text-[#134E4A]/75">
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="ruler" class="h-4 w-4 text-[#0F766E]"></i> 240 m²
+            </span>
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="bed-double" class="h-4 w-4 text-[#0F766E]"></i> 4
+            </span>
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="bath" class="h-4 w-4 text-[#0F766E]"></i> 3
+            </span>
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="car" class="h-4 w-4 text-[#0F766E]"></i> 3
+            </span>
+          </div>
+
+          <div class="mt-auto flex items-baseline justify-between pt-2">
+            <p>
+              <span class="block text-xs text-[#134E4A]/55">Preço de venda</span>
+              <span class="text-xl font-bold text-[#0F766E]">R$ 2.150.000</span>
+            </p>
+            <span class="inline-flex h-9 items-center gap-1 rounded-lg bg-[#0F766E]/10 px-3 text-sm font-semibold text-[#0F766E] transition-colors group-hover:bg-[#0F766E] group-hover:text-white">
+              Ver detalhes
+              <i data-lucide="chevron-right" class="h-4 w-4"></i>
+            </span>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ============ COMO FUNCIONA / CONFIANÇA ============ -->
+  <section class="border-y border-[#134E4A]/10 bg-white">
+    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+      <p class="mb-2 text-center text-xs font-semibold tracking-[0.18em] text-[#0F766E] uppercase">Como funciona</p>
+      <h2 class="font-display mb-12 text-center text-3xl font-semibold text-[#134E4A] sm:text-4xl">
+        Simples do primeiro contato à chave
+      </h2>
+
+      <div class="grid grid-cols-1 gap-10 sm:grid-cols-3">
+        <div class="text-center">
+          <div class="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0F766E]/10 text-[#0F766E]">
+            <i data-lucide="search" class="h-6 w-6"></i>
+          </div>
+          <h3 class="font-display mb-2 text-lg font-semibold text-[#134E4A]">1. Busque e compare</h3>
+          <p class="text-sm leading-relaxed text-[#134E4A]/65">
+            Filtre por preço, tamanho e bairro. Todo anúncio é conferido pela nossa equipe antes de publicar.
+          </p>
+        </div>
+        <div class="text-center">
+          <div class="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0F766E]/10 text-[#0F766E]">
+            <i data-lucide="calendar-check" class="h-6 w-6"></i>
+          </div>
+          <h3 class="font-display mb-2 text-lg font-semibold text-[#134E4A]">2. Visite sem compromisso</h3>
+          <p class="text-sm leading-relaxed text-[#134E4A]/65">
+            Agende a visita pelo WhatsApp em minutos. Um corretor acompanha você e responde todas as dúvidas.
+          </p>
+        </div>
+        <div class="text-center">
+          <div class="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0F766E]/10 text-[#0F766E]">
+            <i data-lucide="key-round" class="h-6 w-6"></i>
+          </div>
+          <h3 class="font-display mb-2 text-lg font-semibold text-[#134E4A]">3. Feche com segurança</h3>
+          <p class="text-sm leading-relaxed text-[#134E4A]/65">
+            Cuidamos de contrato, documentos e transferência. Você acompanha tudo até a entrega das chaves.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CTA: ANUNCIE ============ -->
+  <section class="bg-[#0F2B28]">
+    <div class="mx-auto flex max-w-6xl flex-col items-center gap-6 px-4 py-16 text-center sm:px-6">
+      <h2 class="font-display max-w-2xl text-3xl font-semibold text-white sm:text-4xl">
+        Tem um imóvel para vender ou alugar?
+      </h2>
+      <p class="max-w-xl text-white/75">
+        Anuncie com a Kelwim: avaliação gratuita, fotos profissionais e divulgação completa. Você só paga quando fechar.
+      </p>
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <a
+          href="#"
+          class="inline-flex h-12 items-center gap-2 rounded-full bg-[#0F766E] px-7 text-sm font-semibold text-white transition-all hover:bg-[#14B8A6] hover:text-[#0F2B28]"
+        >
+          <i data-lucide="megaphone" class="h-4 w-4"></i>
+          Anunciar meu imóvel
+        </a>
+        <a
+          href="#"
+          class="inline-flex h-12 items-center gap-2 rounded-full border border-white/25 px-7 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+        >
+          <i data-lucide="user-round" class="h-4 w-4"></i>
+          Falar com um corretor
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="bg-[#134E4A] text-white/80">
+    <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-14 sm:grid-cols-3 sm:px-6">
+      <div>
+        <p class="font-display text-xl font-semibold text-white">Kelwim <span class="text-sm font-normal tracking-[0.2em] text-white/60 uppercase">Imóveis</span></p>
+        <p class="mt-3 text-sm leading-relaxed">
+          Imobiliária de curadoria: poucos imóveis, todos verificados, atendimento de verdade.
+        </p>
+        <p class="mt-3 text-xs text-white/50">CRECI-PJ 0000-J</p>
+      </div>
+      <div>
+        <p class="mb-3 text-xs font-semibold tracking-[0.18em] text-white/60 uppercase">Navegação</p>
+        <ul class="space-y-2 text-sm">
+          <li><a href="#" class="transition-colors hover:text-white">Comprar</a></li>
+          <li><a href="#" class="transition-colors hover:text-white">Alugar</a></li>
+          <li><a href="#" class="transition-colors hover:text-white">Anunciar</a></li>
+          <li><a href="#" class="transition-colors hover:text-white">Sobre nós</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="mb-3 text-xs font-semibold tracking-[0.18em] text-white/60 uppercase">Contato</p>
+        <ul class="space-y-2 text-sm">
+          <li class="flex items-center gap-2"><i data-lucide="phone" class="h-4 w-4 text-[#5EEAD4]"></i> (41) 99999-0000</li>
+          <li class="flex items-center gap-2"><i data-lucide="mail" class="h-4 w-4 text-[#5EEAD4]"></i> contato@kelwim.com.br</li>
+          <li class="flex items-center gap-2"><i data-lucide="instagram" class="h-4 w-4 text-[#5EEAD4]"></i> @kelwim.imoveis</li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-white/10 py-5 text-center text-xs text-white/50">
+      © 2026 Kelwim Longo Imóveis. Todos os direitos reservados.
+    </div>
+  </footer>
+
+</body>
+</html>

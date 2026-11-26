@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kelwim Longo Imóveis — proposta visual (mock)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#14110E;
+    --ink-soft:#3B342C;
+    --muted:#6B6257;
+    --sand:#FAF7F1;
+    --sand-2:#F1EBE0;
+    --line:#E3DACB;
+    --brass:#A16207;
+    --brass-dark:#7C4A06;
+    --white:#fff;
+    --radius:18px;
+    --shadow-sm:0 1px 2px rgba(20,17,14,.05), 0 10px 26px -18px rgba(20,17,14,.35);
+    --shadow-lg:0 28px 60px -30px rgba(20,17,14,.5);
+    --ease:cubic-bezier(.22,.61,.36,1);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--sand);
+    color:var(--ink);
+    font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    font-size:16px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  img{display:block;max-width:100%}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  :focus-visible{outline:2px solid var(--brass);outline-offset:3px;border-radius:6px}
+  .wrap{width:min(1200px,100% - 48px);margin-inline:auto}
+  .serif{font-family:Fraunces,Georgia,"Times New Roman",serif;font-optical-sizing:auto}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:.72rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--brass);
+  }
+  .eyebrow::before{content:"";width:22px;height:1px;background:currentColor;opacity:.7}
+  .section{padding:88px 0}
+  .section-head{
+    display:flex;align-items:flex-end;justify-content:space-between;gap:32px;
+    margin-bottom:36px;
+  }
+  .section-head h2{
+    font-family:Fraunces,Georgia,serif;font-weight:500;
+    font-size:clamp(1.75rem,3vw,2.5rem);line-height:1.12;letter-spacing:-.02em;
+    margin:10px 0 0;max-width:22ch;
+  }
+  .section-head p{margin:8px 0 0;color:var(--muted);max-width:46ch;font-size:.95rem}
+  .link-arrow{
+    display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:.9rem;
+    color:var(--brass);white-space:nowrap;padding:6px 2px;transition:gap .2s var(--ease);
+  }
+  .link-arrow:hover{gap:14px}
+  .icon{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ---------- HEADER ---------- */
+  .site-header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(250,247,241,.9);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid rgba(227,218,203,.8);
+  }
+  .site-header .bar{
+    display:flex;align-items:center;justify-content:space-between;gap:28px;
+    min-height:78px;
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand-mark{
+    width:42px;height:42px;border-radius:50%;
+    border:1px solid var(--brass);color:var(--brass);
+    display:grid;place-items:center;
+    font-family:Fraunces,serif;font-size:1.05rem;font-weight:500;
+  }
+  .brand-name{font-family:Fraunces,serif;font-size:1.18rem;font-weight:500;line-height:1.05;letter-spacing:-.01em}
+  .brand-name small{
+    display:block;font-family:Inter,sans-serif;font-size:.6rem;font-weight:600;
+    letter-spacing:.28em;text-transform:uppercase;color:var(--muted);margin-top:3px;
+  }
+  .nav{display:flex;align-items:center;gap:30px;font-size:.9rem;font-weight:500}
+  .nav a{position:relative;padding:8px 0;color:var(--ink-soft);transition:color .2s}
+  .nav a::after{
+    content:"";position:absolute;left:0;bottom:2px;height:1px;width:0;background:var(--brass);
+    transition:width .22s var(--ease);
+  }
+  .nav a:hover{color:var(--ink)}
+  .nav a:hover::after{width:100%}
+  .header-actions{display:flex;align-items:center;gap:14px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    min-height:46px;padding:0 22px;border-radius:999px;
+    font-size:.9rem;font-weight:600;letter-spacing:.01em;
+    transition:transform .18s var(--ease),background .2s,box-shadow .2s,color .2s;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-brass{background:var(--brass);color:#fff;box-shadow:0 10px 24px -14px rgba(161,98,7,.9)}
+  .btn-brass:hover{background:var(--brass-dark)}
+  .btn-ink{background:var(--ink);color:#fff}
+  .btn-ink:hover{background:#2A241D}
+  .btn-ghost{border:1px solid var(--line);background:transparent;color:var(--ink)}
+  .btn-ghost:hover{border-color:var(--ink);background:#fff}
+  .btn-white{background:#fff;color:var(--ink)}
+  .btn-white:hover{background:var(--sand-2)}
+  .phone{display:flex;align-items:center;gap:9px;font-size:.85rem;font-weight:600;color:var(--ink-soft)}
+  .phone span small{display:block;font-size:.66rem;font-weight:500;color:var(--muted);letter-spacing:.04em}
+
+  /* ---------- HERO ---------- */
+  .hero{position:relative;overflow:hidden;background:#1A1712;color:#fff}
+  .hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 60%}
+  .hero::before{
+    content:"";position:absolute;inset:0;z-index:1;
+    background:
+      linear-gradient(100deg,rgba(12,10,8,.86) 0%,rgba(12,10,8,.62) 46%,rgba(12,10,8,.28) 78%,rgba(12,10,8,.42) 100%),
+      linear-gradient(0deg,rgba(12,10,8,.55) 0%,rgba(12,10,8,0) 34%);
+  }
+  .hero-inner{position:relative;z-index:2;padding:92px 0 0}
+  .hero-copy{max-width:720px}
+  .hero .eyebrow{color:#E8C98A}
+  .hero h1{
+    font-family:Fraunces,Georgia,serif;font-weight:500;
+    font-size:clamp(2.4rem,5.1vw,4.1rem);line-height:1.04;letter-spacing:-.025em;
+    margin:18px 0 0;
+  }
+  .hero h1 em{font-style:italic;color:#E8C98A}
+  .hero p.lead{
+    margin:20px 0 0;max-width:52ch;color:rgba(255,255,255,.82);
+    font-size:1.02rem;line-height:1.65;
+  }
+
+  .search-shell{
+    margin-top:40px;background:#fff;color:var(--ink);
+    border-radius:22px;box-shadow:var(--shadow-lg);
+    padding:8px 8px 10px;max-width:920px;
+  }
+  .search-tabs{
+    display:flex;gap:6px;padding:6px 6px 4px;border-bottom:1px solid var(--line);
+  }
+  .search-tabs button{
+    padding:10px 18px;border-radius:10px;font-size:.85rem;font-weight:600;color:var(--muted);
+    transition:background .2s,color .2s;
+  }
+  .search-tabs button[aria-selected="true"]{background:var(--sand-2);color:var(--ink)}
+  .search-row{display:grid;grid-template-columns:1.35fr 1fr 1fr auto;align-items:center;gap:2px;padding:8px 2px 2px}
+  .field{
+    display:flex;flex-direction:column;gap:3px;padding:8px 16px;border-radius:12px;
+    text-align:left;transition:background .2s;min-height:58px;justify-content:center;
+  }
+  .field:hover{background:#FBF8F2}
+  .field + .field{border-left:1px solid var(--line)}
+  .field label{font-size:.64rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+  .field .value{display:flex;align-items:center;gap:8px;font-size:.92rem;font-weight:500;color:var(--ink)}
+  .field .value .icon{width:16px;height:16px;color:var(--brass)}
+  .field .value.placeholder{color:#8A8073;font-weight:400}
+  .search-row .btn{height:52px;margin:0 6px 0 4px;border-radius:14px;padding:0 26px}
+  .search-meta{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:10px 12px 0;flex-wrap:wrap;
+  }
+  .chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .chips span{font-size:.72rem;color:var(--muted);font-weight:600;letter-spacing:.04em}
+  .chip{
+    padding:6px 12px;border-radius:999px;background:var(--sand-2);color:var(--ink-soft);
+    font-size:.76rem;font-weight:500;transition:background .2s,color .2s;
+  }
+  .chip:hover{background:var(--ink);color:#fff}
+  .code-link{
+    display:inline-flex;align-items:center;gap:7px;font-size:.76rem;font-weight:600;
+    color:var(--brass);padding:6px 2px;
+  }
+  .code-link:hover{text-decoration:underline;text-underline-offset:3px}
+
+  .hero-stats{
+    position:relative;z-index:2;
+    display:flex;gap:0;margin-top:52px;padding:24px 0 30px;
+    border-top:1px solid rgba(255,255,255,.16);
+  }
+  .stat{flex:1;padding:0 28px}
+  .stat:first-child{padding-left:0}
+  .stat + .stat{border-left:1px solid rgba(255,255,255,.16)}
+  .stat strong{display:block;font-family:Fraunces,serif;font-size:1.6rem;font-weight:500;line-height:1.1}
+  .stat span{font-size:.76rem;color:rgba(255,255,255,.68);letter-spacing:.03em}
+
+  /* ---------- LISTINGS ---------- */
+  .results-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:32px;flex-wrap:wrap}
+  .results-head .count{color:var(--muted);font-size:.87rem;margin-top:8px}
+  .sort{display:flex;align-items:center;gap:10px;font-size:.8rem;color:var(--muted)}
+  .sort select{
+    appearance:none;background:#fff;border:1px solid var(--line);border-radius:999px;
+    padding:10px 34px 10px 14px;font:inherit;color:var(--ink);font-weight:500;
+  }
+  .grid-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .card{
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+    overflow:hidden;display:flex;flex-direction:column;
+    transition:transform .28s var(--ease),box-shadow .28s var(--ease),border-color .28s;
+  }
+  .card:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg);border-color:#D5C7B2}
+  .card-media{position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--sand-2)}
+  .card-media img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+  .card:hover .card-media img{transform:scale(1.045)}
+  .badges{position:absolute;left:12px;top:12px;display:flex;gap:6px}
+  .badge{
+    padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.94);
+    font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);
+    box-shadow:0 2px 8px rgba(0,0,0,.12);
+  }
+  .badge.brass{background:var(--brass);color:#fff}
+  .favorite{
+    position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:50%;
+    background:rgba(255,255,255,.94);display:grid;place-items:center;color:var(--ink-soft);
+    transition:background .2s,color .2s,transform .2s;
+  }
+  .favorite:hover{background:#fff;color:#B42318;transform:scale(1.06)}
+  .favorite .icon{width:19px;height:19px}
+  .card-body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .price-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .price{font-size:1.32rem;font-weight:700;letter-spacing:-.02em}
+  .price small{font-size:.72rem;font-weight:500;color:var(--muted);letter-spacing:0}
+  .purpose{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--brass)}
+  .card-title{font-size:1.02rem;font-weight:600;line-height:1.3;margin:0;letter-spacing:-.01em}
+  .card-loc{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:.82rem;margin-top:-4px}
+  .card-loc .icon{width:14px;height:14px;color:var(--brass)}
+  .specs{
+    display:flex;flex-wrap:wrap;gap:14px;margin-top:auto;padding-top:12px;
+    border-top:1px solid var(--line);color:var(--ink-soft);font-size:.78rem;
+  }
+  .specs span{display:inline-flex;align-items:center;gap:6px}
+  .specs .icon{width:15px;height:15px;color:var(--muted)}
+
+  /* ---------- NEIGHBORHOODS ---------- */
+  .neighborhoods{background:var(--sand-2);border-block:1px solid var(--line)}
+  .grid-neigh{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .neigh{
+    position:relative;aspect-ratio:3/4;border-radius:16px;overflow:hidden;color:#fff;
+    display:flex;align-items:flex-end;padding:20px;
+  }
+  .neigh img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease)}
+  .neigh::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(10,8,6,0) 30%,rgba(10,8,6,.78) 100%);
+  }
+  .neigh:hover img{transform:scale(1.06)}
+  .neigh-info{position:relative;z-index:1}
+  .neigh-info strong{display:block;font-family:Fraunces,serif;font-size:1.15rem;font-weight:500;letter-spacing:-.01em}
+  .neigh-info span{font-size:.74rem;color:rgba(255,255,255,.78)}
+
+  /* ---------- WHY ---------- */
+  .why-grid{display:grid;grid-template-columns:1.02fr 1fr;gap:64px;align-items:center}
+  .collage{position:relative;padding-bottom:44px}
+  .collage .main{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:20px;box-shadow:var(--shadow-lg)}
+  .collage .sub{
+    position:absolute;right:-18px;bottom:0;width:46%;aspect-ratio:1/1;object-fit:cover;
+    border-radius:16px;border:6px solid var(--sand);box-shadow:var(--shadow-lg);
+  }
+  .collage .seal{
+    position:absolute;left:-22px;bottom:64px;background:var(--ink);color:#fff;
+    border-radius:14px;padding:16px 18px;box-shadow:var(--shadow-lg);max-width:170px;
+  }
+  .collage .seal strong{display:block;font-family:Fraunces,serif;font-size:1.5rem;font-weight:500;line-height:1;color:#E8C98A}
+  .collage .seal span{font-size:.7rem;line-height:1.4;color:rgba(255,255,255,.72);display:block;margin-top:6px}
+  .why-copy h2{margin:12px 0 16px}
+  .why-copy > p{color:var(--muted);font-size:.95rem;max-width:46ch;margin:0 0 28px}
+  .points{display:flex;flex-direction:column;gap:22px}
+  .point{display:flex;gap:16px}
+  .point-icon{
+    width:44px;height:44px;flex:none;border-radius:12px;display:grid;place-items:center;
+    background:#fff;border:1px solid var(--line);color:var(--brass);
+  }
+  .point h3{margin:0 0 4px;font-size:.98rem;font-weight:600;letter-spacing:-.01em}
+  .point p{margin:0;color:var(--muted);font-size:.85rem;line-height:1.55}
+
+  /* ---------- TESTIMONIALS ---------- */
+  .quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .quote{
+    background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px 24px 22px;
+    display:flex;flex-direction:column;gap:14px;
+  }
+  .stars{display:flex;gap:3px;color:var(--brass)}
+  .stars .icon{width:15px;height:15px;fill:currentColor;stroke:none}
+  .quote blockquote{margin:0;font-size:.92rem;line-height:1.65;color:var(--ink-soft)}
+  .quote footer{display:flex;align-items:center;gap:11px;margin-top:auto;padding-top:6px}
+  .avatar{
+    width:38px;height:38px;border-radius:50%;background:var(--sand-2);color:var(--brass);
+    display:grid;place-items:center;font-weight:700;font-size:.8rem;
+  }
+  .quote footer strong{display:block;font-size:.82rem;font-weight:600}
+  .quote footer span{font-size:.72rem;color:var(--muted)}
+
+  /* ---------- CTA ---------- */
+  .cta-band{
+    position:relative;overflow:hidden;border-radius:24px;background:var(--ink);color:#fff;
+    padding:56px;display:flex;align-items:center;justify-content:space-between;gap:40px;
+  }
+  .cta-band img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.22}
+  .cta-band::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,17,14,.96) 20%,rgba(20,17,14,.55))}
+  .cta-copy{position:relative;z-index:1;max-width:520px}
+  .cta-copy h2{font-family:Fraunces,serif;font-weight:500;font-size:clamp(1.7rem,3vw,2.4rem);line-height:1.12;letter-spacing:-.02em;margin:12px 0 12px}
+  .cta-copy p{margin:0;color:rgba(255,255,255,.75);font-size:.92rem;max-width:42ch}
+  .cta-actions{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px;min-width:230px}
+  .cta-actions .btn{width:100%}
+  .cta-actions small{font-size:.7rem;color:rgba(255,255,255,.55);text-align:center}
+
+  /* ---------- FOOTER ---------- */
+  .site-footer{background:var(--ink);color:#fff;margin-top:80px}
+  .footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1.2fr;gap:40px;padding:64px 0 44px}
+  .footer-brand .brand-name{color:#fff}
+  .footer-brand .brand-name small{color:rgba(255,255,255,.55)}
+  .footer-brand p{color:rgba(255,255,255,.6);font-size:.82rem;line-height:1.6;margin:16px 0 0;max-width:30ch}
+  .footer-col h3{font-size:.7rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#E8C98A;margin:0 0 16px}
+  .footer-col ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:.84rem;color:rgba(255,255,255,.72)}
+  .footer-col a:hover{color:#fff}
+  .footer-contact li{display:flex;align-items:flex-start;gap:9px}
+  .footer-contact .icon{width:15px;height:15px;color:#E8C98A;margin-top:2px}
+  .social{display:flex;gap:10px;margin-top:18px}
+  .social a{
+    width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.22);
+    display:grid;place-items:center;color:#fff;transition:background .2s,color .2s,border-color .2s;
+  }
+  .social a:hover{background:#fff;color:var(--ink);border-color:#fff}
+  .footer-bottom{
+    border-top:1px solid rgba(255,255,255,.12);padding:20px 0 26px;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    font-size:.72rem;color:rgba(255,255,255,.48);
+  }
+  .footer-bottom .creci{color:rgba(255,255,255,.65);letter-spacing:.04em}
+
+  /* ---------- FLOATING ---------- */
+  .whatsapp-float{
+    position:fixed;right:22px;bottom:22px;z-index:60;
+    width:56px;height:56px;border-radius:50%;background:#1FA855;color:#fff;
+    display:grid;place-items:center;box-shadow:0 14px 34px -12px rgba(31,168,85,.75);
+    transition:transform .2s var(--ease);
+  }
+  .whatsapp-float:hover{transform:scale(1.06)}
+  .whatsapp-float .icon{width:27px;height:27px;stroke-width:1.8}
+  .mock-tag{
+    position:fixed;left:18px;bottom:18px;z-index:60;
+    background:rgba(20,17,14,.88);color:#fff;backdrop-filter:blur(6px);
+    border-radius:999px;padding:8px 14px;font-size:.68rem;letter-spacing:.05em;
+    display:flex;align-items:center;gap:8px;
+  }
+  .mock-tag::before{content:"";width:7px;height:7px;border-radius:50%;background:#E8C98A}
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width:1040px){
+    .grid-cards{grid-template-columns:repeat(2,1fr)}
+    .grid-neigh{grid-template-columns:repeat(2,1fr)}
+    .why-grid{gap:40px}
+    .nav{display:none}
+    .quotes{grid-template-columns:1fr}
+    .footer-grid{grid-template-columns:1fr 1fr;gap:32px}
+  }
+  @media (max-width:768px){
+    .wrap{width:calc(100% - 36px)}
+    .section{padding:64px 0}
+    .hero-inner{padding-top:64px}
+    .search-row{grid-template-columns:1fr 1fr}
+    .field + .field{border-left:0}
+    .field{border-top:1px solid var(--line)}
+    .search-row .btn{grid-column:1/-1;height:50px;margin:6px 8px 4px}
+    .hero-stats{flex-wrap:wrap;gap:18px;margin-top:36px}
+    .stat{flex:1 1 40%;padding:0}
+    .stat + .stat{border-left:0}
+    .section-head{flex-direction:column;align-items:flex-start;gap:14px}
+    .grid-cards{grid-template-columns:1fr}
+    .why-grid{grid-template-columns:1fr}
+    .collage{padding-bottom:0;max-width:520px}
+    .collage .sub{right:8px;bottom:-18px}
+    .collage .seal{left:8px;bottom:auto;top:16px;max-width:150px}
+    .cta-band{flex-direction:column;align-items:flex-start;padding:36px 28px;gap:26px}
+    .cta-actions{width:100%}
+    .phone{display:none}
+    .footer-grid{grid-template-columns:1fr;gap:34px;padding:48px 0 34px}
+  }
+  @media (max-width:520px){
+    .brand-name{font-size:1.02rem}
+    .header-actions .btn{padding:0 16px;font-size:.82rem}
+    .grid-neigh{grid-template-columns:1fr}
+    .neigh{aspect-ratio:16/10}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+    <symbol id="i-bed" viewBox="0 0 24 24"><path d="M3 18v-8m0 4h18v4m0-4v-3a3 3 0 0 0-3-3H9v6"/><path d="M6 14v-1.5a1.5 1.5 0 0 1 1.5-1.5H9a1.5 1.5 0 0 1 1.5 1.5V14"/></symbol>
+    <symbol id="i-bath" viewBox="0 0 24 24"><path d="M4 12h16v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-3Z"/><path d="M6 12V6.5A2.5 2.5 0 0 1 8.5 4c1.2 0 2 .7 2.3 1.6M7 19l-1 2m11-2 1 2"/></symbol>
+    <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 16h14M6.5 16v2m11-2v2"/><path d="M4 16V11l2-4h12l2 4v5"/><circle cx="7.5" cy="13" r=".8"/><circle cx="16.5" cy="13" r=".8"/></symbol>
+    <symbol id="i-area" viewBox="0 0 24 24"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6m10 10-6-6"/><path d="M14 4h6v6"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.4A4.1 4.1 0 0 1 12 7a4.1 4.1 0 0 1 7 3.6C19 15.6 12 20 12 20Z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.4 3 7.5 7 9 4-1.5 7-4.6 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="m11 17 2 2 4-4"/><path d="M3 13h4l3-3 3 3h4"/><path d="M21 9 17 5 9 13l-3-3-3 3"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-whats" viewBox="0 0 24 24"><path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.5L3.5 20.5l1.4-4.3A8.5 8.5 0 1 1 20.5 11.6Z"/><path d="M8.6 8.2c.2-.4.4-.4.7-.4h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2 0 .4-.1.6l-.5.6c-.1.1-.2.3-.1.5.3.6 1.4 1.9 2.7 2.4.2.1.4 0 .5-.1l.7-.8c.2-.2.4-.2.6-.1l1.8.9c.2.1.4.2.4.4 0 .4-.2 1.2-1.4 1.5-.5.1-1.2.2-2.3-.2-1.4-.5-2.9-1.4-4-2.9-.4-.5-.8-1.1-1-1.8-.1-.6 0-1.2.2-1.6Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></symbol>
+    <symbol id="i-facebook" viewBox="0 0 24 24"><path d="M15 3h-2.5A4.5 4.5 0 0 0 8 7.5V10H5v4h3v7h4v-7h3.2l.8-4H12V7.5c0-.3.2-.5.5-.5H15V3Z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></symbol>
+  </defs>
+</svg>
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="#" aria-label="Kelwim Longo Imóveis — página inicial">
+      <span class="brand-mark" aria-hidden="true">KL</span>
+      <span class="brand-name">Kelwim Longo<small>Imóveis</small></span>
+    </a>
+
+    <nav class="nav" aria-label="Navegação principal">
+      <a href="#imoveis">Comprar</a>
+      <a href="#imoveis">Alugar</a>
+      <a href="#bairros">Bairros</a>
+      <a href="#sobre">Sobre</a>
+      <a href="#anuncie">Anuncie</a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="phone" href="tel:+5547991234561">
+        <svg class="icon" aria-hidden="true"><use href="#i-whats"/></svg>
+        <span>(47) 99123-4561<small>Atendimento direto</small></span>
+      </a>
+      <a class="btn btn-brass" href="#anuncie">Falar com corretor</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <img class="hero-bg" src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=2000&q=80" alt="Casa contemporânea com piscina ao entardecer" />
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <span class="eyebrow">Balneário Camboriú · Itajaí · Itapema</span>
+        <h1>O imóvel certo para o seu <em>próximo capítulo</em>.</h1>
+        <p class="lead">Curadoria de casas, apartamentos e coberturas no litoral de Santa Catarina, com atendimento próximo do primeiro contato ao pós-venda.</p>
+      </div>
+
+      <div class="search-shell">
+        <div class="search-tabs" role="tablist" aria-label="Finalidade do imóvel">
+          <button role="tab" aria-selected="true">Comprar</button>
+          <button role="tab" aria-selected="false">Alugar</button>
+        </div>
+
+        <form class="search-row" onsubmit="return false">
+          <button type="button" class="field">
+            <label>Localização</label>
+            <span class="value placeholder"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Cidade ou bairro</span>
+          </button>
+          <button type="button" class="field">
+            <label>Tipo de imóvel</label>
+            <span class="value"><svg class="icon" aria-hidden="true"><use href="#i-compass"/></svg>Todos os tipos <svg class="icon" style="margin-left:auto;color:var(--muted)" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+          </button>
+          <button type="button" class="field">
+            <label>Faixa de preço</label>
+            <span class="value">Qualquer valor <svg class="icon" style="margin-left:auto;color:var(--muted)" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+          </button>
+          <button type="submit" class="btn btn-brass">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+            Buscar imóveis
+          </button>
+        </form>
+
+        <div class="search-meta">
+          <div class="chips">
+            <span>Mais buscados:</span>
+            <a class="chip" href="#bairros">Centro</a>
+            <a class="chip" href="#bairros">Barra Sul</a>
+            <a class="chip" href="#bairros">Pioneiros</a>
+            <a class="chip" href="#bairros">Praia Brava</a>
+          </div>
+          <a class="code-link" href="#imoveis">
+            <svg class="icon" style="width:14px;height:14px" aria-hidden="true"><use href="#i-search"/></svg>
+            Buscar por código
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat"><strong>+480</strong><span>imóveis negociados</span></div>
+        <div class="stat"><strong>12 anos</strong><span>no litoral catarinense</span></div>
+        <div class="stat"><strong>4,9 / 5</strong><span>avaliação dos clientes</span></div>
+        <div class="stat"><strong>CRECI-SC</strong><span>corretor registrado</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LISTINGS -->
+  <section class="section" id="imoveis">
+    <div class="wrap">
+      <div class="results-head">
+        <div>
+          <span class="eyebrow">Selecionados para você</span>
+          <h2 class="serif" style="margin:10px 0 0">Imóveis em destaque</h2>
+          <p class="count">32 imóveis disponíveis · atualizado hoje</p>
+        </div>
+        <div class="sort">
+          <label for="sort">Ordenar por</label>
+          <select id="sort">
+            <option>Mais recentes</option>
+            <option>Menor preço</option>
+            <option>Maior preço</option>
+            <option>Maior área</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-cards">
+        <article class="card">
+          <div class="card-media">
+            <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=80" alt="Cobertura duplex com terraço e vista panorâmica" loading="lazy" />
+            <div class="badges"><span class="badge brass">Exclusivo</span></div>
+            <button class="favorite" aria-label="Salvar imóvel KL-105"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg></button>
+          </div>
+          <div class="card-body">
+            <div class="price-row"><span class="price">R$ 2.450.000</span><span class="purpose">Venda</span></div>
+            <h3 class="card-title">Cobertura duplex com terraço privativo</h3>
+            <p class="card-loc"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Barra Sul · Balneário Camboriú · SC</p>
+            <div class="specs">
+              <span><svg class="icon" aria-hidden="true"><use href="#i-area"/></svg>260 m²</span>
+              <span><svg class="icon" aria-hidden="true"><use href="#i-bed"/></svg>4 quartos</span>
+              <span><svg class="icon" aria-hidden="true"><use href="#i-bath"/></svg>4 banheiros</span>
+              <span><svg class="icon" aria-hidden="true"><use href="#i-car"/></svg>3 vagas</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-media">
+            <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80" alt="Casa em condomínio com jardim e fachada de vidro" loading="lazy" />
+            <div class="badges"><span class="badge">Novo</span></div>
+            <button class="favorite" aria-label="Salvar imóvel KL-103"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg></button>
+          </div>
+          <div class="card-body">
+            <div class="price-row"><span class="price">R$ 1.250.000</span><span class="purpose">Venda</span></div>
+            <h3 class="card-title">Casa em condomínio a 400 m da praia</h3>
+            <p class="card-loc"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Praia Brava · Itajaí · SC</p>
+            <div class="specs">
+              <span><svg class="icon" aria-hidden="true"><use href="#i-area"/></svg>210 m²</span>
+              <span><svg class="icon" aria-hidden="true"><use href="#i-bed"/></svg>3 quartos</span>
+              <span><svg class="icon" aria-hidden="true"><use href="#i-bath"/></svg>3 banheiros</span>
+              <span><svg class="icon" aria-hidden="true"><use href="#i-car"/></svg>2 vagas</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-media">
+            <img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=80" alt="Apartamento moderno com sala ampla e luz natural" loading="lazy" />
+            <div class="badges"><span class="badge">Novo</span></div>
+            <button class="favorite" aria-label="Salvar imóvel KL-102"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg></button>
+          </div>
+          <div class="card-body">
+            <div class="price-row"><span class="price">R$ 890.000</span><span class="purpose">Venda</span></div>
+            <h3 class="card-title">Apartamento com sacada integrada no Centro</h3>
+            <p class="card-loc"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Centro · Balneário Camboriú · SC</p>
+            <div class="specs">
+              <span><svg class="icon" aria-hidden="true"><use href="#i-area"/></svg>112 m²</span>
+              <span><svg class="icon" aria-hidden="true"><use href="#i-bed"/></svg>3 quartos</span>
+              <span><svg class="icon" aria-hidden="true"><use href="#i-bath"/></svg>2 banheiros</span>
+              <span><svg class="icon" aria-hidden="true"><use href="#i-car"/></svg>2 vagas</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-media">
+            <img src="https://images.unsplash.com/photo-1600585152220-90363fe7e115?auto=format&fit=crop&w=900&q=80" alt="Sala de estar de casa ampla com pé-direito alto" loading="lazy" />
+            <div class="badges"><span class="badge">Venda</span></div>
+            <button class="favorite" aria-label="Salvar imóvel KL-108"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg></button>
+          </div>
+          <div class="card-body">
+            <div class="price-row"><span class="price">R$ 920.000</span><span class="purpose">Venda</span></div>
+            <h3 class="card-title">Casa com quintal e área gourmet no Ariribá</h3>
+            <p class="card-loc"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Ariribá · Balneário Camboriú · SC</p>
+            <div class="specs">
+              <span><svg class="icon" aria-hidden="true"><use href="#i-area"/></svg>180 m²</span>
+              <span><svg class="icon" aria-hidden="true"><use href="#i-bed"/></svg>3 quartos</span>
+              <span><svg class="icon" aria-hidden="true"><use href="#i-bath"/></svg>2 banheiros</span>
+              <span><svg class="icon" aria-hidden="true"><use href="#i-car"/></svg>2 vagas</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-media">
+            <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=900&q=80" alt="Apartamento mobiliado com cozinha integrada" loading="lazy" />
+            <div class="badges"><span class="badge brass">Aluguel</span></div>
+            <button class="favorite" aria-label="Salvar imóvel KL-104"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg></button>
+          </div>
+          <div class="card-body">
+            <div class="price-row"><span class="price">R$ 4.200 <small>/ mês</small></span><span class="purpose">Aluguel</span></div>
+            <h3 class="card-title">Apartamento mobiliado em frente à Praia Central</h3>
+            <p class="card-loc"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Pioneiros · Balneário Camboriú · SC</p>
+            <div class="specs">
+              <span><svg class="icon" aria-hidden="true"><use href="#i-area"/></svg>85 m²</span>
+              <span><svg class="icon" aria-hidden="true"><use href="#i-bed"/></svg>2 quartos</span>
+              <span><svg class="icon" aria-hidden="true"><use href="#i-bath"/></svg>2 banheiros</span>
+              <span><svg class="icon" aria-hidden="true"><use href="#i-car"/></svg>1 vaga</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-media">
+            <img src="https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=900&q=80" alt="Casa térrea com fachada iluminada e jardim" loading="lazy" />
+            <div class="badges"><span class="badge brass">Aluguel</span></div>
+            <button class="favorite" aria-label="Salvar imóvel KL-107"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg></button>
+          </div>
+          <div class="card-body">
+            <div class="price-row"><span class="price">R$ 3.800 <small>/ mês</small></span><span class="purpose">Aluguel</span></div>
+            <h3 class="card-title">Apartamento mobiliado com sacada e churrasqueira</h3>
+            <p class="card-loc"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Meia Praia · Itapema · SC</p>
+            <div class="specs">
+              <span><svg class="icon" aria-hidden="true"><use href="#i-area"/></svg>98 m²</span>
+              <span><svg class="icon" aria-hidden="true"><use href="#i-bed"/></svg>2 quartos</span>
+              <span><svg class="icon" aria-hidden="true"><use href="#i-bath"/></svg>2 banheiros</span>
+              <span><svg class="icon" aria-hidden="true"><use href="#i-car"/></svg>1 vaga</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div style="text-align:center;margin-top:40px">
+        <a class="btn btn-ghost" href="#imoveis">Ver todos os 32 imóveis <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEIGHBORHOODS -->
+  <section class="section neighborhoods" id="bairros">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Onde morar</span>
+          <h2 class="serif">Bairros que a gente conhece de perto</h2>
+          <p>Quem mora aqui sabe: cada região tem um jeito próprio de viver o litoral. Veja os imóveis por bairro.</p>
+        </div>
+        <a class="link-arrow" href="#imoveis">Ver todos <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
+
+      <div class="grid-neigh">
+        <a class="neigh" href="#imoveis">
+          <img src="https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=800&q=80" alt="Vista aérea da cidade litorânea" loading="lazy" />
+          <span class="neigh-info"><strong>Centro</strong><span>Balneário Camboriú · 14 imóveis</span></span>
+        </a>
+        <a class="neigh" href="#imoveis">
+          <img src="https://images.unsplash.com/photo-1544984243-ec57ea16fe25?auto=format&fit=crop&w=800&q=80" alt="Orla com mar calmo e montanhas ao fundo" loading="lazy" />
+          <span class="neigh-info"><strong>Barra Sul</strong><span>Balneário Camboriú · 8 imóveis</span></span>
+        </a>
+        <a class="neigh" href="#imoveis">
+          <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80" alt="Praia de areia clara com mar azul" loading="lazy" />
+          <span class="neigh-info"><strong>Praia Brava</strong><span>Itajaí · 6 imóveis</span></span>
+        </a>
+        <a class="neigh" href="#imoveis">
+          <img src="https://images.unsplash.com/photo-1483729558449-99ef09a8c325?auto=format&fit=crop&w=800&q=80" alt="Costa com morros e mar visto do alto" loading="lazy" />
+          <span class="neigh-info"><strong>Meia Praia</strong><span>Itapema · 4 imóveis</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY -->
+  <section class="section" id="sobre">
+    <div class="wrap why-grid">
+      <div class="collage">
+        <img class="main" src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80" alt="Sala de estar ampla com acabamento em madeira" loading="lazy" />
+        <img class="sub" src="https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=700&q=80" alt="Detalhe de fachada de casa contemporânea" loading="lazy" />
+        <div class="seal"><strong>12 anos</strong><span>de mercado no litoral de SC</span></div>
+      </div>
+
+      <div class="why-copy">
+        <span class="eyebrow">Por que a Kelwim</span>
+        <h2 class="serif">Corretor de verdade, do lado de quem decide.</h2>
+        <p>Nada de anúncio no automático. Cada imóvel passa por uma visita e cada cliente fala direto com quem conhece o bairro, o prédio e o valor real do metro quadrado.</p>
+
+        <div class="points">
+          <div class="point">
+            <span class="point-icon"><svg class="icon" aria-hidden="true"><use href="#i-hand"/></svg></span>
+            <div>
+              <h3>Atendimento direto com o corretor</h3>
+              <p>Sem call center e sem repassar seu caso. Você fala com o Kelwim do primeiro contato à assinatura.</p>
+            </div>
+          </div>
+          <div class="point">
+            <span class="point-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
+            <div>
+              <h3>Curadoria de imóveis visitados</h3>
+              <p>Só entra no site o que foi conferido no local: metragem, estado de conservação e documentação.</p>
+            </div>
+          </div>
+          <div class="point">
+            <span class="point-icon"><svg class="icon" aria-hidden="true"><use href="#i-doc"/></svg></span>
+            <div>
+              <h3>Assessoria até a escritura</h3>
+              <p>Apoio com financiamento, proposta, contrato e cartório para a negociação não travar no meio.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Quem já passou por aqui</span>
+          <h2 class="serif">Histórias de quem encontrou o imóvel</h2>
+        </div>
+        <a class="link-arrow" href="#anuncie">Falar com a Kelwim <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
+
+      <div class="quotes">
+        <div class="quote">
+          <div class="stars" aria-label="5 de 5 estrelas">
+            <svg class="icon"><use href="#i-star"/></svg><svg class="icon"><use href="#i-star"/></svg><svg class="icon"><use href="#i-star"/></svg><svg class="icon"><use href="#i-star"/></svg><svg class="icon"><use href="#i-star"/></svg>
+          </div>
+          <blockquote>“A gente estava há meses procurando e só perdendo tempo com anúncio que não existia. Com a Kelwim visitamos quatro imóveis e fechamos no segundo.”</blockquote>
+          <footer><span class="avatar">MF</span><div><strong>Mariana e Felipe</strong><span>Compraram no Centro · BC</span></div></footer>
+        </div>
+
+        <div class="quote">
+          <div class="stars" aria-label="5 de 5 estrelas">
+            <svg class="icon"><use href="#i-star"/></svg><svg class="icon"><use href="#i-star"/></svg><svg class="icon"><use href="#i-star"/></svg><svg class="icon"><use href="#i-star"/></svg><svg class="icon"><use href="#i-star"/></svg>
+          </div>
+          <blockquote>“Vendi meu apartamento em 38 dias. O que fez diferença foi o preço certo e as fotos bem feitas, sem promessa que não dava para cumprir.”</blockquote>
+          <footer><span class="avatar">RS</span><div><strong>Ricardo Souza</strong><span>Vendeu no Pioneiros · BC</span></div></footer>
+        </div>
+
+        <div class="quote">
+          <div class="stars" aria-label="5 de 5 estrelas">
+            <svg class="icon"><use href="#i-star"/></svg><svg class="icon"><use href="#i-star"/></svg><svg class="icon"><use href="#i-star"/></svg><svg class="icon"><use href="#i-star"/></svg><svg class="icon"><use href="#i-star"/></svg>
+          </div>
+          <blockquote>“Aluguei de longe, morando em outro estado. Resolveram visita por vídeo, contrato e vistoria. Cheguei com a chave na mão.”</blockquote>
+          <footer><span class="avatar">AC</span><div><strong>Ana Clara</strong><span>Alugou na Praia Brava · Itajaí</span></div></footer>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section" id="anuncie" style="padding-top:0">
+    <div class="wrap">
+      <div class="cta-band">
+        <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80" alt="" aria-hidden="true" />
+        <div class="cta-copy">
+          <span class="eyebrow" style="color:#E8C98A">Anuncie com a Kelwim</span>
+          <h2>Quer vender ou alugar seu imóvel?</h2>
+          <p>Avaliação gratuita, fotos profissionais e divulgação para quem está realmente procurando na região.</p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn btn-brass" href="#"><svg class="icon" aria-hidden="true"><use href="#i-whats"/></svg>Falar no WhatsApp</a>
+          <a class="btn btn-white" href="#">Enviar os dados do imóvel</a>
+          <small>Resposta em até 1 hora útil</small>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#" aria-label="Kelwim Longo Imóveis">
+          <span class="brand-mark" aria-hidden="true">KL</span>
+          <span class="brand-name">Kelwim Longo<small>Imóveis</small></span>
+        </a>
+        <p>Compra, venda e locação de imóveis no litoral de Santa Catarina. Atendimento próximo, do primeiro contato ao pós-venda.</p>
+        <div class="social">
+          <a href="#" aria-label="Instagram @kelwim_longo"><svg class="icon" aria-hidden="true"><use href="#i-instagram"/></svg></a>
+          <a href="#" aria-label="Facebook Kelwim Longo"><svg class="icon" aria-hidden="true"><use href="#i-facebook"/></svg></a>
+          <a href="#" aria-label="WhatsApp (47) 99123-4561"><svg class="icon" aria-hidden="true"><use href="#i-whats"/></svg></a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h3>Imóveis</h3>
+        <ul>
+          <li><a href="#imoveis">Comprar</a></li>
+          <li><a href="#imoveis">Alugar</a></li>
+          <li><a href="#imoveis">Lançamentos</a></li>
+          <li><a href="#bairros">Buscar por bairro</a></li>
+          <li><a href="#imoveis">Buscar por código</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>Kelwim Longo</h3>
+        <ul>
+          <li><a href="#sobre">Sobre o corretor</a></li>
+          <li><a href="#anuncie">Anuncie seu imóvel</a></li>
+          <li><a href="#">Avaliação de imóvel</a></li>
+          <li><a href="#">Depoimentos</a></li>
+          <li><a href="#">Política de privacidade</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>Contato</h3>
+        <ul class="footer-contact">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-whats"/></svg><a href="tel:+5547991234561">(47) 99123-4561</a></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><a href="mailto:contato@kelwimlongo.com.br">contato@kelwimlongo.com.br</a></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span>Av. Atlântica, 1200 · Centro<br />Balneário Camboriú · SC</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026 Kelwim Longo Imóveis. Todos os direitos reservados.</span>
+      <span class="creci">CRECI-SC 00000 · Corretor de imóveis</span>
+    </div>
+  </div>
+</footer>
+
+<a class="whatsapp-float" href="#" aria-label="Falar no WhatsApp">
+  <svg class="icon" aria-hidden="true"><use href="#i-whats"/></svg>
+</a>
+
+<div class="mock-tag">Mock de proposta visual · não é o site final</div>
+
+</body>
+</html>

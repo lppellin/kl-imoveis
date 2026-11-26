@@ -25,9 +25,13 @@ create table if not exists public.properties (
   price numeric not null check (price > 0),
   images text[] not null default '{}',
   description text,
+  is_hidden boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.properties
+  add column if not exists is_hidden boolean not null default false;
 
 create or replace function public.set_properties_updated_at()
 returns trigger

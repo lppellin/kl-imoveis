@@ -120,6 +120,40 @@ describe('AdminPage', () => {
     )
   })
 
+  it('toggles property visibility without deleting it', async () => {
+    const onPropertiesUpdated = vi.fn()
+    render(
+      <AdminPage
+        onNavigateHome={vi.fn()}
+        onPropertiesUpdated={onPropertiesUpdated}
+      />,
+    )
+
+    authenticateThroughLogin()
+    await screen.findByText('KL-101')
+
+    fireEvent.click(screen.getByRole('button', { name: /Ocultar KL-101/i }))
+
+    expect(await screen.findByText('Oculto')).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /Exibir KL-101/i }),
+    ).toBeInTheDocument()
+    expect(onPropertiesUpdated).toHaveBeenLastCalledWith(
+      expect.arrayContaining([
+        expect.objectContaining({ code: 'KL-101', isHidden: true }),
+      ]),
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: /Exibir KL-101/i }))
+
+    await waitFor(() =>
+      expect(screen.queryByText('Oculto')).not.toBeInTheDocument(),
+    )
+    expect(
+      screen.getByRole('button', { name: /Ocultar KL-101/i }),
+    ).toBeInTheDocument()
+  })
+
   it('logs out back to login screen and supports Ver site navigation', async () => {
     const onNavigateHome = vi.fn()
     render(<AdminPage onNavigateHome={onNavigateHome} />)

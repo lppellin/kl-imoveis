@@ -30,6 +30,7 @@ interface FormState {
   price: string
   description: string
   images: string[]
+  isHidden: boolean
 }
 
 const PROPERTY_TYPES: PropertyType[] = [
@@ -42,7 +43,7 @@ const PROPERTY_TYPES: PropertyType[] = [
 const PROPERTY_PURPOSES: PropertyPurpose[] = ['Venda', 'Aluguel']
 
 const INPUT_CLASS =
-  'w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 outline-none transition focus:border-[#0A66C2] focus:ring-2 focus:ring-[#0A66C2]/20'
+  'w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 outline-none transition focus:border-[#7C4A06] focus:ring-2 focus:ring-[#7C4A06]/20'
 
 function buildInitialState(property: Property | null): FormState {
   if (!property) {
@@ -67,6 +68,7 @@ function buildInitialState(property: Property | null): FormState {
       price: '',
       description: '',
       images: [],
+      isHidden: false,
     }
   }
 
@@ -93,6 +95,7 @@ function buildInitialState(property: Property | null): FormState {
     price: String(property.price),
     description: property.description ?? '',
     images: [...property.images],
+    isHidden: Boolean(property.isHidden),
   }
 }
 
@@ -195,6 +198,7 @@ export function PropertyFormModal({
       price,
       images: form.images,
       description: form.description.trim() || undefined,
+      isHidden: form.isHidden,
     }
 
     try {
@@ -686,6 +690,22 @@ export function PropertyFormModal({
                 </ul>
               )}
             </section>
+
+            <div>
+              <label
+                htmlFor="prop-hidden"
+                className="inline-flex cursor-pointer items-center gap-2 text-sm text-neutral-700"
+              >
+                <input
+                  id="prop-hidden"
+                  type="checkbox"
+                  checked={form.isHidden}
+                  onChange={(e) => updateField('isHidden', e.target.checked)}
+                  className="h-4 w-4 rounded border-neutral-300 accent-[#7C4A06]"
+                />
+                Ocultar da listagem pública
+              </label>
+            </div>
           </div>
 
           <div className="flex items-center justify-end gap-3 border-t border-neutral-200 bg-neutral-50 px-6 py-4">
@@ -700,7 +720,7 @@ export function PropertyFormModal({
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-lg bg-[#0A66C2] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#08529c] disabled:opacity-60"
+              className="rounded-lg bg-[#7C4A06] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#5E3804] disabled:opacity-60"
             >
               {submitting ? 'Salvando...' : 'Salvar imóvel'}
             </button>

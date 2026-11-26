@@ -106,6 +106,10 @@ describe('PropertyFormModal', () => {
     const moveUpButtons = screen.getAllByRole('button', { name: 'Subir foto' })
     fireEvent.click(moveUpButtons[1])
 
+    const hiddenCheckbox = screen.getByLabelText(/Ocultar da listagem pública/i)
+    expect(hiddenCheckbox).not.toBeChecked()
+    fireEvent.click(hiddenCheckbox)
+
     fireEvent.click(screen.getByRole('button', { name: 'Salvar imóvel' }))
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
@@ -121,6 +125,7 @@ describe('PropertyFormModal', () => {
         bedrooms: 3,
         bathrooms: 2,
         parkingSpaces: 2,
+        isHidden: true,
         images: [
           'https://r2.example.com/foto2.jpg',
           'https://r2.example.com/foto1.jpg',

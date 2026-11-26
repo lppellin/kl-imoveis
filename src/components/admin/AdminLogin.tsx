@@ -23,13 +23,13 @@ export function AdminLogin({ onSuccess, onNavigateHome }: AdminLoginProps) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-neutral-100 px-4 py-10">
-      <div className="w-full max-w-sm rounded-2xl border border-neutral-200 bg-white p-8 shadow-sm">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#FAF7F1] px-4 py-10">
+      <div className="w-full max-w-sm rounded-2xl border border-[#1F1810]/10 bg-white p-8 shadow-sm">
         <div className="mb-6 flex flex-col items-center text-center">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#0A66C2]/10 text-[#0A66C2]">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#7C4A06]/10 text-[#7C4A06]">
             <Lock className="h-6 w-6" aria-hidden="true" />
           </div>
-          <h1 className="text-xl font-semibold text-neutral-900">
+          <h1 className="text-xl font-semibold text-[#1F1810]">
             Painel Administrativo
           </h1>
           <p className="mt-1 text-sm text-neutral-500">
@@ -52,7 +52,7 @@ export function AdminLogin({ onSuccess, onNavigateHome }: AdminLoginProps) {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="admin"
-              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm text-neutral-900 outline-none transition focus:border-[#0A66C2] focus:ring-2 focus:ring-[#0A66C2]/20"
+              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm text-neutral-900 outline-none transition focus:border-[#7C4A06] focus:ring-2 focus:ring-[#7C4A06]/20"
             />
           </div>
 
@@ -70,7 +70,7 @@ export function AdminLogin({ onSuccess, onNavigateHome }: AdminLoginProps) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••"
-              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm text-neutral-900 outline-none transition focus:border-[#0A66C2] focus:ring-2 focus:ring-[#0A66C2]/20"
+              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm text-neutral-900 outline-none transition focus:border-[#7C4A06] focus:ring-2 focus:ring-[#7C4A06]/20"
             />
           </div>
 
@@ -85,7 +85,7 @@ export function AdminLogin({ onSuccess, onNavigateHome }: AdminLoginProps) {
 
           <button
             type="submit"
-            className="w-full rounded-lg bg-[#0A66C2] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#08529c]"
+            className="w-full rounded-lg bg-[#7C4A06] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#5E3804]"
           >
             Entrar
           </button>

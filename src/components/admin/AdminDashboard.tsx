@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   Building2,
   ExternalLink,
+  Eye,
+  EyeOff,
   LogOut,
   Pencil,
   Plus,
@@ -43,6 +45,7 @@ export function AdminDashboard({
   >({ open: false })
   const [pendingDelete, setPendingDelete] = useState<Property | null>(null)
   const [deleting, setDeleting] = useState(false)
+  const [togglingId, setTogglingId] = useState<string | null>(null)
 
   const supabaseActive = isSupabaseConfigured()
 
@@ -117,6 +120,37 @@ export function AdminDashboard({
     setModalState({ open: false })
   }
 
+  const handleToggleVisibility = async (property: Property) => {
+    const { id, ...rest } = property
+    const nextHidden = !property.isHidden
+    try {
+      setTogglingId(id)
+      const updated = await updateProperty(id, {
+        ...rest,
+        isHidden: nextHidden,
+      })
+      commitList(
+        properties.map((item) => (item.id === updated.id ? updated : item)),
+      )
+      setFeedback({
+        type: 'success',
+        message: nextHidden
+          ? `Imóvel ${updated.code} ocultado da listagem pública.`
+          : `Imóvel ${updated.code} visível novamente na listagem pública.`,
+      })
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        message:
+          err instanceof Error
+            ? err.message
+            : 'Erro ao alterar visibilidade do imóvel.',
+      })
+    } finally {
+      setTogglingId(null)
+    }
+  }
+
   const handleConfirmDelete = async () => {
     if (!pendingDelete) return
     try {
@@ -141,8 +175,8 @@ export function AdminDashboard({
   }
 
   return (
-    <div className="min-h-screen bg-neutral-100">
-      <header className="border-b border-neutral-200 bg-white">
+    <div className="min-h-screen bg-[#FAF7F1]">
+      <header className="border-b border-[#1F1810]/10 bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-xl font-semibold text-neutral-900">
@@ -221,7 +255,7 @@ export function AdminDashboard({
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Buscar por código, título, bairro ou cidade..."
-              className="w-full rounded-lg border border-neutral-300 py-2 pr-3 pl-9 text-sm text-neutral-900 outline-none transition focus:border-[#0A66C2] focus:ring-2 focus:ring-[#0A66C2]/20"
+              className="w-full rounded-lg border border-neutral-300 py-2 pr-3 pl-9 text-sm text-neutral-900 outline-none transition focus:border-[#7C4A06] focus:ring-2 focus:ring-[#7C4A06]/20"
             />
           </div>
 
@@ -233,7 +267,7 @@ export function AdminDashboard({
             <button
               type="button"
               onClick={() => setModalState({ open: true, property: null })}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A66C2] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#08529c]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#7C4A06] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#5E3804]"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               Novo imóvel
@@ -295,7 +329,12 @@ export function AdminDashboard({
                 </thead>
                 <tbody className="divide-y divide-neutral-200">
                   {filteredProperties.map((property) => (
-                    <tr key={property.id} className="hover:bg-neutral-50">
+                    <tr
+                      key={property.id}
+                      className={`hover:bg-neutral-50 ${
+                        property.isHidden ? 'bg-neutral-50/70 opacity-75' : ''
+                      }`}
+                    >
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
                           {property.images[0] ? (
@@ -313,9 +352,16 @@ export function AdminDashboard({
                             </div>
                           )}
                           <div>
-                            <span className="inline-block rounded bg-neutral-100 px-1.5 py-0.5 text-xs font-semibold text-neutral-800">
-                              {property.code}
-                            </span>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="inline-block rounded bg-neutral-100 px-1.5 py-0.5 text-xs font-semibold text-neutral-800">
+                                {property.code}
+                              </span>
+                              {property.isHidden && (
+                                <span className="inline-block rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-medium text-amber-800">
+                                  Oculto
+                                </span>
+                              )}
+                            </div>
                             <p className="mt-0.5 font-medium text-neutral-900">
                               {property.title}
                             </p>
@@ -334,6 +380,30 @@ export function AdminDashboard({
                       </td>
                       <td className="px-4 py-3 text-right">
                         <div className="inline-flex items-center gap-2">
+                          <button
+                            type="button"
+                            disabled={togglingId === property.id}
+                            aria-label={`${
+                              property.isHidden ? 'Exibir' : 'Ocultar'
+                            } ${property.code}`}
+                            onClick={() => void handleToggleVisibility(property)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-neutral-300 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-700 transition hover:bg-neutral-100 disabled:opacity-50"
+                          >
+                            {property.isHidden ? (
+                              <>
+                                <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                                Exibir
+                              </>
+                            ) : (
+                              <>
+                                <EyeOff
+                                  className="h-3.5 w-3.5"
+                                  aria-hidden="true"
+                                />
+                                Ocultar
+                              </>
+                            )}
+                          </button>
                           <button
                             type="button"
                             aria-label={`Editar ${property.code}`}

@@ -64,6 +64,7 @@ describe('propertyRepository', () => {
       price: '950000' as unknown as number,
       images: ['https://example.com/1.jpg'],
       description: null,
+      is_hidden: true,
     }
 
     const mapped = mapRowToProperty(row)
@@ -89,16 +90,19 @@ describe('propertyRepository', () => {
       price: 950000,
       images: ['https://example.com/1.jpg'],
       description: undefined,
+      isHidden: true,
     })
 
-    const backToRow = mapPropertyToRow(SAMPLE_INPUT)
+    const backToRow = mapPropertyToRow({ ...SAMPLE_INPUT, isHidden: true })
     expect(backToRow).toMatchObject({
       code: 'KL-999',
       area_m2: 180,
       built_area_m2: 150,
       parking_spaces: 2,
       furnished_status: 'Mobiliado',
+      is_hidden: true,
     })
+    expect(mapPropertyToRow(SAMPLE_INPUT).is_hidden).toBe(false)
   })
 
   it('supports full CRUD in memory fallback when Supabase client is null', async () => {

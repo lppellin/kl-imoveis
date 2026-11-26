@@ -27,6 +27,7 @@ export interface PropertyRow {
   price: number | string
   images: string[] | null
   description: string | null
+  is_hidden?: boolean | null
   created_at?: string
   updated_at?: string
 }
@@ -96,6 +97,7 @@ function normalizeInput(input: PropertyInput): PropertyInput {
     furnishedStatus: toOptionalText(input.furnishedStatus),
     description: toOptionalText(input.description),
     images: input.images.map((url) => url.trim()).filter(Boolean),
+    isHidden: Boolean(input.isHidden),
   }
 }
 
@@ -122,6 +124,7 @@ export function mapRowToProperty(row: PropertyRow): Property {
     price: Number(row.price),
     images: Array.isArray(row.images) ? row.images : [],
     description: toOptionalText(row.description),
+    isHidden: Boolean(row.is_hidden),
   }
 }
 
@@ -150,6 +153,7 @@ export function mapPropertyToRow(
     price: clean.price,
     images: clean.images,
     description: clean.description ?? null,
+    is_hidden: Boolean(clean.isHidden),
   }
 }
 

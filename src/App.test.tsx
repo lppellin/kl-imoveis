@@ -637,4 +637,45 @@ describe('App Home Page & Navigation', () => {
       }),
     ).toBeInTheDocument()
   })
+
+  it('sorts listings on /imoveis and variations via catalog sort selector and URL query param', () => {
+    window.history.pushState({}, '', '/imoveis?finalidade=Venda')
+    render(<App />)
+
+    expect(
+      screen.getByRole('heading', { name: 'Imóveis à venda' }),
+    ).toBeInTheDocument()
+
+    const sortSelect = screen.getByLabelText('Ordenar imóveis')
+    expect(sortSelect).toHaveValue('recent')
+
+    fireEvent.change(sortSelect, { target: { value: 'price-desc' } })
+    expect(window.location.search).toBe('?finalidade=Venda&ordenar=maior-preco')
+    expect(
+      screen.getByRole('heading', { name: 'Imóveis à venda' }),
+    ).toBeInTheDocument()
+
+    const cardsDesc = screen.getAllByRole('article')
+    expect(within(cardsDesc[0]).getByRole('heading')).toHaveTextContent(
+      'Cobertura duplex na Barra Sul, Balneário Camboriú',
+    )
+
+    fireEvent.change(sortSelect, { target: { value: 'area-asc' } })
+    expect(window.location.search).toBe('?finalidade=Venda&ordenar=menor-area')
+    const cardsAreaAsc = screen.getAllByRole('article')
+    expect(within(cardsAreaAsc[0]).getByRole('heading')).toHaveTextContent(
+      'Apartamento com 3 quartos em Balneário Camboriú, no Centro',
+    )
+
+    // Preserves sort when switching compact purpose tab to Todos
+    fireEvent.click(screen.getByRole('tab', { name: 'Todos' }))
+    expect(window.location.search).toBe('?ordenar=menor-area')
+    expect(
+      screen.getByRole('heading', { name: 'Todos os imóveis' }),
+    ).toBeInTheDocument()
+    const cardsAllAreaAsc = screen.getAllByRole('article')
+    expect(within(cardsAllAreaAsc[0]).getByRole('heading')).toHaveTextContent(
+      'Apartamento para locação no bairro Pioneiros',
+    )
+  })
 })

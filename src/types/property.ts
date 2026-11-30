@@ -2,6 +2,13 @@ export type PropertyPurpose = 'Venda' | 'Aluguel'
 
 export type PropertyType = 'Casa' | 'Apartamento' | 'Cobertura' | 'Terreno'
 
+export type PropertySortOption =
+  | 'recent'
+  | 'price-asc'
+  | 'price-desc'
+  | 'area-desc'
+  | 'area-asc'
+
 export interface Property {
   id: string
   code: string
@@ -43,4 +50,5 @@ export interface SearchCriteria {
   maxPrice?: number
   furnishedStatus?: string
   code?: string
+  sort?: PropertySortOption
 }

@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, ArrowUpDown, ChevronDown } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { FeaturedPropertiesCarousel } from './components/FeaturedPropertiesCarousel'
 import { Footer } from './components/Footer'
@@ -16,13 +16,22 @@ import {
   getFallbackPropertiesSnapshot,
   listProperties,
 } from './services/propertyRepository'
-import type { Property, PropertyPurpose, SearchCriteria } from './types/property'
+import type {
+  Property,
+  PropertyPurpose,
+  PropertySortOption,
+  SearchCriteria,
+} from './types/property'
 import {
   FAVORITES_STORAGE_KEY,
   loadFavoriteIds,
   toggleFavoriteId,
 } from './utils/favoritesStorage'
-import { filterProperties, hasAnySearchCriteria } from './utils/filterProperties'
+import {
+  filterProperties,
+  hasAnySearchCriteria,
+  sortProperties,
+} from './utils/filterProperties'
 import {
   areSearchCriteriaEqual,
   parseSearchCriteria,
@@ -37,6 +46,17 @@ type AppRoute =
   | { view: 'admin' }
 
 const EMPTY_CRITERIA: SearchCriteria = {}
+
+const LISTINGS_SORT_OPTIONS: Array<{
+  value: PropertySortOption
+  label: string
+}> = [
+  { value: 'recent', label: 'Mais recentes' },
+  { value: 'price-asc', label: 'Menor preço' },
+  { value: 'price-desc', label: 'Maior preço' },
+  { value: 'area-desc', label: 'Maior área (m²)' },
+  { value: 'area-asc', label: 'Menor área (m²)' },
+]
 
 function parseRoute(pathname: string, search = ''): AppRoute {
   if (/^\/admin(\/|$)/i.test(pathname)) {
@@ -56,13 +76,14 @@ function parseRoute(pathname: string, search = ''): AppRoute {
 }
 
 function getListingsTitle(criteria: SearchCriteria): string {
-  if (!hasAnySearchCriteria(criteria)) {
+  const { sort: _sort, ...filterCriteria } = criteria
+  if (!hasAnySearchCriteria(filterCriteria)) {
     return 'Todos os imóveis'
   }
-  if (areSearchCriteriaEqual(criteria, { purpose: 'Venda' })) {
+  if (areSearchCriteriaEqual(filterCriteria, { purpose: 'Venda' })) {
     return 'Imóveis à venda'
   }
-  if (areSearchCriteriaEqual(criteria, { purpose: 'Aluguel' })) {
+  if (areSearchCriteriaEqual(filterCriteria, { purpose: 'Aluguel' })) {
     return 'Imóveis para alugar'
   }
   return 'Resultados da busca'
@@ -205,6 +226,13 @@ export function App() {
     navigateToListings({ purpose })
   }
 
+  const handleSortChange = (nextSort: PropertySortOption) => {
+    navigateToListings({
+      ...activeCriteria,
+      sort: nextSort === 'recent' ? undefined : nextSort,
+    })
+  }
+
   const activeCriteria =
     route.view === 'listings' ? route.criteria : EMPTY_CRITERIA
 
@@ -225,7 +253,11 @@ export function App() {
   }, [visibleProperties, selectedCode])
 
   const filteredProperties = useMemo(
-    () => filterProperties(visibleProperties, activeCriteria),
+    () =>
+      sortProperties(
+        filterProperties(visibleProperties, activeCriteria),
+        activeCriteria.sort,
+      ),
     [visibleProperties, activeCriteria],
   )
 
@@ -369,12 +401,41 @@ export function App() {
                   </h1>
                 </div>
 
-                <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-center gap-3 sm:gap-4">
                   {!isLoading && !loadError && (
-                    <span className="text-sm font-medium text-[#1F1810]/60">
-                      {filteredProperties.length}{' '}
-                      {filteredProperties.length === 1 ? 'imóvel' : 'imóveis'}
-                    </span>
+                    <>
+                      <span className="text-sm font-medium text-[#1F1810]/60">
+                        {filteredProperties.length}{' '}
+                        {filteredProperties.length === 1 ? 'imóvel' : 'imóveis'}
+                      </span>
+
+                      <div className="relative inline-flex items-center">
+                        <ArrowUpDown
+                          className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-[#7C4A06]"
+                          aria-hidden="true"
+                        />
+                        <select
+                          aria-label="Ordenar imóveis"
+                          value={activeCriteria.sort ?? 'recent'}
+                          onChange={(e) =>
+                            handleSortChange(
+                              e.target.value as PropertySortOption,
+                            )
+                          }
+                          className="cursor-pointer appearance-none rounded-xl border border-[#1F1810]/15 bg-white py-2 pr-8 pl-8 text-xs font-semibold text-[#1F1810] shadow-xs transition-colors hover:border-[#7C4A06]/50 hover:bg-[#FAF7F1] focus:border-[#7C4A06] focus:outline-none sm:text-sm"
+                        >
+                          {LISTINGS_SORT_OPTIONS.map((option) => (
+                            <option key={option.value} value={option.value}>
+                              Ordenar: {option.label}
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown
+                          className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 text-[#1F1810]/55"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    </>
                   )}
                 </div>
               </div>

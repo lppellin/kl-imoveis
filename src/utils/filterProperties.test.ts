@@ -5,6 +5,7 @@ import {
   filterProperties,
   getCatalogSearchOptions,
   hasAnySearchCriteria,
+  sortProperties,
 } from './filterProperties'
 
 const sampleProperties: Property[] = [
@@ -199,5 +200,44 @@ describe('criteria helpers', () => {
     }
     expect(countActiveAdvancedFilters(advanced)).toBe(4)
     expect(hasAnySearchCriteria(advanced)).toBe(true)
+    expect(hasAnySearchCriteria({ sort: 'price-asc' })).toBe(false)
+  })
+})
+
+describe('sortProperties', () => {
+  it('preserves original order for default or recent sort without mutating input', () => {
+    const original = [...sampleProperties]
+    const sortedDefault = sortProperties(original)
+    const sortedRecent = sortProperties(original, 'recent')
+
+    expect(sortedDefault.map((p) => p.code)).toEqual([
+      'KL-101',
+      'KL-102',
+      'KL-103',
+    ])
+    expect(sortedRecent.map((p) => p.code)).toEqual([
+      'KL-101',
+      'KL-102',
+      'KL-103',
+    ])
+    expect(sortedDefault).not.toBe(original)
+  })
+
+  it('sorts by price ascending and descending', () => {
+    expect(
+      sortProperties(sampleProperties, 'price-asc').map((p) => p.code),
+    ).toEqual(['KL-102', 'KL-101', 'KL-103'])
+    expect(
+      sortProperties(sampleProperties, 'price-desc').map((p) => p.code),
+    ).toEqual(['KL-103', 'KL-101', 'KL-102'])
+  })
+
+  it('sorts by area descending and ascending', () => {
+    expect(
+      sortProperties(sampleProperties, 'area-desc').map((p) => p.code),
+    ).toEqual(['KL-103', 'KL-101', 'KL-102'])
+    expect(
+      sortProperties(sampleProperties, 'area-asc').map((p) => p.code),
+    ).toEqual(['KL-102', 'KL-101', 'KL-103'])
   })
 })

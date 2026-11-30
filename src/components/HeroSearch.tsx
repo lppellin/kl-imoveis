@@ -192,10 +192,11 @@ export function HeroSearch({
   }
 
   const handleClearFilters = () => {
-    setDraft({})
+    const preserved = draft.sort ? { sort: draft.sort } : {}
+    setDraft(preserved)
     setShowAdvanced(false)
     if (compact) {
-      onSearch({})
+      onSearch(preserved)
     }
   }
 

@@ -78,4 +78,34 @@ describe('searchQueryParams', () => {
       ),
     ).toBe(false)
   })
+
+  it('serializes and parses sort option via ordenar query param', () => {
+    expect(serializeSearchCriteria({ sort: 'recent' })).toBe('')
+    expect(
+      serializeSearchCriteria({ purpose: 'Venda', sort: 'price-asc' }),
+    ).toBe('?finalidade=Venda&ordenar=menor-preco')
+    expect(serializeSearchCriteria({ sort: 'price-desc' })).toBe(
+      '?ordenar=maior-preco',
+    )
+    expect(serializeSearchCriteria({ sort: 'area-desc' })).toBe(
+      '?ordenar=maior-area',
+    )
+    expect(serializeSearchCriteria({ sort: 'area-asc' })).toBe(
+      '?ordenar=menor-area',
+    )
+
+    expect(parseSearchCriteria('?ordenar=menor-preco')).toEqual({
+      sort: 'price-asc',
+    })
+    expect(parseSearchCriteria('?ordenar=maior-preco')).toEqual({
+      sort: 'price-desc',
+    })
+    expect(parseSearchCriteria('?ordenar=maior-area')).toEqual({
+      sort: 'area-desc',
+    })
+    expect(parseSearchCriteria('?ordenar=menor-area')).toEqual({
+      sort: 'area-asc',
+    })
+    expect(parseSearchCriteria('?ordenar=invalido')).toEqual({})
+  })
 })

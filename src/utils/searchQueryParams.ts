@@ -1,5 +1,6 @@
 import type {
   PropertyPurpose,
+  PropertySortOption,
   PropertyType,
   SearchCriteria,
 } from '../types/property'
@@ -11,6 +12,18 @@ const VALID_TYPES = new Set<PropertyType>([
   'Cobertura',
   'Terreno',
 ])
+const SORT_TO_PARAM: Record<Exclude<PropertySortOption, 'recent'>, string> = {
+  'price-asc': 'menor-preco',
+  'price-desc': 'maior-preco',
+  'area-desc': 'maior-area',
+  'area-asc': 'menor-area',
+}
+const PARAM_TO_SORT = new Map<string, PropertySortOption>(
+  Object.entries(SORT_TO_PARAM).map(([sort, param]) => [
+    param,
+    sort as PropertySortOption,
+  ]),
+)
 
 function parsePositiveInt(raw: string | null): number | undefined {
   if (!raw) return undefined
@@ -89,6 +102,10 @@ export function parseSearchCriteria(search: string): SearchCriteria {
   const code = parseNonEmptyText(params.get('codigo'))
   if (code) criteria.code = code
 
+  const sortParam = params.get('ordenar')?.trim()
+  const parsedSort = sortParam ? PARAM_TO_SORT.get(sortParam) : undefined
+  if (parsedSort) criteria.sort = parsedSort
+
   return criteria
 }
 
@@ -131,6 +148,9 @@ export function serializeSearchCriteria(criteria: SearchCriteria): string {
   setPositive('areaMax', criteria.maxAreaM2)
   setText('mobilia', criteria.furnishedStatus)
   setText('codigo', criteria.code)
+  if (criteria.sort && criteria.sort !== 'recent') {
+    params.set('ordenar', SORT_TO_PARAM[criteria.sort])
+  }
 
   const query = params.toString()
   return query ? `?${query}` : ''

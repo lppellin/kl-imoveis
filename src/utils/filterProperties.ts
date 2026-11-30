@@ -1,6 +1,7 @@
 import type {
   Property,
   PropertyPurpose,
+  PropertySortOption,
   PropertyType,
   SearchCriteria,
 } from '../types/property'
@@ -249,4 +250,25 @@ export function hasAnySearchCriteria(criteria: SearchCriteria): boolean {
       (criteria.maxPrice && criteria.maxPrice > 0) ||
       countActiveAdvancedFilters(criteria) > 0,
   )
+}
+
+const SORT_COMPARATORS: Partial<
+  Record<PropertySortOption, (a: Property, b: Property) => number>
+> = {
+  'price-asc': (a, b) => a.price - b.price,
+  'price-desc': (a, b) => b.price - a.price,
+  'area-desc': (a, b) => b.areaM2 - a.areaM2,
+  'area-asc': (a, b) => a.areaM2 - b.areaM2,
+}
+
+/**
+ * Returns a sorted copy of properties according to the selected sort option.
+ */
+export function sortProperties(
+  properties: Property[],
+  sort?: PropertySortOption,
+): Property[] {
+  const comparator = sort ? SORT_COMPARATORS[sort] : undefined
+  if (!comparator) return [...properties]
+  return [...properties].sort(comparator)
 }

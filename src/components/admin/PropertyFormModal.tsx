@@ -1,7 +1,29 @@
-import { useState, type FormEvent } from 'react'
-import { ArrowDown, ArrowUp, Plus, Trash2, X } from 'lucide-react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type DragEvent,
+  type FormEvent,
+} from 'react'
+import {
+  AlertCircle,
+  ArrowDown,
+  ArrowUp,
+  Loader2,
+  Plus,
+  Trash2,
+  Upload,
+  X,
+} from 'lucide-react'
+import {
+  deletePropertyImages,
+  isUploadWorkerConfigured,
+  uploadPropertyImage,
+} from '../../services/imageUploadService'
 import type { PropertyInput } from '../../services/propertyRepository'
 import type { Property, PropertyPurpose, PropertyType } from '../../types/property'
+import { compressPropertyImage } from '../../utils/imageCompression'
 
 interface PropertyFormModalProps {
   property: Property | null
@@ -41,6 +63,16 @@ const PROPERTY_TYPES: PropertyType[] = [
 ]
 
 const PROPERTY_PURPOSES: PropertyPurpose[] = ['Venda', 'Aluguel']
+
+const MAX_CONCURRENT_UPLOADS = 2
+
+interface UploadQueueItem {
+  id: number
+  file: File
+  fileName: string
+  status: 'queued' | 'compressing' | 'uploading' | 'error'
+  error?: string
+}
 
 const INPUT_CLASS =
   'w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 outline-none transition focus:border-[#7C4A06] focus:ring-2 focus:ring-[#7C4A06]/20'
@@ -115,9 +147,153 @@ export function PropertyFormModal({
   const [newImageUrl, setNewImageUrl] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [uploadQueue, setUploadQueue] = useState<UploadQueueItem[]>([])
+  const [isDragging, setIsDragging] = useState(false)
+
+  const uploadEnabled = isUploadWorkerConfigured()
+  const isUploading = uploadQueue.some((item) => item.status !== 'error')
+
+  const initialImagesRef = useRef<string[]>(
+    property ? [...property.images] : [],
+  )
+  const uploadedInSessionRef = useRef<string[]>([])
+  const pendingUploadsRef = useRef<UploadQueueItem[]>([])
+  const activeWorkersRef = useRef(0)
+  const nextQueueIdRef = useRef(0)
+  const isMountedRef = useRef(true)
+
+  useEffect(() => {
+    isMountedRef.current = true
+    return () => {
+      isMountedRef.current = false
+    }
+  }, [])
 
   const updateField = <K extends keyof FormState>(key: K, value: FormState[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }))
+  }
+
+  const processUploadItem = async (item: UploadQueueItem) => {
+    if (!isMountedRef.current) return
+    setUploadQueue((prev) =>
+      prev.map((entry) =>
+        entry.id === item.id
+          ? { ...entry, status: 'compressing', error: undefined }
+          : entry,
+      ),
+    )
+
+    try {
+      const compressed = await compressPropertyImage(item.file)
+      if (!isMountedRef.current) return
+
+      setUploadQueue((prev) =>
+        prev.map((entry) =>
+          entry.id === item.id ? { ...entry, status: 'uploading' } : entry,
+        ),
+      )
+
+      const uploaded = await uploadPropertyImage(compressed.file)
+      if (!isMountedRef.current) {
+        void Promise.resolve(deletePropertyImages([uploaded.url])).catch(
+          () => {},
+        )
+        return
+      }
+
+      uploadedInSessionRef.current.push(uploaded.url)
+      setForm((prev) => ({ ...prev, images: [...prev.images, uploaded.url] }))
+      setUploadQueue((prev) => prev.filter((entry) => entry.id !== item.id))
+    } catch (err) {
+      if (!isMountedRef.current) return
+      const message =
+        err instanceof Error ? err.message : 'Falha ao enviar a foto.'
+      setUploadQueue((prev) =>
+        prev.map((entry) =>
+          entry.id === item.id
+            ? { ...entry, status: 'error', error: message }
+            : entry,
+        ),
+      )
+    }
+  }
+
+  const pumpUploadQueue = () => {
+    while (
+      activeWorkersRef.current < MAX_CONCURRENT_UPLOADS &&
+      pendingUploadsRef.current.length > 0
+    ) {
+      const next = pendingUploadsRef.current.shift()
+      if (!next) break
+      activeWorkersRef.current += 1
+      void processUploadItem(next).finally(() => {
+        activeWorkersRef.current -= 1
+        if (isMountedRef.current) {
+          pumpUploadQueue()
+        }
+      })
+    }
+  }
+
+  const enqueueFiles = (fileList: FileList | File[]) => {
+    if (!uploadEnabled) return
+    const files = Array.from(fileList)
+    if (files.length === 0) return
+
+    const newItems: UploadQueueItem[] = files.map((file) => {
+      nextQueueIdRef.current += 1
+      return {
+        id: nextQueueIdRef.current,
+        file,
+        fileName: file.name,
+        status: 'queued',
+      }
+    })
+
+    pendingUploadsRef.current.push(...newItems)
+    setUploadQueue((prev) => [...prev, ...newItems])
+    pumpUploadQueue()
+  }
+
+  const handleFileInputChange = (event: ChangeEvent<HTMLInputElement>) => {
+    if (event.target.files) {
+      enqueueFiles(event.target.files)
+    }
+    event.target.value = ''
+  }
+
+  const handleDropZoneDragOver = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault()
+    if (uploadEnabled) {
+      setIsDragging(true)
+    }
+  }
+
+  const handleDropZoneDragLeave = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault()
+    setIsDragging(false)
+  }
+
+  const handleDropZoneDrop = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault()
+    setIsDragging(false)
+    if (uploadEnabled && event.dataTransfer.files.length > 0) {
+      enqueueFiles(event.dataTransfer.files)
+    }
+  }
+
+  const handleDismissUploadError = (id: number) => {
+    setUploadQueue((prev) => prev.filter((entry) => entry.id !== id))
+  }
+
+  const handleClose = () => {
+    pendingUploadsRef.current = []
+    if (uploadedInSessionRef.current.length > 0) {
+      const sessionUrls = [...uploadedInSessionRef.current]
+      uploadedInSessionRef.current = []
+      void Promise.resolve(deletePropertyImages(sessionUrls)).catch(() => {})
+    }
+    onClose()
   }
 
   const handleAddImage = () => {
@@ -147,6 +323,7 @@ export function PropertyFormModal({
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (isUploading) return
 
     const areaM2 = Number(form.areaM2)
     const price = Number(form.price)
@@ -205,6 +382,16 @@ export function PropertyFormModal({
       setSubmitting(true)
       setError(null)
       await onSubmit(payload)
+      const removedUrls = [
+        ...new Set([
+          ...initialImagesRef.current,
+          ...uploadedInSessionRef.current,
+        ]),
+      ].filter((url) => !payload.images.includes(url))
+      uploadedInSessionRef.current = []
+      if (removedUrls.length > 0) {
+        void Promise.resolve(deletePropertyImages(removedUrls)).catch(() => {})
+      }
     } catch (err) {
       setError(
         err instanceof Error ? err.message : 'Não foi possível salvar o imóvel.',
@@ -231,7 +418,7 @@ export function PropertyFormModal({
           </h2>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             aria-label="Fechar modal"
             className="rounded-lg p-1.5 text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-800"
           >
@@ -612,8 +799,105 @@ export function PropertyFormModal({
 
             <section className="space-y-3">
               <h3 className="text-xs font-semibold tracking-wider text-neutral-500 uppercase">
-                Fotos (URLs)
+                Fotos
               </h3>
+
+              {uploadEnabled ? (
+                <div
+                  onDragOver={handleDropZoneDragOver}
+                  onDragLeave={handleDropZoneDragLeave}
+                  onDrop={handleDropZoneDrop}
+                  className={`rounded-xl border-2 border-dashed p-4 text-center transition ${
+                    isDragging
+                      ? 'border-[#7C4A06] bg-[#7C4A06]/5'
+                      : 'border-neutral-300 bg-neutral-50 hover:border-neutral-400'
+                  }`}
+                >
+                  <input
+                    id="prop-upload-images"
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={handleFileInputChange}
+                    className="sr-only"
+                  />
+                  <label
+                    htmlFor="prop-upload-images"
+                    className="flex cursor-pointer flex-col items-center gap-1.5 text-sm text-neutral-700"
+                  >
+                    <Upload
+                      className="h-5 w-5 text-[#7C4A06]"
+                      aria-hidden="true"
+                    />
+                    <span className="font-medium text-neutral-900">
+                      Enviar fotos
+                    </span>
+                    <span className="text-xs text-neutral-500">
+                      Arraste imagens aqui ou clique para selecionar (conversão
+                      automática para WebP)
+                    </span>
+                  </label>
+                </div>
+              ) : (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
+                  Upload direto para R2 desativado neste ambiente. Configure{' '}
+                  <code className="font-semibold">VITE_UPLOAD_WORKER_URL</code>{' '}
+                  ou adicione URLs externas abaixo.
+                </div>
+              )}
+
+              {uploadQueue.length > 0 && (
+                <ul className="space-y-2" aria-label="Fila de envio de fotos">
+                  {uploadQueue.map((item) => (
+                    <li
+                      key={item.id}
+                      className={`flex items-center justify-between gap-3 rounded-lg border px-3 py-2 text-xs ${
+                        item.status === 'error'
+                          ? 'border-red-200 bg-red-50 text-red-700'
+                          : 'border-neutral-200 bg-neutral-50 text-neutral-700'
+                      }`}
+                    >
+                      <div className="flex min-w-0 items-center gap-2">
+                        {item.status === 'error' ? (
+                          <AlertCircle
+                            className="h-4 w-4 shrink-0 text-red-600"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <Loader2
+                            className="h-4 w-4 shrink-0 animate-spin text-[#7C4A06]"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span className="truncate font-medium">
+                          {item.fileName}
+                        </span>
+                        <span className="shrink-0 text-neutral-500">
+                          {item.status === 'queued' && 'Na fila...'}
+                          {item.status === 'compressing' && 'Comprimindo...'}
+                          {item.status === 'uploading' && 'Enviando...'}
+                        </span>
+                        {item.status === 'error' && item.error && (
+                          <span className="truncate text-red-700">
+                            {item.error}
+                          </span>
+                        )}
+                      </div>
+                      {item.status === 'error' && (
+                        <button
+                          type="button"
+                          onClick={() => handleDismissUploadError(item.id)}
+                          aria-label="Dispensar erro"
+                          className="shrink-0 rounded px-2 py-1 text-xs font-medium text-red-700 underline hover:bg-red-100"
+                        >
+                          Dispensar erro
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+
               <div className="flex gap-2">
                 <div className="flex-1">
                   <label htmlFor="prop-new-image-url" className="sr-only">
@@ -622,7 +906,7 @@ export function PropertyFormModal({
                   <input
                     id="prop-new-image-url"
                     type="url"
-                    placeholder="https://... (cole a URL da foto)"
+                    placeholder="https://... (ou cole a URL externa da foto)"
                     value={newImageUrl}
                     onChange={(e) => setNewImageUrl(e.target.value)}
                     className={INPUT_CLASS}
@@ -711,7 +995,7 @@ export function PropertyFormModal({
           <div className="flex items-center justify-end gap-3 border-t border-neutral-200 bg-neutral-50 px-6 py-4">
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               disabled={submitting}
               className="rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-700 transition hover:bg-neutral-100 disabled:opacity-50"
             >
@@ -719,7 +1003,7 @@ export function PropertyFormModal({
             </button>
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || isUploading}
               className="rounded-lg bg-[#7C4A06] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#5E3804] disabled:opacity-60"
             >
               {submitting ? 'Salvando...' : 'Salvar imóvel'}

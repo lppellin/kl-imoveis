@@ -1,0 +1,11 @@
+name = "kelwim-imoveis-r2-upload"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "kelwim-imoveis-media"
+
+[vars]
+PUBLIC_BASE_URL = "https://pub-SEU_SUBDOMINIO.r2.dev"
+ALLOWED_ORIGINS = "http://localhost:5173,https://SEU_DOMINIO.pages.dev"

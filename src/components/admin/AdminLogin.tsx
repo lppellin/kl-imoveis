@@ -11,15 +11,29 @@ export function AdminLogin({ onSuccess, onNavigateHome }: AdminLoginProps) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (!loginAdmin(username, password)) {
-      setError('Usuário ou senha inválidos.')
-      return
+    if (submitting) return
+    setSubmitting(true)
+    try {
+      const authenticated = await loginAdmin(username, password)
+      if (!authenticated) {
+        setError('Usuário ou senha inválidos.')
+        return
+      }
+      setError(null)
+      onSuccess()
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Erro ao autenticar no painel administrativo.',
+      )
+    } finally {
+      setSubmitting(false)
     }
-    setError(null)
-    onSuccess()
   }
 
   return (
@@ -85,9 +99,10 @@ export function AdminLogin({ onSuccess, onNavigateHome }: AdminLoginProps) {
 
           <button
             type="submit"
-            className="w-full rounded-lg bg-[#7C4A06] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#5E3804]"
+            disabled={submitting}
+            className="w-full rounded-lg bg-[#7C4A06] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#5E3804] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Entrar
+            {submitting ? 'Entrando...' : 'Entrar'}
           </button>
         </form>
 

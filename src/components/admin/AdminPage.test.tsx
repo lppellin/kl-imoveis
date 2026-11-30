@@ -34,7 +34,7 @@ describe('AdminPage', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: 'Entrar' }))
 
-    expect(screen.getByRole('alert')).toHaveTextContent(
+    expect(await screen.findByRole('alert')).toHaveTextContent(
       'Usuário ou senha inválidos.',
     )
 
@@ -44,7 +44,7 @@ describe('AdminPage', () => {
       await screen.findByRole('heading', { name: 'Painel Admin' }),
     ).toBeInTheDocument()
     expect(screen.getByText('Modo local (sem .env)')).toBeInTheDocument()
-    expect(screen.getByText('KL-101')).toBeInTheDocument()
+    expect(await screen.findByText('KL-101')).toBeInTheDocument()
   })
 
   it('filters properties, creates a new one, edits it, and deletes with confirmation', async () => {

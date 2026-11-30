@@ -11,6 +11,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import { isSupabaseConfigured } from '../../lib/supabase'
+import { deletePropertyImages } from '../../services/imageUploadService'
 import {
   createProperty,
   deleteProperty,
@@ -153,6 +154,7 @@ export function AdminDashboard({
 
   const handleConfirmDelete = async () => {
     if (!pendingDelete) return
+    const deletedImages = [...pendingDelete.images]
     try {
       setDeleting(true)
       await deleteProperty(pendingDelete.id)
@@ -163,6 +165,9 @@ export function AdminDashboard({
         type: 'success',
         message: `Imóvel ${deletedCode} excluído com sucesso.`,
       })
+      if (deletedImages.length > 0) {
+        void Promise.resolve(deletePropertyImages(deletedImages)).catch(() => {})
+      }
     } catch (err) {
       setFeedback({
         type: 'error',

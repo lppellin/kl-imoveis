@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import * as imageUploadService from '../../services/imageUploadService'
 import { resetFallbackProperties } from '../../services/propertyRepository'
 import { AdminPage } from './AdminPage'
 
@@ -168,5 +169,28 @@ describe('AdminPage', () => {
     expect(
       screen.getByRole('heading', { name: 'Painel Administrativo' }),
     ).toBeInTheDocument()
+  })
+
+  it('calls deletePropertyImages with the deleted property images after confirming deletion', async () => {
+    const deleteImagesSpy = vi
+      .spyOn(imageUploadService, 'deletePropertyImages')
+      .mockResolvedValue(undefined)
+
+    render(<AdminPage onNavigateHome={vi.fn()} />)
+    authenticateThroughLogin()
+    await screen.findByText('KL-101')
+
+    fireEvent.click(screen.getByRole('button', { name: /Excluir KL-101/i }))
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Excluir definitivamente' }),
+    )
+
+    await waitFor(() =>
+      expect(screen.queryByText('KL-101')).not.toBeInTheDocument(),
+    )
+    expect(deleteImagesSpy).toHaveBeenCalledTimes(1)
+    expect(deleteImagesSpy.mock.calls[0][0].length).toBeGreaterThan(0)
+
+    deleteImagesSpy.mockRestore()
   })
 })

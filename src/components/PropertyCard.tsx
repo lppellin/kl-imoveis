@@ -1,4 +1,5 @@
 import {
+  ArrowRight,
   Bath,
   BedDouble,
   Building2,
@@ -166,28 +167,15 @@ export function PropertyCard({
           {displayTitle}
         </h3>
 
-        <div className="flex items-end justify-between gap-3 pt-0.5">
-          <p className="flex items-center gap-1.5 text-sm text-[#1F1810]/65">
-            <MapPin
-              className="h-3.5 w-3.5 shrink-0 text-[#7C4A06]"
-              aria-hidden="true"
-            />
-            <span>
-              {property.neighborhood} · {property.city} · {property.state}
-            </span>
-          </p>
-
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation()
-              onSelect?.(property)
-            }}
-            className="shrink-0 cursor-pointer text-sm font-medium text-[#7C4A06] transition-colors hover:text-[#5E3804] hover:underline"
-          >
-            ver mais
-          </button>
-        </div>
+        <p className="flex items-center gap-1.5 pt-0.5 text-sm text-[#1F1810]/65">
+          <MapPin
+            className="h-3.5 w-3.5 shrink-0 text-[#7C4A06]"
+            aria-hidden="true"
+          />
+          <span>
+            {property.neighborhood} · {property.city} · {property.state}
+          </span>
+        </p>
 
         <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#1F1810]/10 pt-3 text-xs font-medium text-[#1F1810]/75">
           <span className="inline-flex items-center gap-1.5">
@@ -228,6 +216,21 @@ export function PropertyCard({
             </span>
           )}
         </div>
+
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation()
+            onSelect?.(property)
+          }}
+          className="mt-1 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#7C4A06]/25 bg-[#FAF7F1] px-4 py-2 text-sm font-semibold text-[#7C4A06] transition-colors duration-300 hover:border-[#7C4A06] hover:bg-[#7C4A06] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C4A06] active:scale-[0.98]"
+        >
+          ver mais
+          <ArrowRight
+            className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
+        </button>
       </div>
     </article>
   )

@@ -47,6 +47,32 @@ type AppRoute =
 
 const EMPTY_CRITERIA: SearchCriteria = {}
 const LISTINGS_PAGE_SIZE = 12
+const LAST_SEARCH_STORAGE_KEY = 'kelwim_last_search'
+
+function readLastSearchUrl(): string {
+  if (typeof window === 'undefined') return '/imoveis'
+  if (/^\/imoveis\/?$/i.test(window.location.pathname)) {
+    return `/imoveis${window.location.search}`
+  }
+  try {
+    const stored = window.localStorage.getItem(LAST_SEARCH_STORAGE_KEY)
+    if (stored && stored.startsWith('/imoveis')) {
+      return stored
+    }
+  } catch {
+    // Ignore storage read errors in restricted environments
+  }
+  return '/imoveis'
+}
+
+function saveLastSearchUrl(url: string): void {
+  if (typeof window === 'undefined') return
+  try {
+    window.localStorage.setItem(LAST_SEARCH_STORAGE_KEY, url)
+  } catch {
+    // Ignore storage write errors in restricted environments
+  }
+}
 
 const LISTINGS_SORT_OPTIONS: Array<{
   value: PropertySortOption
@@ -105,6 +131,9 @@ export function App() {
   const [favoriteIds, setFavoriteIds] = useState<string[]>(() =>
     loadFavoriteIds(),
   )
+  const [lastSearchUrl, setLastSearchUrl] = useState<string>(() =>
+    readLastSearchUrl(),
+  )
   const loadMoreSentinelRef = useRef<HTMLDivElement>(null)
   const listingsKey =
     route.view === 'listings' ? serializeSearchCriteria(route.criteria) : ''
@@ -120,7 +149,16 @@ export function App() {
 
   useEffect(() => {
     const onPopState = () => {
-      setRoute(parseRoute(window.location.pathname, window.location.search))
+      const nextRoute = parseRoute(
+        window.location.pathname,
+        window.location.search,
+      )
+      if (nextRoute.view === 'listings') {
+        const nextUrl = `/imoveis${serializeSearchCriteria(nextRoute.criteria)}`
+        saveLastSearchUrl(nextUrl)
+        setLastSearchUrl(nextUrl)
+      }
+      setRoute(nextRoute)
     }
     const onStorage = (event: StorageEvent) => {
       if (!isSupabaseConfigured() && event.key === FALLBACK_STORAGE_KEY) {
@@ -172,6 +210,11 @@ export function App() {
   }, [])
 
   useEffect(() => {
+    if (route.view !== 'listings') return
+    saveLastSearchUrl(`/imoveis${serializeSearchCriteria(route.criteria)}`)
+  }, [route])
+
+  useEffect(() => {
     if (route.view !== 'home' || !pendingSectionId) return
     document
       .getElementById(pendingSectionId)
@@ -184,8 +227,8 @@ export function App() {
     if (`${window.location.pathname}${window.location.search}` !== '/') {
       window.history.pushState({}, '', '/')
     }
+    window.scrollTo(0, 0)
     setRoute({ view: 'home' })
-    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const navigateToListings = (nextCriteria: SearchCriteria = {}) => {
@@ -194,23 +237,25 @@ export function App() {
     if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
       window.history.pushState({}, '', nextUrl)
     }
+    saveLastSearchUrl(nextUrl)
+    setLastSearchUrl(nextUrl)
+    window.scrollTo(0, 0)
     setRoute({ view: 'listings', criteria: parseSearchCriteria(query) })
-    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const navigateToProperty = (property: Property) => {
     const nextPath = `/imovel/${encodeURIComponent(property.code)}`
     window.history.pushState({}, '', nextPath)
+    window.scrollTo(0, 0)
     setRoute({ view: 'property', code: property.code })
-    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const navigateToFavorites = () => {
     if (`${window.location.pathname}${window.location.search}` !== '/favoritos') {
       window.history.pushState({}, '', '/favoritos')
     }
+    window.scrollTo(0, 0)
     setRoute({ view: 'favorites' })
-    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const navigateToSection = (sectionId: string) => {
@@ -302,11 +347,14 @@ export function App() {
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
+        if (
+          window.scrollY > 0 &&
+          entries.some((entry) => entry.isIntersecting)
+        ) {
           loadMoreListings()
         }
       },
-      { rootMargin: '200px' },
+      { rootMargin: '0px' },
     )
     observer.observe(target)
     return () => observer.disconnect()
@@ -538,7 +586,14 @@ export function App() {
                 Carregando imóvel...
               </div>
             ) : selectedProperty ? (
-              <PropertyDetails property={selectedProperty} />
+              <PropertyDetails
+                property={selectedProperty}
+                backToSearchHref={lastSearchUrl}
+                onBackToSearch={() => {
+                  const query = lastSearchUrl.split('?')[1] ?? ''
+                  navigateToListings(parseSearchCriteria(query ? `?${query}` : ''))
+                }}
+              />
             ) : (
               <div className="mx-auto max-w-5xl px-4 py-16 text-center sm:px-6">
                 <p className="text-base text-[#1F1810]/75">

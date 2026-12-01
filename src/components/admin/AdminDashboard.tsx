@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
   Building2,
   ExternalLink,
   Eye,
@@ -29,6 +32,34 @@ interface AdminDashboardProps {
   onPropertiesUpdated?: (properties: Property[]) => void
 }
 
+type AdminSortColumn = 'purpose' | 'location' | 'price'
+type SortDirection = 'asc' | 'desc'
+
+interface AdminSortState {
+  column: AdminSortColumn
+  direction: SortDirection
+}
+
+const SORTABLE_COLUMNS: Array<{ key: AdminSortColumn; label: string }> = [
+  { key: 'purpose', label: 'Tipo / Finalidade' },
+  { key: 'location', label: 'Localização' },
+  { key: 'price', label: 'Valor' },
+]
+
+const COLUMN_COMPARATORS: Record<
+  AdminSortColumn,
+  (a: Property, b: Property) => number
+> = {
+  purpose: (a, b) =>
+    a.purpose.localeCompare(b.purpose, 'pt-BR') ||
+    a.type.localeCompare(b.type, 'pt-BR'),
+  location: (a, b) =>
+    a.city.localeCompare(b.city, 'pt-BR') ||
+    a.neighborhood.localeCompare(b.neighborhood, 'pt-BR') ||
+    a.state.localeCompare(b.state, 'pt-BR'),
+  price: (a, b) => a.price - b.price,
+}
+
 export function AdminDashboard({
   onLogout,
   onNavigateHome,
@@ -37,6 +68,7 @@ export function AdminDashboard({
   const [properties, setProperties] = useState<Property[]>([])
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
+  const [sortState, setSortState] = useState<AdminSortState | null>(null)
   const [feedback, setFeedback] = useState<{
     type: 'success' | 'error'
     message: string
@@ -92,6 +124,22 @@ export function AdminDashboard({
         property.city.toLowerCase().includes(query),
     )
   }, [properties, searchTerm])
+
+  const sortedProperties = useMemo(() => {
+    if (!sortState) return filteredProperties
+    const comparator = COLUMN_COMPARATORS[sortState.column]
+    return [...filteredProperties].sort((a, b) =>
+      sortState.direction === 'asc' ? comparator(a, b) : comparator(b, a),
+    )
+  }, [filteredProperties, sortState])
+
+  const handleToggleSort = (column: AdminSortColumn) => {
+    setSortState((prev) => {
+      if (prev?.column !== column) return { column, direction: 'asc' }
+      if (prev.direction === 'asc') return { column, direction: 'desc' }
+      return null
+    })
+  }
 
   const commitList = (nextList: Property[]) => {
     setProperties(nextList)
@@ -326,14 +374,45 @@ export function AdminDashboard({
                 <thead className="border-b border-neutral-200 bg-neutral-50 text-xs font-semibold tracking-wider text-neutral-600 uppercase">
                   <tr>
                     <th className="px-4 py-3">Imóvel</th>
-                    <th className="px-4 py-3">Tipo / Finalidade</th>
-                    <th className="px-4 py-3">Localização</th>
-                    <th className="px-4 py-3">Valor</th>
+                    {SORTABLE_COLUMNS.map(({ key, label }) => {
+                      const isActive = sortState?.column === key
+                      const ariaSort = isActive
+                        ? sortState.direction === 'asc'
+                          ? 'ascending'
+                          : 'descending'
+                        : 'none'
+                      const SortIcon = !isActive
+                        ? ArrowUpDown
+                        : sortState.direction === 'asc'
+                          ? ArrowUp
+                          : ArrowDown
+
+                      return (
+                        <th key={key} aria-sort={ariaSort} className="px-4 py-3">
+                          <button
+                            type="button"
+                            onClick={() => handleToggleSort(key)}
+                            aria-label={`Ordenar por ${label}`}
+                            className={`inline-flex items-center gap-1.5 uppercase transition hover:text-neutral-900 ${
+                              isActive ? 'text-[#7C4A06]' : 'text-neutral-600'
+                            }`}
+                          >
+                            <span>{label}</span>
+                            <SortIcon
+                              className={`h-3.5 w-3.5 ${
+                                isActive ? 'text-[#7C4A06]' : 'text-neutral-400'
+                              }`}
+                              aria-hidden="true"
+                            />
+                          </button>
+                        </th>
+                      )
+                    })}
                     <th className="px-4 py-3 text-right">Ações</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-200">
-                  {filteredProperties.map((property) => (
+                  {sortedProperties.map((property) => (
                     <tr
                       key={property.id}
                       className={`hover:bg-neutral-50 ${

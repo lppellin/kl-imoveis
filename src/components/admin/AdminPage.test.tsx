@@ -193,4 +193,163 @@ describe('AdminPage', () => {
 
     deleteImagesSpy.mockRestore()
   })
+
+  it('sorts properties by finalidade, localização (cidade -> bairro), and valor with 3-state cycle and search compatibility', async () => {
+    render(<AdminPage onNavigateHome={vi.fn()} />)
+    authenticateThroughLogin()
+    await screen.findByText('KL-101')
+
+    const getRowCodes = () =>
+      screen
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => row.textContent?.match(/KL-\d+/)?.[0] ?? '')
+
+    const defaultCodes = [
+      'KL-101',
+      'KL-102',
+      'KL-103',
+      'KL-104',
+      'KL-105',
+      'KL-106',
+      'KL-107',
+      'KL-108',
+      'KL-109',
+      'KL-110',
+    ]
+    expect(getRowCodes()).toEqual(defaultCodes)
+
+    const purposeHeader = screen.getByRole('columnheader', {
+      name: /Tipo \/ Finalidade/i,
+    })
+    const locationHeader = screen.getByRole('columnheader', {
+      name: /Localização/i,
+    })
+    const priceHeader = screen.getByRole('columnheader', { name: /Valor/i })
+
+    expect(purposeHeader).toHaveAttribute('aria-sort', 'none')
+    expect(locationHeader).toHaveAttribute('aria-sort', 'none')
+    expect(priceHeader).toHaveAttribute('aria-sort', 'none')
+
+    const purposeButton = screen.getByRole('button', {
+      name: /Ordenar por Tipo \/ Finalidade/i,
+    })
+    const locationButton = screen.getByRole('button', {
+      name: /Ordenar por Localização/i,
+    })
+    const priceButton = screen.getByRole('button', {
+      name: /Ordenar por Valor/i,
+    })
+
+    // 1. Sort by Tipo / Finalidade (purpose asc -> desc -> default)
+    fireEvent.click(purposeButton)
+    expect(purposeHeader).toHaveAttribute('aria-sort', 'ascending')
+    expect(getRowCodes()).toEqual([
+      'KL-104',
+      'KL-107',
+      'KL-110',
+      'KL-102',
+      'KL-101',
+      'KL-103',
+      'KL-106',
+      'KL-108',
+      'KL-105',
+      'KL-109',
+    ])
+
+    fireEvent.click(purposeButton)
+    expect(purposeHeader).toHaveAttribute('aria-sort', 'descending')
+    expect(getRowCodes()).toEqual([
+      'KL-109',
+      'KL-105',
+      'KL-101',
+      'KL-103',
+      'KL-106',
+      'KL-108',
+      'KL-102',
+      'KL-110',
+      'KL-104',
+      'KL-107',
+    ])
+
+    fireEvent.click(purposeButton)
+    expect(purposeHeader).toHaveAttribute('aria-sort', 'none')
+    expect(getRowCodes()).toEqual(defaultCodes)
+
+    // 2. Sort by Localização (city -> neighborhood)
+    fireEvent.click(locationButton)
+    expect(locationHeader).toHaveAttribute('aria-sort', 'ascending')
+    expect(getRowCodes()).toEqual([
+      'KL-108',
+      'KL-105',
+      'KL-102',
+      'KL-104',
+      'KL-109',
+      'KL-106',
+      'KL-103',
+      'KL-110',
+      'KL-107',
+      'KL-101',
+    ])
+
+    fireEvent.click(locationButton)
+    expect(locationHeader).toHaveAttribute('aria-sort', 'descending')
+    expect(getRowCodes()).toEqual([
+      'KL-101',
+      'KL-107',
+      'KL-110',
+      'KL-103',
+      'KL-106',
+      'KL-109',
+      'KL-104',
+      'KL-102',
+      'KL-105',
+      'KL-108',
+    ])
+
+    // 3. Switching column resets previous column and starts ascending on Valor
+    fireEvent.click(priceButton)
+    expect(locationHeader).toHaveAttribute('aria-sort', 'none')
+    expect(priceHeader).toHaveAttribute('aria-sort', 'ascending')
+    expect(getRowCodes()).toEqual([
+      'KL-110',
+      'KL-107',
+      'KL-104',
+      'KL-101',
+      'KL-109',
+      'KL-106',
+      'KL-102',
+      'KL-108',
+      'KL-103',
+      'KL-105',
+    ])
+
+    fireEvent.click(priceButton)
+    expect(priceHeader).toHaveAttribute('aria-sort', 'descending')
+    expect(getRowCodes()).toEqual([
+      'KL-105',
+      'KL-103',
+      'KL-108',
+      'KL-102',
+      'KL-106',
+      'KL-109',
+      'KL-101',
+      'KL-104',
+      'KL-107',
+      'KL-110',
+    ])
+
+    // 4. Combines active sort with search filter
+    const searchInput = screen.getByPlaceholderText(
+      /Buscar por código, título, bairro ou cidade/i,
+    )
+    fireEvent.change(searchInput, { target: { value: 'Balneário Camboriú' } })
+    expect(getRowCodes()).toEqual([
+      'KL-105',
+      'KL-108',
+      'KL-102',
+      'KL-109',
+      'KL-104',
+    ])
+  })
 })

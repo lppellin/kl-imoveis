@@ -39,47 +39,47 @@ export function PropertyDetails({
   const specItems = [
     property.builtAreaM2
       ? {
-          icon: Building2,
-          primary: `${property.builtAreaM2} m²`,
-          secondary: 'Área construída',
-        }
+        icon: Building2,
+        primary: `${property.builtAreaM2} m²`,
+        secondary: 'Área construída',
+      }
       : null,
     property.landAreaM2
       ? {
-          icon: Maximize2,
-          primary: `${property.landAreaM2} m²`,
-          secondary: 'Área do terreno',
-        }
+        icon: Maximize2,
+        primary: `${property.landAreaM2} m²`,
+        secondary: 'Área do terreno',
+      }
       : null,
     property.suites
       ? {
-          icon: BedDouble,
-          primary: pluralize(property.suites, 'Suíte', 'Suítes'),
-        }
+        icon: BedDouble,
+        primary: pluralize(property.suites, 'Suíte', 'Suítes'),
+      }
       : null,
     property.bedrooms > 0
       ? {
-          icon: BedDouble,
-          primary: pluralize(property.bedrooms, 'Quarto', 'Quartos'),
-        }
+        icon: BedDouble,
+        primary: pluralize(property.bedrooms, 'Quarto', 'Quartos'),
+      }
       : null,
     property.parkingSpaces > 0
       ? {
-          icon: Car,
-          primary: pluralize(property.parkingSpaces, 'Vaga', 'Vagas'),
-        }
+        icon: Car,
+        primary: pluralize(property.parkingSpaces, 'Vaga', 'Vagas'),
+      }
       : null,
     property.bathrooms > 0
       ? {
-          icon: Bath,
-          primary: pluralize(property.bathrooms, 'Banheiro', 'Banheiros'),
-        }
+        icon: Bath,
+        primary: pluralize(property.bathrooms, 'Banheiro', 'Banheiros'),
+      }
       : null,
     property.furnishedStatus
       ? {
-          icon: Armchair,
-          primary: property.furnishedStatus,
-        }
+        icon: Armchair,
+        primary: property.furnishedStatus,
+      }
       : null,
   ].filter((item): item is NonNullable<typeof item> => item !== null)
 
@@ -104,7 +104,7 @@ export function PropertyDetails({
           className="inline-flex items-center gap-1.5 rounded-lg border border-[#1F1810]/15 bg-white px-3.5 py-2 text-xs font-semibold text-[#1F1810] shadow-xs transition-colors hover:border-[#7C4A06]/50 hover:text-[#7C4A06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C4A06] sm:text-sm"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Voltar para a última busca
+          Voltar para a busca
         </a>
       </div>
 

@@ -783,7 +783,7 @@ describe('App Home Page & Navigation', () => {
     expect(window.scrollTo).toHaveBeenLastCalledWith(0, 0)
 
     const backLink = screen.getByRole('link', {
-      name: /Voltar para a última busca/i,
+      name: /Voltar para a busca/i,
     })
     expect(backLink).toHaveAttribute(
       'href',
@@ -802,7 +802,7 @@ describe('App Home Page & Navigation', () => {
     window.history.pushState({}, '', '/imovel/KL-101')
     render(<App />)
     expect(
-      screen.getByRole('link', { name: /Voltar para a última busca/i }),
+      screen.getByRole('link', { name: /Voltar para a busca/i }),
     ).toHaveAttribute('href', '/imoveis?finalidade=Venda&ordenar=maior-preco')
   })
 })

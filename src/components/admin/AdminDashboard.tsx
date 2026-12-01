@@ -4,6 +4,8 @@ import {
   ArrowUp,
   ArrowUpDown,
   Building2,
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
   Eye,
   EyeOff,
@@ -40,6 +42,8 @@ interface AdminSortState {
   direction: SortDirection
 }
 
+const ITEMS_PER_PAGE = 10
+
 const SORTABLE_COLUMNS: Array<{ key: AdminSortColumn; label: string }> = [
   { key: 'purpose', label: 'Tipo / Finalidade' },
   { key: 'location', label: 'Localização' },
@@ -71,6 +75,7 @@ export function AdminDashboard({
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
   const [sortState, setSortState] = useState<AdminSortState | null>(null)
+  const [currentPage, setCurrentPage] = useState(1)
   const [feedback, setFeedback] = useState<{
     type: 'success' | 'error'
     message: string
@@ -135,12 +140,24 @@ export function AdminDashboard({
     )
   }, [filteredProperties, sortState])
 
+  const totalPages = Math.max(
+    1,
+    Math.ceil(sortedProperties.length / ITEMS_PER_PAGE),
+  )
+  const safePage = Math.min(currentPage, totalPages)
+
+  const paginatedProperties = useMemo(() => {
+    const start = (safePage - 1) * ITEMS_PER_PAGE
+    return sortedProperties.slice(start, start + ITEMS_PER_PAGE)
+  }, [sortedProperties, safePage])
+
   const handleToggleSort = (column: AdminSortColumn) => {
     setSortState((prev) => {
       if (prev?.column !== column) return { column, direction: 'asc' }
       if (prev.direction === 'asc') return { column, direction: 'desc' }
       return null
     })
+    setCurrentPage(1)
   }
 
   const commitList = (nextList: Property[]) => {
@@ -163,6 +180,7 @@ export function AdminDashboard({
     } else {
       const created = await createProperty(input)
       commitList([created, ...properties])
+      setCurrentPage(1)
       setFeedback({
         type: 'success',
         message: `Imóvel ${created.code} cadastrado com sucesso.`,
@@ -308,7 +326,10 @@ export function AdminDashboard({
             <input
               type="search"
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => {
+                setSearchTerm(e.target.value)
+                setCurrentPage(1)
+              }}
               placeholder="Buscar por código, título, bairro ou cidade..."
               className="w-full rounded-lg border border-neutral-300 py-2 pr-3 pl-9 text-sm text-neutral-900 outline-none transition focus:border-[#7C4A06] focus:ring-2 focus:ring-[#7C4A06]/20"
             />
@@ -414,7 +435,7 @@ export function AdminDashboard({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-200">
-                  {sortedProperties.map((property) => (
+                  {paginatedProperties.map((property) => (
                     <tr
                       key={property.id}
                       className={`hover:bg-neutral-50 ${
@@ -521,6 +542,78 @@ export function AdminDashboard({
                 </tbody>
               </table>
             </div>
+            {totalPages > 1 && (
+              <nav
+                aria-label="Paginação de imóveis"
+                className="flex flex-col items-center justify-between gap-3 border-t border-neutral-200 bg-neutral-50/70 px-4 py-3 sm:flex-row"
+              >
+                <span className="text-xs text-neutral-600">
+                  Página {safePage} de {totalPages} · Mostrando{' '}
+                  {(safePage - 1) * ITEMS_PER_PAGE + 1}–
+                  {Math.min(safePage * ITEMS_PER_PAGE, sortedProperties.length)}{' '}
+                  de {sortedProperties.length}
+                </span>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    aria-label="Página anterior"
+                    disabled={safePage === 1}
+                    onClick={() => setCurrentPage(safePage - 1)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-neutral-300 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-700 transition hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                    Anterior
+                  </button>
+
+                  {Array.from({ length: totalPages }, (_, idx) => idx + 1)
+                    .filter(
+                      (page) =>
+                        totalPages <= 7 ||
+                        page === 1 ||
+                        page === totalPages ||
+                        Math.abs(page - safePage) <= 1,
+                    )
+                    .map((page, idx, visiblePages) => {
+                      const prevPage = visiblePages[idx - 1]
+                      const showEllipsis = prevPage && page - prevPage > 1
+                      return (
+                        <span key={page} className="inline-flex items-center gap-1.5">
+                          {showEllipsis && (
+                            <span className="px-1 text-xs text-neutral-400">
+                              …
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            aria-label={`Página ${page}`}
+                            aria-current={page === safePage ? 'page' : undefined}
+                            onClick={() => setCurrentPage(page)}
+                            className={`min-w-8 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+                              page === safePage
+                                ? 'border-[#7C4A06] bg-[#7C4A06] text-white'
+                                : 'border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-100'
+                            }`}
+                          >
+                            {page}
+                          </button>
+                        </span>
+                      )
+                    })}
+
+                  <button
+                    type="button"
+                    aria-label="Próxima página"
+                    disabled={safePage === totalPages}
+                    onClick={() => setCurrentPage(safePage + 1)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-neutral-300 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-700 transition hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    Próxima
+                    <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </nav>
+            )}
           </div>
         )}
       </main>

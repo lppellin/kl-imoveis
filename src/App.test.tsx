@@ -678,4 +678,80 @@ describe('App Home Page & Navigation', () => {
       'Apartamento para locação no bairro Pioneiros',
     )
   })
+
+  it('progressively loads /imoveis listings 12 at a time via IntersectionObserver and fallback button, and resets on filter/sort change', async () => {
+    for (let i = 1; i <= 15; i++) {
+      await createProperty({
+        code: `KL-2${String(i).padStart(2, '0')}`,
+        title: `Imóvel Extra ${i}`,
+        type: 'Apartamento',
+        purpose: 'Venda',
+        neighborhood: 'Centro',
+        city: 'Itajaí',
+        state: 'SC',
+        areaM2: 100 + i,
+        bedrooms: 2,
+        bathrooms: 1,
+        parkingSpaces: 1,
+        price: 500000 + i * 1000,
+        images: [],
+      })
+    }
+
+    let observerCallback: IntersectionObserverCallback | null = null
+    class MockIntersectionObserver implements IntersectionObserver {
+      readonly root = null
+      readonly rootMargin = '200px'
+      readonly scrollMargin = '0px'
+      readonly thresholds = [0]
+      constructor(cb: IntersectionObserverCallback) {
+        observerCallback = cb
+      }
+      observe = vi.fn()
+      unobserve = vi.fn()
+      disconnect = vi.fn()
+      takeRecords = vi.fn(() => [])
+    }
+    vi.stubGlobal('IntersectionObserver', MockIntersectionObserver)
+
+    try {
+      window.history.pushState({}, '', '/imoveis')
+      render(<App />)
+
+      // 25 total items -> initially renders 12 cards
+      expect(screen.getAllByRole('article')).toHaveLength(12)
+      const loadMoreBtn = screen.getByRole('button', {
+        name: /Carregar mais imóveis/i,
+      })
+      expect(loadMoreBtn).toBeInTheDocument()
+
+      // IntersectionObserver triggers next batch of 12 -> 24 cards
+      expect(observerCallback).not.toBeNull()
+      const { act } = await import('@testing-library/react')
+      act(() => {
+        observerCallback?.(
+          [{ isIntersecting: true } as IntersectionObserverEntry],
+          {} as IntersectionObserver,
+        )
+      })
+      expect(screen.getAllByRole('article')).toHaveLength(24)
+
+      // Fallback button loads the remaining 1 card -> 25 cards, then disappears
+      fireEvent.click(
+        screen.getByRole('button', { name: /Carregar mais imóveis/i }),
+      )
+      expect(screen.getAllByRole('article')).toHaveLength(25)
+      expect(
+        screen.queryByRole('button', { name: /Carregar mais imóveis/i }),
+      ).not.toBeInTheDocument()
+
+      // Changing sort resets visible items back to 12
+      fireEvent.change(screen.getByLabelText('Ordenar imóveis'), {
+        target: { value: 'price-desc' },
+      })
+      expect(screen.getAllByRole('article')).toHaveLength(12)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
 })

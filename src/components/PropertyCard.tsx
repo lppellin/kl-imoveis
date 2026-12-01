@@ -217,11 +217,21 @@ export function PropertyCard({
           )}
         </div>
 
-        <button
-          type="button"
+        <a
+          href={`/imovel/${encodeURIComponent(property.code)}`}
           onClick={(e) => {
             e.stopPropagation()
-            onSelect?.(property)
+            if (
+              e.button === 0 &&
+              !e.metaKey &&
+              !e.ctrlKey &&
+              !e.shiftKey &&
+              !e.altKey &&
+              onSelect
+            ) {
+              e.preventDefault()
+              onSelect(property)
+            }
           }}
           className="mt-1 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#7C4A06]/25 bg-[#FAF7F1] px-4 py-2 text-sm font-semibold text-[#7C4A06] transition-colors duration-300 hover:border-[#7C4A06] hover:bg-[#7C4A06] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C4A06] active:scale-[0.98]"
         >
@@ -230,7 +240,7 @@ export function PropertyCard({
             className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5"
             aria-hidden="true"
           />
-        </button>
+        </a>
       </div>
     </article>
   )

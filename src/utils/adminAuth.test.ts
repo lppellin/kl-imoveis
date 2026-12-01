@@ -14,11 +14,13 @@ describe('adminAuth', () => {
   beforeEach(() => {
     window.sessionStorage.clear()
     vi.unstubAllEnvs()
+    vi.stubEnv('VITE_UPLOAD_WORKER_URL', '')
     vi.restoreAllMocks()
   })
 
   afterEach(() => {
     vi.unstubAllEnvs()
+    vi.stubEnv('VITE_UPLOAD_WORKER_URL', '')
   })
 
   it('validates default admin/admin credentials in local fallback mode', () => {

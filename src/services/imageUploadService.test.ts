@@ -22,11 +22,13 @@ describe('imageUploadService', () => {
   beforeEach(() => {
     window.sessionStorage.clear()
     vi.unstubAllEnvs()
+    vi.stubEnv('VITE_UPLOAD_WORKER_URL', '')
     vi.restoreAllMocks()
   })
 
   afterEach(() => {
     vi.unstubAllEnvs()
+    vi.stubEnv('VITE_UPLOAD_WORKER_URL', '')
   })
 
   describe('isUploadWorkerConfigured', () => {

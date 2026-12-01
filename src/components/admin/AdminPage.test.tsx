@@ -352,4 +352,81 @@ describe('AdminPage', () => {
       'KL-104',
     ])
   })
+
+  it('displays Status column and sorts properties by Visível and Oculto', async () => {
+    render(<AdminPage onNavigateHome={vi.fn()} />)
+    authenticateThroughLogin()
+    await screen.findByText('KL-101')
+
+    const getRowCodes = () =>
+      screen
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => row.textContent?.match(/KL-\d+/)?.[0] ?? '')
+
+    const statusHeader = screen.getByRole('columnheader', { name: /Status/i })
+    expect(statusHeader).toHaveAttribute('aria-sort', 'none')
+    expect(screen.getAllByText('Visível')).toHaveLength(10)
+
+    // Hide KL-101 and KL-105 using existing toggle action
+    fireEvent.click(screen.getByRole('button', { name: /Ocultar KL-101/i }))
+    await screen.findByRole('button', { name: /Exibir KL-101/i })
+    fireEvent.click(screen.getByRole('button', { name: /Ocultar KL-105/i }))
+    await screen.findByRole('button', { name: /Exibir KL-105/i })
+
+    expect(screen.getAllByText('Oculto')).toHaveLength(2)
+    expect(screen.getAllByText('Visível')).toHaveLength(8)
+
+    const statusButton = screen.getByRole('button', {
+      name: /Ordenar por Status/i,
+    })
+
+    // 1st click: Visível first
+    fireEvent.click(statusButton)
+    expect(statusHeader).toHaveAttribute('aria-sort', 'ascending')
+    expect(getRowCodes()).toEqual([
+      'KL-102',
+      'KL-103',
+      'KL-104',
+      'KL-106',
+      'KL-107',
+      'KL-108',
+      'KL-109',
+      'KL-110',
+      'KL-101',
+      'KL-105',
+    ])
+
+    // 2nd click: Oculto first
+    fireEvent.click(statusButton)
+    expect(statusHeader).toHaveAttribute('aria-sort', 'descending')
+    expect(getRowCodes()).toEqual([
+      'KL-101',
+      'KL-105',
+      'KL-102',
+      'KL-103',
+      'KL-104',
+      'KL-106',
+      'KL-107',
+      'KL-108',
+      'KL-109',
+      'KL-110',
+    ])
+
+    // 3rd click: back to default order
+    fireEvent.click(statusButton)
+    expect(statusHeader).toHaveAttribute('aria-sort', 'none')
+    expect(getRowCodes()).toEqual([
+      'KL-101',
+      'KL-102',
+      'KL-103',
+      'KL-104',
+      'KL-105',
+      'KL-106',
+      'KL-107',
+      'KL-108',
+      'KL-109',
+      'KL-110',
+    ])
+  })
 })

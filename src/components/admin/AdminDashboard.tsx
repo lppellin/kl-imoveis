@@ -32,7 +32,7 @@ interface AdminDashboardProps {
   onPropertiesUpdated?: (properties: Property[]) => void
 }
 
-type AdminSortColumn = 'purpose' | 'location' | 'price'
+type AdminSortColumn = 'purpose' | 'location' | 'price' | 'status'
 type SortDirection = 'asc' | 'desc'
 
 interface AdminSortState {
@@ -44,6 +44,7 @@ const SORTABLE_COLUMNS: Array<{ key: AdminSortColumn; label: string }> = [
   { key: 'purpose', label: 'Tipo / Finalidade' },
   { key: 'location', label: 'Localização' },
   { key: 'price', label: 'Valor' },
+  { key: 'status', label: 'Status' },
 ]
 
 const COLUMN_COMPARATORS: Record<
@@ -58,6 +59,7 @@ const COLUMN_COMPARATORS: Record<
     a.neighborhood.localeCompare(b.neighborhood, 'pt-BR') ||
     a.state.localeCompare(b.state, 'pt-BR'),
   price: (a, b) => a.price - b.price,
+  status: (a, b) => Number(Boolean(a.isHidden)) - Number(Boolean(b.isHidden)),
 }
 
 export function AdminDashboard({
@@ -436,16 +438,9 @@ export function AdminDashboard({
                             </div>
                           )}
                           <div>
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="inline-block rounded bg-neutral-100 px-1.5 py-0.5 text-xs font-semibold text-neutral-800">
-                                {property.code}
-                              </span>
-                              {property.isHidden && (
-                                <span className="inline-block rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-medium text-amber-800">
-                                  Oculto
-                                </span>
-                              )}
-                            </div>
+                            <span className="inline-block rounded bg-neutral-100 px-1.5 py-0.5 text-xs font-semibold text-neutral-800">
+                              {property.code}
+                            </span>
                             <p className="mt-0.5 font-medium text-neutral-900">
                               {property.title}
                             </p>
@@ -461,6 +456,17 @@ export function AdminDashboard({
                       </td>
                       <td className="px-4 py-3 font-medium text-neutral-900">
                         {formatPrice(property.price)}
+                      </td>
+                      <td className="px-4 py-3">
+                        <span
+                          className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                            property.isHidden
+                              ? 'bg-amber-100 text-amber-800'
+                              : 'bg-emerald-50 text-emerald-700'
+                          }`}
+                        >
+                          {property.isHidden ? 'Oculto' : 'Visível'}
+                        </span>
                       </td>
                       <td className="px-4 py-3 text-right">
                         <div className="inline-flex items-center gap-2">

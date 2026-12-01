@@ -51,6 +51,10 @@ execute function public.set_properties_updated_at();
 
 alter table public.properties enable row level security;
 
+-- Privilégios na tabela (necessários além das policies de RLS em projetos novos do Supabase)
+grant usage on schema public to anon, authenticated;
+grant select on table public.properties to anon, authenticated;
+
 -- Leitura pública para o catálogo do site
 drop policy if exists "properties_select_public" on public.properties;
 create policy "properties_select_public"
@@ -63,6 +67,7 @@ create policy "properties_select_public"
 -- As policies abaixo liberam escrita via anon para o fluxo de dev com login simples (admin/admin).
 -- Antes do deploy em produção com dados reais, troque "to anon, authenticated" por "to authenticated"
 -- e ative o Supabase Auth no login do painel admin.
+grant insert, update, delete on table public.properties to anon, authenticated;
 drop policy if exists "properties_insert_dev" on public.properties;
 create policy "properties_insert_dev"
   on public.properties
@@ -111,13 +116,7 @@ values
     'Mobília parcial',
     100,
     400000,
-    array[
-      'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=900&q=80',
-      'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80',
-      'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80',
-      'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=900&q=80',
-      'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80'
-    ],
+    '{}'::text[],
     E'Excelente casa disponível para venda com acabamento de alto padrão.\n\nSe você busca uma casa espaçosa e confortável para viver com a sua família em uma das regiões que mais valorizam na cidade, esse imóvel é perfeito para você.\n\nVocê estará a poucos minutos de escolas, supermercados, farmácias, hospital e toda infraestrutura que o bairro pode te oferecer.\n\nCasa:\n* 03 dormitórios sendo 01 suíte com Closet;\n* 02 vagas de garagem coberta;\n* Cozinha com móveis sob medida;\n* Sala de estar;\n* Banheiro social;\n* Ampla área de festas;\n* Ampla varanda com banheiro externo;\n\nImóvel com documentação OK, apto para financiamento bancário, trazendo agilidade e segurança na sua negociação!\n\nGostou e quer saber mais? Entre em contato.'
   ),
   (
@@ -139,13 +138,7 @@ values
     'Mobiliado',
     180,
     890000,
-    array[
-      'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80',
-      'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=80',
-      'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=900&q=80',
-      'https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=900&q=80',
-      'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80'
-    ],
+    '{}'::text[],
     E'Apartamento moderno no coração de Balneário Camboriú, a poucas quadras do mar, com sacada integrada e churrasqueira a carvão.\n\n* 03 dormitórios sendo 01 suíte;\n* 02 vagas de garagem;\n* Área de lazer completa no condomínio;\n\nAgende sua visita!'
   ),
   (
@@ -167,11 +160,7 @@ values
     'Sem mobília',
     220,
     1250000,
-    array[
-      'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80',
-      'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80',
-      'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=900&q=80'
-    ],
+    '{}'::text[],
     'Casa em condomínio fechado na Praia Brava com amplo terreno e área gourmet.'
   ),
   (
@@ -193,11 +182,7 @@ values
     'Mobiliado',
     95,
     4200,
-    array[
-      'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=80',
-      'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80',
-      'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=900&q=80'
-    ],
+    '{}'::text[],
     E'Apartamento pronto para morar no bairro Pioneiros, próximo à Praia Central e ao comércio local.\n\n* Totalmente mobiliado e equipado;\n* 01 vaga de garagem privativa;\n* Condomínio com salão de festas e academia.'
   ),
   (
@@ -219,11 +204,7 @@ values
     'Mobília parcial',
     420,
     2450000,
-    array[
-      'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=80',
-      'https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=900&q=80',
-      'https://images.unsplash.com/photo-1600573472591-ee6b68d14c68?auto=format&fit=crop&w=900&q=80'
-    ],
+    '{}'::text[],
     E'Cobertura duplex exclusiva na Barra Sul com terraço privativo e vista panorâmica.\n\n* 04 dormitórios sendo 02 suítes;\n* 03 vagas de garagem;\n* Espaço gourmet privativo com piscina.'
   ),
   (
@@ -245,10 +226,7 @@ values
     'Mobília parcial',
     130,
     680000,
-    array[
-      'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80',
-      'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=900&q=80'
-    ],
+    '{}'::text[],
     'Casa térrea ampla no bairro Fazenda, próxima ao comércio e vias de acesso.'
   ),
   (
@@ -270,10 +248,7 @@ values
     'Mobiliado',
     110,
     3800,
-    array[
-      'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=900&q=80',
-      'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80'
-    ],
+    '{}'::text[],
     E'Apartamento amplo e mobiliado para locação anual em Meia Praia.\n\n* Excelente localização;\n* Sacada com churrasqueira;\n* 01 vaga de garagem.'
   ),
   (
@@ -295,10 +270,7 @@ values
     'Mobília parcial',
     150,
     920000,
-    array[
-      'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=900&q=80',
-      'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=900&q=80'
-    ],
+    '{}'::text[],
     'Casa espaçosa no bairro Ariribá com excelente padrão construtivo.'
   ),
   (
@@ -320,10 +292,7 @@ values
     null,
     80,
     540000,
-    array[
-      'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=80',
-      'https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=900&q=80'
-    ],
+    '{}'::text[],
     E'Terreno plano e murado pronto para construir na Vila Real.\n\n* 360 m² de área total;\n* Documentação em dia, escritura pública.'
   ),
   (
@@ -345,10 +314,7 @@ values
     'Sem mobília',
     90,
     3500,
-    array[
-      'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=900&q=80',
-      'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80'
-    ],
+    '{}'::text[],
     'Casa bem localizada no bairro Ressacada, ideal para família.'
   )
 on conflict (code) do nothing;

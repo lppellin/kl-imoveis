@@ -7,5 +7,5 @@ binding = "BUCKET"
 bucket_name = "kelwim-imoveis-media"
 
 [vars]
-PUBLIC_BASE_URL = "https://pub-SEU_SUBDOMINIO.r2.dev"
-ALLOWED_ORIGINS = "http://localhost:5173,https://SEU_DOMINIO.pages.dev"
+PUBLIC_BASE_URL = "https://pub-4d817e1df8a94f4caa20deb01855daae.r2.dev"
+ALLOWED_ORIGINS = "http://localhost:5173"

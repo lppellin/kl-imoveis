@@ -1,5 +1,6 @@
 import {
   Armchair,
+  ArrowLeft,
   Bath,
   BedDouble,
   Building2,
@@ -16,9 +17,15 @@ import { formatPrice, pluralize } from '../utils/formatters'
 
 interface PropertyDetailsProps {
   property: Property
+  backToSearchHref?: string
+  onBackToSearch?: () => void
 }
 
-export function PropertyDetails({ property }: PropertyDetailsProps) {
+export function PropertyDetails({
+  property,
+  backToSearchHref = '/imoveis',
+  onBackToSearch,
+}: PropertyDetailsProps) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
   const images = property.images
   const mosaicThumbnails = images.slice(1, 5)
@@ -78,6 +85,29 @@ export function PropertyDetails({ property }: PropertyDetailsProps) {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+      <div className="mb-4">
+        <a
+          href={backToSearchHref}
+          onClick={(e) => {
+            if (
+              e.button === 0 &&
+              !e.metaKey &&
+              !e.ctrlKey &&
+              !e.shiftKey &&
+              !e.altKey &&
+              onBackToSearch
+            ) {
+              e.preventDefault()
+              onBackToSearch()
+            }
+          }}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#1F1810]/15 bg-white px-3.5 py-2 text-xs font-semibold text-[#1F1810] shadow-xs transition-colors hover:border-[#7C4A06]/50 hover:text-[#7C4A06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C4A06] sm:text-sm"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Voltar para a última busca
+        </a>
+      </div>
+
       {/* Photo Mosaic */}
       <div className="relative grid grid-cols-1 gap-1.5 overflow-hidden rounded-xl md:grid-cols-4 md:grid-rows-2">
         <button

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { Property } from '../types/property'
 import { PropertyDetails } from './PropertyDetails'
 
@@ -83,5 +83,29 @@ describe('PropertyDetails', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Fechar galeria' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('renders "Voltar para a última busca" link and triggers onBackToSearch on plain click', () => {
+    const onBackToSearch = vi.fn()
+    render(
+      <PropertyDetails
+        property={sampleProperty}
+        backToSearchHref="/imoveis?finalidade=Venda"
+        onBackToSearch={onBackToSearch}
+      />,
+    )
+
+    const backLink = screen.getByRole('link', {
+      name: /Voltar para a última busca/i,
+    })
+    expect(backLink).toHaveAttribute('href', '/imoveis?finalidade=Venda')
+
+    const ctrlClickNotPrevented = fireEvent.click(backLink, { ctrlKey: true })
+    expect(ctrlClickNotPrevented).toBe(true)
+    expect(onBackToSearch).not.toHaveBeenCalled()
+
+    const plainClickNotPrevented = fireEvent.click(backLink)
+    expect(plainClickNotPrevented).toBe(false)
+    expect(onBackToSearch).toHaveBeenCalledTimes(1)
   })
 })

@@ -699,13 +699,18 @@ describe('App Home Page & Navigation', () => {
     }
 
     let observerCallback: IntersectionObserverCallback | null = null
+    let observerOptions: IntersectionObserverInit | undefined
     class MockIntersectionObserver implements IntersectionObserver {
       readonly root = null
-      readonly rootMargin = '200px'
+      readonly rootMargin = '0px'
       readonly scrollMargin = '0px'
       readonly thresholds = [0]
-      constructor(cb: IntersectionObserverCallback) {
+      constructor(
+        cb: IntersectionObserverCallback,
+        options?: IntersectionObserverInit,
+      ) {
         observerCallback = cb
+        observerOptions = options
       }
       observe = vi.fn()
       unobserve = vi.fn()
@@ -718,14 +723,15 @@ describe('App Home Page & Navigation', () => {
       window.history.pushState({}, '', '/imoveis')
       render(<App />)
 
-      // 25 total items -> initially renders 12 cards
+      // 25 total items -> initially renders 12 cards and observes with rootMargin 0px
       expect(screen.getAllByRole('article')).toHaveLength(12)
+      expect(observerOptions?.rootMargin).toBe('0px')
       const loadMoreBtn = screen.getByRole('button', {
         name: /Carregar mais imóveis/i,
       })
       expect(loadMoreBtn).toBeInTheDocument()
 
-      // IntersectionObserver triggers next batch of 12 -> 24 cards
+      // IntersectionObserver does not load at scrollY = 0, then triggers next batch of 12 once scrolled
       expect(observerCallback).not.toBeNull()
       const { act } = await import('@testing-library/react')
       act(() => {
@@ -734,6 +740,16 @@ describe('App Home Page & Navigation', () => {
           {} as IntersectionObserver,
         )
       })
+      expect(screen.getAllByRole('article')).toHaveLength(12)
+
+      const scrollYSpy = vi.spyOn(window, 'scrollY', 'get').mockReturnValue(1200)
+      act(() => {
+        observerCallback?.(
+          [{ isIntersecting: true } as IntersectionObserverEntry],
+          {} as IntersectionObserver,
+        )
+      })
+      scrollYSpy.mockRestore()
       expect(screen.getAllByRole('article')).toHaveLength(24)
 
       // Fallback button loads the remaining 1 card -> 25 cards, then disappears
@@ -753,5 +769,40 @@ describe('App Home Page & Navigation', () => {
     } finally {
       vi.unstubAllGlobals()
     }
+  })
+
+  it('scrolls instantly to top on route navigation and returns to the last search from property details', () => {
+    window.history.pushState({}, '', '/imoveis?finalidade=Venda&ordenar=maior-preco')
+    const { unmount } = render(<App />)
+
+    const cards = screen.getAllByRole('article')
+    expect(cards.length).toBeGreaterThan(0)
+    fireEvent.click(cards[0])
+
+    expect(window.location.pathname).toMatch(/^\/imovel\//)
+    expect(window.scrollTo).toHaveBeenLastCalledWith(0, 0)
+
+    const backLink = screen.getByRole('link', {
+      name: /Voltar para a última busca/i,
+    })
+    expect(backLink).toHaveAttribute(
+      'href',
+      '/imoveis?finalidade=Venda&ordenar=maior-preco',
+    )
+
+    fireEvent.click(backLink)
+    expect(window.location.pathname).toBe('/imoveis')
+    expect(window.location.search).toBe('?finalidade=Venda&ordenar=maior-preco')
+    expect(
+      screen.getByRole('heading', { name: 'Imóveis à venda' }),
+    ).toBeInTheDocument()
+
+    // Also preserves last search URL across a fresh mount (e.g. opened in a new tab)
+    unmount()
+    window.history.pushState({}, '', '/imovel/KL-101')
+    render(<App />)
+    expect(
+      screen.getByRole('link', { name: /Voltar para a última busca/i }),
+    ).toHaveAttribute('href', '/imoveis?finalidade=Venda&ordenar=maior-preco')
   })
 })

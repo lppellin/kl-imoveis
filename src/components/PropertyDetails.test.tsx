@@ -85,7 +85,7 @@ describe('PropertyDetails', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('renders "Voltar para a última busca" link and triggers onBackToSearch on plain click', () => {
+  it('renders "Voltar para a busca" link and triggers onBackToSearch on plain click', () => {
     const onBackToSearch = vi.fn()
     render(
       <PropertyDetails
@@ -96,7 +96,7 @@ describe('PropertyDetails', () => {
     )
 
     const backLink = screen.getByRole('link', {
-      name: /Voltar para a última busca/i,
+      name: /Voltar para a busca/i,
     })
     expect(backLink).toHaveAttribute('href', '/imoveis?finalidade=Venda')
 

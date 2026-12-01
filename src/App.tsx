@@ -1,5 +1,5 @@
 import { ArrowRight, ArrowUpDown, ChevronDown } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FeaturedPropertiesCarousel } from './components/FeaturedPropertiesCarousel'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
@@ -46,6 +46,7 @@ type AppRoute =
   | { view: 'admin' }
 
 const EMPTY_CRITERIA: SearchCriteria = {}
+const LISTINGS_PAGE_SIZE = 12
 
 const LISTINGS_SORT_OPTIONS: Array<{
   value: PropertySortOption
@@ -104,6 +105,18 @@ export function App() {
   const [favoriteIds, setFavoriteIds] = useState<string[]>(() =>
     loadFavoriteIds(),
   )
+  const loadMoreSentinelRef = useRef<HTMLDivElement>(null)
+  const listingsKey =
+    route.view === 'listings' ? serializeSearchCriteria(route.criteria) : ''
+  const [visibleState, setVisibleState] = useState<{
+    key: string
+    count: number
+  }>({
+    key: listingsKey,
+    count: LISTINGS_PAGE_SIZE,
+  })
+  const visibleCount =
+    visibleState.key === listingsKey ? visibleState.count : LISTINGS_PAGE_SIZE
 
   useEffect(() => {
     const onPopState = () => {
@@ -260,6 +273,44 @@ export function App() {
       ),
     [visibleProperties, activeCriteria],
   )
+
+  // ponytail: progressive rendering 12 at a time keeps DOM/image load light while preserving HeroSearch dynamic filter counts; at >1k properties, paginate via Supabase .range()
+  const displayedListings = useMemo(
+    () => filteredProperties.slice(0, visibleCount),
+    [filteredProperties, visibleCount],
+  )
+
+  const hasMoreListings =
+    route.view === 'listings' &&
+    !isLoading &&
+    !loadError &&
+    visibleCount < filteredProperties.length
+
+  const loadMoreListings = useCallback(() => {
+    setVisibleState((prev) => ({
+      key: listingsKey,
+      count:
+        (prev.key === listingsKey ? prev.count : LISTINGS_PAGE_SIZE) +
+        LISTINGS_PAGE_SIZE,
+    }))
+  }, [listingsKey])
+
+  useEffect(() => {
+    if (!hasMoreListings || typeof IntersectionObserver === 'undefined') return
+    const target = loadMoreSentinelRef.current
+    if (!target) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          loadMoreListings()
+        }
+      },
+      { rootMargin: '200px' },
+    )
+    observer.observe(target)
+    return () => observer.disconnect()
+  }, [hasMoreListings, loadMoreListings, visibleCount])
 
   const favoriteIdSet = useMemo(() => new Set(favoriteIds), [favoriteIds])
 
@@ -441,7 +492,7 @@ export function App() {
               </div>
 
               {renderCatalogGrid(
-                filteredProperties,
+                displayedListings,
                 hasActiveFilters
                   ? 'Nenhum imóvel encontrado para os filtros selecionados.'
                   : 'Nenhum imóvel disponível no momento.',
@@ -449,6 +500,25 @@ export function App() {
                   ? 'Ver todos os imóveis'
                   : 'Voltar para a página inicial',
                 hasActiveFilters ? () => navigateToListings() : navigateToHome,
+              )}
+
+              {hasMoreListings && (
+                <div
+                  ref={loadMoreSentinelRef}
+                  className="mt-10 flex flex-col items-center gap-3"
+                >
+                  <span className="text-xs font-medium text-[#1F1810]/55">
+                    Mostrando {displayedListings.length} de{' '}
+                    {filteredProperties.length} imóveis
+                  </span>
+                  <button
+                    type="button"
+                    onClick={loadMoreListings}
+                    className="cursor-pointer rounded-xl border border-[#7C4A06]/25 bg-white px-5 py-2.5 text-sm font-semibold text-[#7C4A06] shadow-xs transition-colors hover:border-[#7C4A06] hover:bg-[#7C4A06] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C4A06]"
+                  >
+                    Carregar mais imóveis
+                  </button>
+                </div>
               )}
             </section>
           </>

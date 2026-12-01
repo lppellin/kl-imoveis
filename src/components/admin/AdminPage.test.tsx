@@ -1,7 +1,10 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as imageUploadService from '../../services/imageUploadService'
-import { resetFallbackProperties } from '../../services/propertyRepository'
+import {
+  createProperty,
+  resetFallbackProperties,
+} from '../../services/propertyRepository'
 import { AdminPage } from './AdminPage'
 
 function authenticateThroughLogin() {
@@ -428,5 +431,89 @@ describe('AdminPage', () => {
       'KL-109',
       'KL-110',
     ])
+  })
+
+  it('paginates properties 10 per page, resets on search/sort, and clamps page after deletion', async () => {
+    for (const code of ['KL-201', 'KL-202', 'KL-203']) {
+      await createProperty({
+        code,
+        title: `Imóvel Extra ${code}`,
+        type: 'Apartamento',
+        purpose: 'Venda',
+        neighborhood: 'Centro',
+        city: 'Itajaí',
+        state: 'SC',
+        areaM2: 100,
+        bedrooms: 2,
+        bathrooms: 1,
+        parkingSpaces: 1,
+        price: 500000,
+        images: [],
+      })
+    }
+
+    render(<AdminPage onNavigateHome={vi.fn()} />)
+    authenticateThroughLogin()
+    await screen.findByText('KL-203')
+
+    const getRowCodes = () =>
+      screen
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => row.textContent?.match(/KL-\d+/)?.[0] ?? '')
+
+    // 13 total items -> page 1 shows 10 items, page 2 shows 3 items
+    expect(getRowCodes()).toHaveLength(10)
+    expect(screen.getByText(/Página 1 de 2/i)).toBeInTheDocument()
+    expect(screen.queryByText('KL-108')).not.toBeInTheDocument()
+
+    const prevButton = screen.getByRole('button', { name: /Página anterior/i })
+    const nextButton = screen.getByRole('button', { name: /Próxima página/i })
+    expect(prevButton).toBeDisabled()
+    expect(nextButton).toBeEnabled()
+
+    // Navigate to page 2
+    fireEvent.click(nextButton)
+    expect(screen.getByText(/Página 2 de 2/i)).toBeInTheDocument()
+    expect(getRowCodes()).toEqual(['KL-108', 'KL-109', 'KL-110'])
+    expect(screen.getByRole('button', { name: /Página anterior/i })).toBeEnabled()
+    expect(screen.getByRole('button', { name: /Próxima página/i })).toBeDisabled()
+
+    // Search resets to page 1
+    const searchInput = screen.getByPlaceholderText(
+      /Buscar por código, título, bairro ou cidade/i,
+    )
+    fireEvent.change(searchInput, { target: { value: 'KL-201' } })
+    expect(getRowCodes()).toEqual(['KL-201'])
+    expect(screen.queryByText(/Página 1 de/i)).not.toBeInTheDocument()
+
+    // Clearing search keeps page at 1
+    fireEvent.change(searchInput, { target: { value: '' } })
+    expect(screen.getByText(/Página 1 de 2/i)).toBeInTheDocument()
+    expect(getRowCodes()).toHaveLength(10)
+
+    // Go to page 2 via page number button, then sort resets to page 1
+    fireEvent.click(screen.getByRole('button', { name: 'Página 2' }))
+    expect(screen.getByText(/Página 2 de 2/i)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Ordenar por Valor/i }))
+    expect(screen.getByText(/Página 1 de 2/i)).toBeInTheDocument()
+
+    // Delete items on page 2 until page 2 disappears and clamps back to page 1
+    fireEvent.click(screen.getByRole('button', { name: 'Página 2' }))
+    for (const code of getRowCodes()) {
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(`Excluir ${code}`) }))
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Excluir definitivamente' }),
+      )
+      await waitFor(() =>
+        expect(screen.queryByText(code)).not.toBeInTheDocument(),
+      )
+    }
+
+    // After deleting all 3 items on page 2, 10 items remain and page clamps to 1 (no pagination bar)
+    await waitFor(() => {
+      expect(getRowCodes()).toHaveLength(10)
+    })
+    expect(screen.queryByText(/Página \d+ de \d+/i)).not.toBeInTheDocument()
   })
 })

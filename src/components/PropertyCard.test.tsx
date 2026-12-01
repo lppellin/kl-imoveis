@@ -45,8 +45,34 @@ describe('PropertyCard', () => {
     expect(screen.getByText('2 banheiros')).toBeInTheDocument()
     expect(screen.getByText('2 vagas')).toBeInTheDocument()
 
-    const verMais = screen.getByRole('button', { name: 'ver mais' })
+    const verMais = screen.getByRole('link', { name: 'ver mais' })
+    expect(verMais).toHaveAttribute('href', '/imovel/KL-101')
     fireEvent.click(verMais)
+    expect(onSelect).toHaveBeenCalledWith(mockProperty)
+  })
+
+  it('allows opening ver mais in a new tab with modifier keys or middle click without triggering SPA selection', () => {
+    const onSelect = vi.fn()
+    render(<PropertyCard property={mockProperty} onSelect={onSelect} />)
+
+    const verMais = screen.getByRole('link', { name: 'ver mais' })
+    expect(verMais).toHaveAttribute('href', '/imovel/KL-101')
+
+    const ctrlClickNotPrevented = fireEvent.click(verMais, { ctrlKey: true })
+    expect(ctrlClickNotPrevented).toBe(true)
+    expect(onSelect).not.toHaveBeenCalled()
+
+    const metaClickNotPrevented = fireEvent.click(verMais, { metaKey: true })
+    expect(metaClickNotPrevented).toBe(true)
+    expect(onSelect).not.toHaveBeenCalled()
+
+    const middleClickNotPrevented = fireEvent.click(verMais, { button: 1 })
+    expect(middleClickNotPrevented).toBe(true)
+    expect(onSelect).not.toHaveBeenCalled()
+
+    const plainClickNotPrevented = fireEvent.click(verMais)
+    expect(plainClickNotPrevented).toBe(false)
+    expect(onSelect).toHaveBeenCalledTimes(1)
     expect(onSelect).toHaveBeenCalledWith(mockProperty)
   })
 

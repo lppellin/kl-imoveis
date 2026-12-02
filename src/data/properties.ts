@@ -69,6 +69,8 @@ export const MOCK_PROPERTIES: Property[] = [
     price: 400000,
     images: HOUSE_IMAGES,
     description: DEFAULT_HOUSE_DESCRIPTION,
+    latitude: -26.7365,
+    longitude: -49.2718,
   },
   {
     id: '2',
@@ -92,6 +94,8 @@ export const MOCK_PROPERTIES: Property[] = [
     images: APARTMENT_IMAGES,
     description:
       'Apartamento moderno no coração de Balneário Camboriú, a poucas quadras do mar, com sacada integrada e churrasqueira a carvão.\n\n* 03 dormitórios sendo 01 suíte;\n* 02 vagas de garagem;\n* Área de lazer completa no condomínio;\n\nAgende sua visita!',
+    latitude: -26.9906,
+    longitude: -48.6348,
   },
   {
     id: '3',
@@ -121,6 +125,8 @@ export const MOCK_PROPERTIES: Property[] = [
       HOUSE_IMAGES[4],
     ],
     description: DEFAULT_HOUSE_DESCRIPTION,
+    latitude: -26.9498,
+    longitude: -48.6326,
   },
   {
     id: '4',
@@ -150,6 +156,8 @@ export const MOCK_PROPERTIES: Property[] = [
     ],
     description:
       'Apartamento pronto para morar no bairro Pioneiros, próximo à Praia Central e ao comércio local.\n\n* Totalmente mobiliado e equipado;\n* 01 vaga de garagem privativa;\n* Condomínio com salão de festas e academia.',
+    latitude: -26.9765,
+    longitude: -48.6372,
   },
   {
     id: '5',
@@ -173,6 +181,8 @@ export const MOCK_PROPERTIES: Property[] = [
     images: PENTHOUSE_IMAGES,
     description:
       'Cobertura duplex exclusiva na Barra Sul com terraço privativo e vista panorâmica.\n\n* 04 dormitórios sendo 02 suítes;\n* 03 vagas de garagem;\n* Espaço gourmet privativo com piscina.',
+    latitude: -27.0038,
+    longitude: -48.6224,
   },
   {
     id: '6',
@@ -202,6 +212,8 @@ export const MOCK_PROPERTIES: Property[] = [
       HOUSE_IMAGES[4],
     ],
     description: DEFAULT_HOUSE_DESCRIPTION,
+    latitude: -26.9154,
+    longitude: -48.6562,
   },
   {
     id: '7',
@@ -231,6 +243,8 @@ export const MOCK_PROPERTIES: Property[] = [
     ],
     description:
       'Apartamento amplo e mobiliado para locação anual em Meia Praia.\n\n* Excelente localização;\n* Sacada com churrasqueira;\n* 01 vaga de garagem.',
+    latitude: -27.1318,
+    longitude: -48.6042,
   },
   {
     id: '8',
@@ -260,6 +274,8 @@ export const MOCK_PROPERTIES: Property[] = [
       HOUSE_IMAGES[4],
     ],
     description: DEFAULT_HOUSE_DESCRIPTION,
+    latitude: -26.9708,
+    longitude: -48.6458,
   },
   {
     id: '9',
@@ -281,6 +297,8 @@ export const MOCK_PROPERTIES: Property[] = [
     images: PENTHOUSE_IMAGES,
     description:
       'Terreno plano e murado pronto para construir na Vila Real.\n\n* 360 m² de área total;\n* Documentação em dia, escritura pública.',
+    latitude: -26.9985,
+    longitude: -48.6495,
   },
   {
     id: '10',
@@ -304,5 +322,7 @@ export const MOCK_PROPERTIES: Property[] = [
     price: 3500,
     images: HOUSE_IMAGES,
     description: DEFAULT_HOUSE_DESCRIPTION,
+    latitude: -26.9238,
+    longitude: -48.6745,
   },
 ]

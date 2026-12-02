@@ -7,13 +7,19 @@ import {
   Car,
   ChevronLeft,
   ChevronRight,
+  ExternalLink,
   LayoutGrid,
+  MapPin,
   Maximize2,
   X,
 } from 'lucide-react'
 import { useState } from 'react'
 import type { Property } from '../types/property'
 import { formatPrice, pluralize } from '../utils/formatters'
+import {
+  getGoogleMapsEmbedUrl,
+  getGoogleMapsExternalUrl,
+} from '../utils/propertyLocation'
 
 interface PropertyDetailsProps {
   property: Property
@@ -206,6 +212,51 @@ export function PropertyDetails({
       <div className="mt-8 whitespace-pre-line text-sm leading-relaxed text-[#1F1810]/85">
         {property.description}
       </div>
+
+      {/* Location Map */}
+      <section className="mt-10 border-t border-[#1F1810]/10 pt-8">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h2 className="font-display text-xl font-semibold text-[#1F1810] sm:text-2xl">
+                Localização
+              </h2>
+              <span className="rounded-full bg-[#F1EBE0] px-2.5 py-0.5 text-[11px] font-medium text-[#7C4A06]">
+                Localização aproximada
+              </span>
+            </div>
+            <p className="mt-1 flex items-center gap-1.5 text-sm text-[#1F1810]/70">
+              <MapPin
+                className="h-4 w-4 shrink-0 text-[#7C4A06]"
+                aria-hidden="true"
+              />
+              <span>
+                {property.neighborhood} · {property.city} · {property.state}
+              </span>
+            </p>
+          </div>
+
+          <a
+            href={getGoogleMapsExternalUrl(property)}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#1F1810]/15 bg-white px-3.5 py-2 text-xs font-semibold text-[#1F1810] shadow-xs transition-colors hover:border-[#7C4A06]/50 hover:text-[#7C4A06] sm:text-sm"
+          >
+            <span>Abrir no Google Maps</span>
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+        </div>
+
+        <div className="overflow-hidden rounded-2xl border border-[#1F1810]/10 bg-[#F1EBE0] shadow-sm">
+          <iframe
+            title={`Mapa de localização do imóvel ${property.code}`}
+            src={getGoogleMapsEmbedUrl(property)}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            className="h-72 w-full border-0 sm:h-96"
+          />
+        </div>
+      </section>
 
       {/* Lightbox Modal */}
       {lightboxIndex !== null && (

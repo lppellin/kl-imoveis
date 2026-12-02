@@ -108,4 +108,36 @@ describe('PropertyDetails', () => {
     expect(plainClickNotPrevented).toBe(false)
     expect(onBackToSearch).toHaveBeenCalledTimes(1)
   })
+
+  it('renders embedded Google Maps section with property location and external map link', () => {
+    render(
+      <PropertyDetails
+        property={{
+          ...sampleProperty,
+          latitude: -26.7365,
+          longitude: -49.2718,
+        }}
+      />,
+    )
+
+    expect(
+      screen.getByRole('heading', { name: 'Localização' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Cruzeiro · Rio dos Cedros · SC')).toBeInTheDocument()
+
+    const iframe = screen.getByTitle(/Mapa de localização/i)
+    expect(iframe.tagName).toBe('IFRAME')
+    expect(iframe).toHaveAttribute(
+      'src',
+      'https://maps.google.com/maps?q=-26.7365,-49.2718&z=15&output=embed',
+    )
+
+    const externalLink = screen.getByRole('link', {
+      name: /Abrir no Google Maps/i,
+    })
+    expect(externalLink).toHaveAttribute(
+      'href',
+      'https://www.google.com/maps/search/?api=1&query=-26.7365,-49.2718',
+    )
+  })
 })

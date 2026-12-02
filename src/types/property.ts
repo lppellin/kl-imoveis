@@ -31,6 +31,8 @@ export interface Property {
   price: number
   images: string[]
   description?: string
+  latitude?: number
+  longitude?: number
   isHidden?: boolean
 }
 

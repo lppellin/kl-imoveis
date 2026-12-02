@@ -1,4 +1,5 @@
 import { CalendarCheck, KeyRound, Search } from 'lucide-react'
+import { Reveal } from './motion/MotionPrimitives'
 
 const HOW_IT_WORKS_STEPS = [
   {
@@ -27,19 +28,26 @@ export function HowItWorks() {
       id="como-funciona"
       className="border-t border-[#1F1810]/10 bg-white"
     >
-      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
-        <p className="mb-2 text-center text-xs font-semibold tracking-[0.18em] text-[#7C4A06] uppercase">
-          Como funciona
-        </p>
-        <h2 className="font-display mb-14 text-center text-3xl font-semibold text-[#1F1810] sm:text-4xl">
-          Simples do primeiro contato à chave
-        </h2>
+      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:py-24">
+        <Reveal y={18}>
+          <p className="mb-2 text-center text-xs font-semibold tracking-[0.18em] text-[#7C4A06] uppercase">
+            Como funciona
+          </p>
+          <h2 className="font-display mb-10 text-center text-3xl font-semibold text-[#1F1810] sm:mb-14 sm:text-4xl">
+            Simples do primeiro contato à chave
+          </h2>
+        </Reveal>
 
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-3">
-          {HOW_IT_WORKS_STEPS.map((step) => {
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-10">
+          {HOW_IT_WORKS_STEPS.map((step, idx) => {
             const Icon = step.icon
             return (
-              <div key={step.title} className="text-center">
+              <Reveal
+                key={step.title}
+                delay={idx * 0.08}
+                y={20}
+                className="text-center"
+              >
                 <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#7C4A06]/10 text-[#7C4A06]">
                   <Icon className="h-6 w-6" aria-hidden="true" />
                 </div>
@@ -49,7 +57,7 @@ export function HowItWorks() {
                 <p className="text-sm leading-relaxed text-[#1F1810]/65">
                   {step.description}
                 </p>
-              </div>
+              </Reveal>
             )
           })}
         </div>

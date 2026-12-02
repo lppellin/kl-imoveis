@@ -1,6 +1,9 @@
-import { BadgeCheck } from 'lucide-react'
+import { BadgeCheck, ChevronDown, SlidersHorizontal } from 'lucide-react'
+import { AnimatePresence } from 'motion/react'
+import * as m from 'motion/react-m'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { HERO_IMAGE_URL } from '../data/properties'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 import type {
   Property,
   PropertyPurpose,
@@ -14,6 +17,7 @@ import {
   hasAnySearchCriteria,
 } from '../utils/filterProperties'
 import { areSearchCriteriaEqual } from '../utils/searchQueryParams'
+import { EDITORIAL_EASE, SHEET_EASE } from './motion/motionTokens'
 import { SearchAdvancedPanel } from './search/SearchAdvancedPanel'
 import { SearchFilterBar } from './search/SearchFilterBar'
 import { SearchWizardCards } from './search/SearchWizardCards'
@@ -22,6 +26,7 @@ interface HeroSearchProps {
   properties: Property[]
   onSearch: (criteria: SearchCriteria) => void
   compact?: boolean
+  collapsibleOnMobile?: boolean
   selectedPurpose?: PropertyPurpose | ''
   activeCriteria?: SearchCriteria
 }
@@ -32,9 +37,12 @@ export function HeroSearch({
   properties,
   onSearch,
   compact = false,
+  collapsibleOnMobile = false,
   selectedPurpose,
   activeCriteria,
 }: HeroSearchProps) {
+  const isCompactViewport = useMediaQuery('(max-width: 1023px)')
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
   const [step, setStep] = useState<WizardStep>(() => (compact ? 3 : 1))
   const [draft, setDraft] = useState<SearchCriteria>(() =>
     activeCriteria
@@ -160,8 +168,19 @@ export function HeroSearch({
     () => countActiveAdvancedFilters(draft),
     [draft],
   )
+  const totalActiveFilterCount = useMemo(() => {
+    let count = activeAdvancedCount
+    if (draft.purpose) count += 1
+    if (draft.type) count += 1
+    if (draft.cities && draft.cities.length > 0) count += 1
+    if (draft.neighborhoods && draft.neighborhoods.length > 0) count += 1
+    if (draft.minPrice || draft.maxPrice) count += 1
+    return count
+  }, [activeAdvancedCount, draft])
+  const isMobileCollapsed =
+    compact && collapsibleOnMobile && isCompactViewport && !mobileSearchOpen
   const isAdvancedOpen = step === 3 && showAdvanced
-  if (isAdvancedOpen && !renderedAdvanced) {
+  if (!isCompactViewport && isAdvancedOpen && !renderedAdvanced) {
     setRenderedAdvanced(true)
   }
 
@@ -203,6 +222,7 @@ export function HeroSearch({
   const handleSubmit = (event?: FormEvent) => {
     event?.preventDefault()
     setShowAdvanced(false)
+    setMobileSearchOpen(false)
     onSearch(draft)
   }
 
@@ -220,7 +240,7 @@ export function HeroSearch({
   }
 
   useEffect(() => {
-    if (isAdvancedOpen || !renderedAdvanced) return
+    if (isCompactViewport || isAdvancedOpen || !renderedAdvanced) return
 
     const el = overlayRef.current
     const prefersReducedMotion =
@@ -248,12 +268,21 @@ export function HeroSearch({
       el?.removeEventListener('animationend', handleAnimationEnd)
       window.clearTimeout(fallbackTimer)
     }
-  }, [isAdvancedOpen, renderedAdvanced])
+  }, [isAdvancedOpen, renderedAdvanced, isCompactViewport])
+
+  useEffect(() => {
+    if (!showAdvanced || step !== 3 || !isCompactViewport) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prevOverflow
+    }
+  }, [showAdvanced, step, isCompactViewport])
 
   useEffect(() => {
     if (!showAdvanced || step !== 3) return
 
-    const handleMouseDown = (event: MouseEvent) => {
+    const handleOutside = (event: Event) => {
       if (
         searchContainerRef.current &&
         !searchContainerRef.current.contains(event.target as Node)
@@ -268,10 +297,12 @@ export function HeroSearch({
       }
     }
 
-    document.addEventListener('mousedown', handleMouseDown)
+    document.addEventListener('mousedown', handleOutside)
+    document.addEventListener('touchstart', handleOutside, { passive: true })
     document.addEventListener('keydown', handleKeyDown)
     return () => {
-      document.removeEventListener('mousedown', handleMouseDown)
+      document.removeEventListener('mousedown', handleOutside)
+      document.removeEventListener('touchstart', handleOutside)
       document.removeEventListener('keydown', handleKeyDown)
     }
   }, [showAdvanced, step])
@@ -279,13 +310,16 @@ export function HeroSearch({
   return (
     <section
       className={`relative z-30 bg-[#1A140C] ${
-        compact ? '' : 'min-h-[820px] lg:min-h-[700px]'
+        compact ? '' : 'min-h-[560px] sm:min-h-[640px] lg:min-h-[700px]'
       }`}
     >
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <img
+        <m.img
           src={HERO_IMAGE_URL}
           alt="Sala de estar moderna"
+          initial={compact ? false : { opacity: 0.7, scale: 1.04 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.9, ease: EDITORIAL_EASE }}
           className="h-full w-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[#1A140C]/80 via-[#1A140C]/55 to-[#1A140C]/75" />
@@ -293,34 +327,52 @@ export function HeroSearch({
 
       <div
         className={`relative mx-auto flex max-w-5xl flex-col items-center px-4 sm:px-6 ${
-          compact ? 'py-6' : 'pt-14 pb-12 sm:pt-20 sm:pb-14'
+          compact ? 'py-4 sm:py-6' : 'pt-12 pb-10 sm:pt-20 sm:pb-14'
         }`}
       >
         {!compact && (
           <>
-            <span className="mb-5 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-medium tracking-wide text-white/95 backdrop-blur">
+            <m.span
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.04, ease: EDITORIAL_EASE }}
+              className="mb-5 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-medium tracking-wide text-white/95 backdrop-blur"
+            >
               <BadgeCheck
                 className="h-3.5 w-3.5 text-[#E8C98A]"
                 aria-hidden="true"
               />
               CRECI ativo · Atendimento humano
-            </span>
+            </m.span>
 
-            <h1 className="font-display max-w-2xl text-center text-4xl leading-tight font-semibold text-white sm:text-5xl lg:text-6xl">
+            <m.h1
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.12, ease: EDITORIAL_EASE }}
+              className="font-display max-w-2xl text-center text-4xl leading-tight font-semibold text-white sm:text-5xl lg:text-6xl"
+            >
               O imóvel ideal,
               <br />
               <span className="text-[#E8C98A]">sem complicação.</span>
-            </h1>
-            <p className="mt-4 max-w-xl text-center text-base text-white/85 sm:text-lg">
+            </m.h1>
+            <m.p
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.2, ease: EDITORIAL_EASE }}
+              className="mt-4 max-w-xl text-center text-base text-white/85 sm:text-lg"
+            >
               Casas, apartamentos e terrenos para comprar ou alugar — com
               corretor de verdade do início ao fim.
-            </p>
+            </m.p>
           </>
         )}
 
-        <div
+        <m.div
           ref={searchContainerRef}
-          className={`relative w-full ${compact ? '' : 'mt-9'}`}
+          initial={compact ? false : { opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: compact ? 0 : 0.26, ease: EDITORIAL_EASE }}
+          className={`relative w-full ${compact ? '' : 'mt-8 sm:mt-9'}`}
         >
           <div
             data-testid="search-bar-card"
@@ -330,60 +382,162 @@ export function HeroSearch({
                 : 'shadow-2xl shadow-[#1A140C]/35'
             }`}
           >
-            {step !== 3 ? (
-              <SearchWizardCards
-                step={step}
-                selectedPurpose={draft.purpose ?? ''}
-                purposeCounts={options.purposeCounts}
-                typeCounts={options.typeCounts}
-                onSelectPurpose={handleSelectPurpose}
-                onSelectType={handleSelectType}
-                onBackToPurpose={() => setStep(1)}
-              />
+            {isMobileCollapsed ? (
+              <m.div
+                key="collapsed"
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.22, ease: EDITORIAL_EASE }}
+              >
+                <button
+                  type="button"
+                  aria-expanded={false}
+                  onClick={() => setMobileSearchOpen(true)}
+                  className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm font-semibold text-[#1F1810] transition-colors hover:bg-[#FAF7F1] active:scale-[0.99]"
+                >
+                  <span className="flex items-center gap-2">
+                    <SlidersHorizontal
+                      className="h-4 w-4 text-[#7C4A06]"
+                      aria-hidden="true"
+                    />
+                    <span>Buscar ou filtrar imóveis</span>
+                    {totalActiveFilterCount > 0 && (
+                      <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#7C4A06] px-1.5 text-[11px] font-bold text-white">
+                        {totalActiveFilterCount}
+                      </span>
+                    )}
+                  </span>
+                  <ChevronDown
+                    className="h-4 w-4 shrink-0 text-[#1F1810]/60"
+                    aria-hidden="true"
+                  />
+                </button>
+              </m.div>
+            ) : step !== 3 ? (
+              <m.div
+                key={`wizard-step-${step}`}
+                initial={{ opacity: 0, x: 14 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
+              >
+                <SearchWizardCards
+                  step={step}
+                  selectedPurpose={draft.purpose ?? ''}
+                  purposeCounts={options.purposeCounts}
+                  typeCounts={options.typeCounts}
+                  onSelectPurpose={handleSelectPurpose}
+                  onSelectType={handleSelectType}
+                  onBackToPurpose={() => setStep(1)}
+                />
+              </m.div>
             ) : (
-              <SearchFilterBar
-                criteria={draft}
-                options={options}
-                compact={compact}
-                showAdvanced={showAdvanced}
-                activeAdvancedCount={activeAdvancedCount}
-                onChangeCriteria={updateDraft}
-                onSelectCompactPurpose={handleSelectCompactPurpose}
-                onClearFilters={handleClearFilters}
-                onToggleAdvanced={() => setShowAdvanced((prev) => !prev)}
-                onEditStep={(targetStep) => {
-                  setShowAdvanced(false)
-                  setStep(targetStep)
-                }}
-                onSubmit={handleSubmit}
-              />
+              <m.div
+                key="wizard-step-3"
+                initial={compact ? false : { opacity: 0, x: 14 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
+              >
+                {compact && collapsibleOnMobile && isCompactViewport && (
+                  <div className="mb-1 flex items-center justify-end px-1 lg:hidden">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowAdvanced(false)
+                        setMobileSearchOpen(false)
+                      }}
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-[#7C4A06] transition-colors hover:bg-[#FAF7F1]"
+                    >
+                      Ocultar filtros
+                    </button>
+                  </div>
+                )}
+                <SearchFilterBar
+                  criteria={draft}
+                  options={options}
+                  compact={compact}
+                  showAdvanced={showAdvanced}
+                  activeAdvancedCount={activeAdvancedCount}
+                  onChangeCriteria={updateDraft}
+                  onSelectCompactPurpose={handleSelectCompactPurpose}
+                  onClearFilters={handleClearFilters}
+                  onToggleAdvanced={() => setShowAdvanced((prev) => !prev)}
+                  onEditStep={(targetStep) => {
+                    setShowAdvanced(false)
+                    setStep(targetStep)
+                  }}
+                  onSubmit={handleSubmit}
+                />
+              </m.div>
             )}
           </div>
 
-          {renderedAdvanced && (
-            <div
-              ref={overlayRef}
-              data-testid="advanced-filters-overlay"
-              className={`absolute top-[calc(100%-1rem)] right-0 left-0 z-10 ${
-                isAdvancedOpen
-                  ? 'animate-slide-down'
-                  : 'animate-slide-up pointer-events-none'
-              }`}
-            >
-              <SearchAdvancedPanel
-                criteria={draft}
-                furnishedStatuses={options.furnishedStatuses}
-                previewCount={previewCount}
-                onChangeCriteria={updateDraft}
-                onClearAdvanced={handleClearAdvanced}
-                onApply={() => {
-                  setShowAdvanced(false)
-                  onSearch(draft)
-                }}
-              />
-            </div>
+          {isCompactViewport ? (
+            <AnimatePresence>
+              {isAdvancedOpen && (
+                <m.div
+                  data-testid="advanced-filters-mobile-sheet"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
+                  onClick={(e) => {
+                    if (e.target === e.currentTarget) {
+                      setShowAdvanced(false)
+                    }
+                  }}
+                  className="fixed inset-0 z-50 flex items-end bg-black/50 backdrop-blur-[1px]"
+                >
+                  <m.div
+                    initial={{ y: '100%' }}
+                    animate={{ y: 0 }}
+                    exit={{ y: '100%' }}
+                    transition={{ duration: 0.42, ease: SHEET_EASE }}
+                    className="w-full"
+                  >
+                    <SearchAdvancedPanel
+                      criteria={draft}
+                      furnishedStatuses={options.furnishedStatuses}
+                      previewCount={previewCount}
+                      isMobileSheet
+                      onClose={() => setShowAdvanced(false)}
+                      onChangeCriteria={updateDraft}
+                      onClearAdvanced={handleClearAdvanced}
+                      onApply={() => {
+                        setShowAdvanced(false)
+                        setMobileSearchOpen(false)
+                        onSearch(draft)
+                      }}
+                    />
+                  </m.div>
+                </m.div>
+              )}
+            </AnimatePresence>
+          ) : (
+            renderedAdvanced && (
+              <div
+                ref={overlayRef}
+                data-testid="advanced-filters-overlay"
+                className={`absolute top-[calc(100%-1rem)] right-0 left-0 z-10 ${
+                  isAdvancedOpen
+                    ? 'animate-slide-down'
+                    : 'animate-slide-up pointer-events-none'
+                }`}
+              >
+                <SearchAdvancedPanel
+                  criteria={draft}
+                  furnishedStatuses={options.furnishedStatuses}
+                  previewCount={previewCount}
+                  onChangeCriteria={updateDraft}
+                  onClearAdvanced={handleClearAdvanced}
+                  onApply={() => {
+                    setShowAdvanced(false)
+                    onSearch(draft)
+                  }}
+                />
+              </div>
+            )
           )}
-        </div>
+        </m.div>
       </div>
     </section>
   )

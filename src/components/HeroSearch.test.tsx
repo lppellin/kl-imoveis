@@ -143,7 +143,11 @@ describe('HeroSearch', () => {
     )
 
     const section = container.querySelector('section')
-    expect(section).toHaveClass('min-h-[820px]', 'lg:min-h-[700px]')
+    expect(section).toHaveClass(
+      'min-h-[560px]',
+      'sm:min-h-[640px]',
+      'lg:min-h-[700px]',
+    )
   })
 
   it('starts directly in step 3 when compact mode is active', () => {
@@ -470,6 +474,61 @@ describe('HeroSearch', () => {
       expect(screen.queryByLabelText('Código do imóvel')).not.toBeInTheDocument()
     } finally {
       getComputedStyleSpy.mockRestore()
+    }
+  })
+
+  it('renders Mais filtros as a mobile bottom sheet and supports collapsibleOnMobile toggle on <1024px viewports', () => {
+    const originalMatchMedia = window.matchMedia
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query === '(max-width: 1023px)',
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }))
+
+    try {
+      render(
+        <HeroSearch
+          properties={MOCK_PROPERTIES}
+          onSearch={vi.fn()}
+          compact
+          collapsibleOnMobile
+          activeCriteria={{ purpose: 'Venda' }}
+        />,
+      )
+
+      const toggleBtn = screen.getByRole('button', {
+        name: /Buscar ou filtrar imóveis/i,
+      })
+      expect(toggleBtn).toBeInTheDocument()
+      expect(toggleBtn).toHaveTextContent('1')
+      expect(screen.queryByLabelText('Cidade')).not.toBeInTheDocument()
+
+      fireEvent.click(toggleBtn)
+      expect(screen.getByLabelText('Cidade')).toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: /Mais filtros/i }))
+      const sheetBackdrop = screen.getByTestId('advanced-filters-mobile-sheet')
+      expect(sheetBackdrop).toBeInTheDocument()
+      expect(
+        screen.getByRole('dialog', { name: 'Mais filtros' }),
+      ).toBeInTheDocument()
+
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Fechar mais filtros' }),
+      )
+      expect(
+        screen.queryByTestId('advanced-filters-mobile-sheet'),
+      ).not.toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Ocultar filtros' }))
+      expect(screen.queryByLabelText('Cidade')).not.toBeInTheDocument()
+    } finally {
+      window.matchMedia = originalMatchMedia
     }
   })
 })

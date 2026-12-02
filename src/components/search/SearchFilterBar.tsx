@@ -168,11 +168,11 @@ export function SearchFilterBar({
           )}
         </div>
 
-        <div className="lg:justify-self-center">
+        <div className="w-full min-w-0 lg:w-auto lg:justify-self-center">
           {presets.length > 0 && (
             <div
               data-testid="price-presets-bar"
-              className="flex flex-wrap items-center gap-1.5"
+              className="scrollbar-none flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0"
             >
               {presets.map((preset) => {
                 const isActive =
@@ -188,7 +188,7 @@ export function SearchFilterBar({
                         maxPrice: isActive ? undefined : preset.maxPrice,
                       })
                     }
-                    className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                    className={`shrink-0 cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
                       isActive
                         ? 'bg-[#7C4A06] text-white'
                         : 'bg-[#FAF7F1] text-[#1F1810]/75 hover:bg-[#F1EBE0]'
@@ -224,7 +224,7 @@ export function SearchFilterBar({
           setOpenDropdown(null)
           onSubmit(event)
         }}
-        className="grid grid-cols-1 items-center gap-2 pt-2.5 lg:grid-cols-[1fr_1fr_1.15fr_auto] lg:items-end"
+        className="grid grid-cols-1 items-center gap-2 pt-2.5 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.15fr_auto] lg:items-end"
       >
         <div className="relative flex flex-col gap-1 rounded-xl px-2.5 py-2 transition-colors hover:bg-[#FAF7F1]">
           <label
@@ -282,7 +282,7 @@ export function SearchFilterBar({
 
         <div
           data-testid="price-range-group"
-          className="flex flex-col gap-1 rounded-xl px-2.5 py-2 transition-colors hover:bg-[#FAF7F1] lg:border-l lg:border-[#1F1810]/10"
+          className="flex flex-col gap-1 rounded-xl px-2.5 py-2 transition-colors hover:bg-[#FAF7F1] sm:col-span-2 lg:col-span-1 lg:border-l lg:border-[#1F1810]/10"
         >
           <span className="text-[11px] font-bold tracking-[0.12em] text-[#1F1810]/60 uppercase">
             Faixa de preço (R$)
@@ -299,7 +299,7 @@ export function SearchFilterBar({
                   minPrice: parseOptionalNumber(e.target.value),
                 })
               }
-              className="w-full rounded-lg border border-[#1F1810]/15 bg-white px-2.5 py-1.5 text-sm font-medium text-[#1F1810] placeholder:font-normal placeholder:text-[#1F1810]/45 focus:border-[#7C4A06] focus:outline-none"
+              className="w-full rounded-lg border border-[#1F1810]/15 bg-white px-2.5 py-1.5 text-base font-medium text-[#1F1810] placeholder:font-normal placeholder:text-[#1F1810]/45 focus:border-[#7C4A06] focus:outline-none sm:text-sm"
             />
             <input
               type="text"
@@ -312,14 +312,14 @@ export function SearchFilterBar({
                   maxPrice: parseOptionalNumber(e.target.value),
                 })
               }
-              className="w-full rounded-lg border border-[#1F1810]/15 bg-white px-2.5 py-1.5 text-sm font-medium text-[#1F1810] placeholder:font-normal placeholder:text-[#1F1810]/45 focus:border-[#7C4A06] focus:outline-none"
+              className="w-full rounded-lg border border-[#1F1810]/15 bg-white px-2.5 py-1.5 text-base font-medium text-[#1F1810] placeholder:font-normal placeholder:text-[#1F1810]/45 focus:border-[#7C4A06] focus:outline-none sm:text-sm"
             />
           </div>
         </div>
 
         <div
           data-testid="filter-actions-group"
-          className="flex flex-wrap items-center gap-2 sm:flex-nowrap lg:pb-2"
+          className="grid grid-cols-2 gap-2 sm:col-span-2 sm:flex sm:flex-nowrap lg:col-span-1 lg:pb-2"
         >
           <button
             type="button"

@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -75,7 +76,7 @@ interface UploadQueueItem {
 }
 
 const INPUT_CLASS =
-  'w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 outline-none transition focus:border-[#7C4A06] focus:ring-2 focus:ring-[#7C4A06]/20'
+  'w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 outline-none transition focus:border-[#7C4A06] focus:ring-2 focus:ring-[#7C4A06]/20 sm:py-2 sm:text-sm'
 
 function buildInitialState(property: Property | null): FormState {
   if (!property) {
@@ -286,7 +287,7 @@ export function PropertyFormModal({
     setUploadQueue((prev) => prev.filter((entry) => entry.id !== id))
   }
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     pendingUploadsRef.current = []
     if (uploadedInSessionRef.current.length > 0) {
       const sessionUrls = [...uploadedInSessionRef.current]
@@ -294,7 +295,24 @@ export function PropertyFormModal({
       void Promise.resolve(deletePropertyImages(sessionUrls)).catch(() => {})
     }
     onClose()
-  }
+  }, [onClose])
+
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !submitting && !isUploading) {
+        handleClose()
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [submitting, isUploading, handleClose])
 
   const handleAddImage = () => {
     const trimmed = newImageUrl.trim()
@@ -403,13 +421,13 @@ export function PropertyFormModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-[1px] sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="property-modal-title"
     >
-      <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-neutral-200 px-6 py-4">
+      <div className="animate-scale-in flex h-dvh w-full max-w-3xl flex-col overflow-hidden rounded-none bg-white shadow-xl sm:h-auto sm:max-h-[90dvh] sm:rounded-2xl">
+        <div className="flex items-center justify-between border-b border-neutral-200 px-4 py-3.5 sm:px-6 sm:py-4">
           <h2
             id="property-modal-title"
             className="text-lg font-semibold text-neutral-900"
@@ -420,14 +438,14 @@ export function PropertyFormModal({
             type="button"
             onClick={handleClose}
             aria-label="Fechar modal"
-            className="rounded-lg p-1.5 text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-800"
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-800"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} noValidate className="flex flex-1 flex-col overflow-hidden">
-          <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
+          <div className="flex-1 space-y-6 overflow-y-auto px-4 py-5 sm:px-6">
             {error && (
               <p
                 role="alert"
@@ -549,6 +567,7 @@ export function PropertyFormModal({
                   <input
                     id="prop-price"
                     type="number"
+                    inputMode="decimal"
                     min="0"
                     step="0.01"
                     placeholder="850000"
@@ -568,6 +587,7 @@ export function PropertyFormModal({
                   <input
                     id="prop-iptu"
                     type="number"
+                    inputMode="decimal"
                     min="0"
                     step="0.01"
                     value={form.iptu}
@@ -655,7 +675,7 @@ export function PropertyFormModal({
               <h3 className="text-xs font-semibold tracking-wider text-neutral-500 uppercase">
                 Medidas & Cômodos
               </h3>
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+              <div className="grid grid-cols-2 items-end gap-4 sm:grid-cols-4">
                 <div>
                   <label
                     htmlFor="prop-area"
@@ -666,6 +686,7 @@ export function PropertyFormModal({
                   <input
                     id="prop-area"
                     type="number"
+                    inputMode="decimal"
                     min="0"
                     step="0.01"
                     value={form.areaM2}
@@ -684,6 +705,7 @@ export function PropertyFormModal({
                   <input
                     id="prop-built-area"
                     type="number"
+                    inputMode="decimal"
                     min="0"
                     step="0.01"
                     value={form.builtAreaM2}
@@ -702,6 +724,7 @@ export function PropertyFormModal({
                   <input
                     id="prop-land-area"
                     type="number"
+                    inputMode="decimal"
                     min="0"
                     step="0.01"
                     value={form.landAreaM2}
@@ -720,6 +743,7 @@ export function PropertyFormModal({
                   <input
                     id="prop-suites"
                     type="number"
+                    inputMode="numeric"
                     min="0"
                     value={form.suites}
                     onChange={(e) => updateField('suites', e.target.value)}
@@ -737,6 +761,7 @@ export function PropertyFormModal({
                   <input
                     id="prop-bedrooms"
                     type="number"
+                    inputMode="numeric"
                     min="0"
                     value={form.bedrooms}
                     onChange={(e) => updateField('bedrooms', e.target.value)}
@@ -754,6 +779,7 @@ export function PropertyFormModal({
                   <input
                     id="prop-bathrooms"
                     type="number"
+                    inputMode="numeric"
                     min="0"
                     value={form.bathrooms}
                     onChange={(e) => updateField('bathrooms', e.target.value)}
@@ -771,6 +797,7 @@ export function PropertyFormModal({
                   <input
                     id="prop-parking"
                     type="number"
+                    inputMode="numeric"
                     min="0"
                     value={form.parkingSpaces}
                     onChange={(e) => updateField('parkingSpaces', e.target.value)}
@@ -833,8 +860,8 @@ export function PropertyFormModal({
                       Enviar fotos
                     </span>
                     <span className="text-xs text-neutral-500">
-                      Arraste imagens aqui ou clique para selecionar (conversão
-                      automática para WebP)
+                      Toque para escolher fotos ou arraste imagens aqui
+                      (conversão automática para WebP)
                     </span>
                   </label>
                 </div>
@@ -898,7 +925,7 @@ export function PropertyFormModal({
                 </ul>
               )}
 
-              <div className="flex gap-2">
+              <div className="flex flex-col gap-2 sm:flex-row">
                 <div className="flex-1">
                   <label htmlFor="prop-new-image-url" className="sr-only">
                     URL da foto
@@ -915,7 +942,7 @@ export function PropertyFormModal({
                 <button
                   type="button"
                   onClick={handleAddImage}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-neutral-300 bg-neutral-50 px-3 py-2 text-sm font-medium text-neutral-800 transition hover:bg-neutral-100"
+                  className="inline-flex min-h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-lg border border-neutral-300 bg-neutral-50 px-3 py-2 text-sm font-medium text-neutral-800 transition hover:bg-neutral-100 sm:w-auto"
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
                   Adicionar foto
@@ -931,42 +958,49 @@ export function PropertyFormModal({
                   {form.images.map((url, index) => (
                     <li
                       key={`${url}-${index}`}
-                      className="flex items-center gap-3 rounded-lg border border-neutral-200 bg-neutral-50 p-2"
+                      className="flex items-center gap-2.5 rounded-lg border border-neutral-200 bg-neutral-50 p-2 sm:gap-3"
                     >
                       <img
                         src={url}
                         alt={`Foto ${index + 1}`}
-                        className="h-12 w-16 shrink-0 rounded object-cover bg-neutral-200"
+                        className="h-12 w-16 shrink-0 rounded bg-neutral-200 object-cover"
                       />
-                      <span className="min-w-0 flex-1 truncate text-xs text-neutral-700">
-                        {url}
-                      </span>
-                      <div className="flex items-center gap-1">
+                      <div className="min-w-0 flex-1">
+                        {index === 0 && (
+                          <span className="mb-0.5 inline-block rounded bg-[#7C4A06]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#7C4A06] uppercase">
+                            Capa
+                          </span>
+                        )}
+                        <span className="block truncate text-xs text-neutral-700">
+                          {url}
+                        </span>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => handleMoveImage(index, -1)}
                           disabled={index === 0}
                           aria-label="Subir foto"
-                          className="rounded p-1.5 text-neutral-600 transition hover:bg-neutral-200 disabled:opacity-30"
+                          className="flex h-9 w-9 items-center justify-center rounded-lg text-neutral-600 transition hover:bg-neutral-200 disabled:opacity-30"
                         >
-                          <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+                          <ArrowUp className="h-4 w-4" aria-hidden="true" />
                         </button>
                         <button
                           type="button"
                           onClick={() => handleMoveImage(index, 1)}
                           disabled={index === form.images.length - 1}
                           aria-label="Descer foto"
-                          className="rounded p-1.5 text-neutral-600 transition hover:bg-neutral-200 disabled:opacity-30"
+                          className="flex h-9 w-9 items-center justify-center rounded-lg text-neutral-600 transition hover:bg-neutral-200 disabled:opacity-30"
                         >
-                          <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                          <ArrowDown className="h-4 w-4" aria-hidden="true" />
                         </button>
                         <button
                           type="button"
                           onClick={() => handleRemoveImage(index)}
                           aria-label="Remover foto"
-                          className="rounded p-1.5 text-red-600 transition hover:bg-red-50"
+                          className="flex h-9 w-9 items-center justify-center rounded-lg text-red-600 transition hover:bg-red-50"
                         >
-                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>
                       </div>
                     </li>
@@ -992,19 +1026,19 @@ export function PropertyFormModal({
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-3 border-t border-neutral-200 bg-neutral-50 px-6 py-4">
+          <div className="grid grid-cols-2 gap-2.5 border-t border-neutral-200 bg-neutral-50 px-4 py-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex sm:items-center sm:justify-end sm:gap-3 sm:px-6 sm:py-4 sm:pb-4">
             <button
               type="button"
               onClick={handleClose}
               disabled={submitting}
-              className="rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-700 transition hover:bg-neutral-100 disabled:opacity-50"
+              className="min-h-11 rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-700 transition hover:bg-neutral-100 disabled:opacity-50 sm:min-h-0"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={submitting || isUploading}
-              className="rounded-lg bg-[#7C4A06] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#5E3804] disabled:opacity-60"
+              className="min-h-11 rounded-lg bg-[#7C4A06] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#5E3804] disabled:opacity-60 sm:min-h-0"
             >
               {submitting ? 'Salvando...' : 'Salvar imóvel'}
             </button>

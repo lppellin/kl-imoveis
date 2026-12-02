@@ -82,7 +82,7 @@ export function SearchWizardCards({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           {PURPOSE_CARDS.map(({ value, label, subtitle, Icon }) => {
             const count = value ? purposeCounts[value] : totalCount
             return (
@@ -90,7 +90,7 @@ export function SearchWizardCards({
                 key={label}
                 type="button"
                 onClick={() => onSelectPurpose(value)}
-                className="group flex cursor-pointer items-center gap-4 rounded-2xl border border-[#1F1810]/10 bg-[#FAF7F1]/70 p-4 text-left transition-all duration-200 hover:border-[#7C4A06]/50 hover:bg-white hover:shadow-md"
+                className="group flex cursor-pointer items-center gap-4 rounded-2xl border border-[#1F1810]/10 bg-[#FAF7F1]/70 p-4 text-left transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#7C4A06]/50 hover:bg-white hover:shadow-md active:scale-[0.98]"
               >
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#F1EBE0] text-[#7C4A06] transition-colors group-hover:bg-[#7C4A06] group-hover:text-white">
                   <Icon className="h-5 w-5" aria-hidden="true" />
@@ -131,7 +131,7 @@ export function SearchWizardCards({
   return (
     <div className="p-2 sm:p-3">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={onBackToPurpose}
@@ -154,7 +154,7 @@ export function SearchWizardCards({
               key={label}
               type="button"
               onClick={() => onSelectType(value)}
-              className="group flex cursor-pointer flex-col items-start gap-3 rounded-2xl border border-[#1F1810]/10 bg-white p-3.5 text-left transition-all duration-200 hover:border-[#7C4A06]/50 hover:bg-[#FAF7F1]/70 hover:shadow-md sm:p-4"
+              className="group flex cursor-pointer flex-col items-start gap-3 rounded-2xl border border-[#1F1810]/10 bg-white p-3.5 text-left transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#7C4A06]/50 hover:bg-[#FAF7F1]/70 hover:shadow-md active:scale-[0.98] sm:p-4"
             >
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F1EBE0] text-[#7C4A06] transition-colors group-hover:bg-[#7C4A06] group-hover:text-white">
                 <Icon className="h-4 w-4" aria-hidden="true" />

@@ -2,6 +2,7 @@ import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Property } from '../types/property'
 import { PropertyCard } from './PropertyCard'
+import { PropertyCardSkeletonGrid, Reveal } from './motion/MotionPrimitives'
 
 const MAX_FEATURED_PROPERTIES = 6
 
@@ -66,12 +67,15 @@ export function FeaturedPropertiesCarousel({
       id="imoveis-destaque"
       className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16"
     >
-      <div className="mb-8 flex items-end justify-between gap-4">
+      <Reveal
+        y={18}
+        className="mb-8 flex items-end justify-between gap-4"
+      >
         <div>
           <p className="mb-2 text-xs font-semibold tracking-[0.18em] text-[#7C4A06] uppercase">
             Últimas novidades
           </p>
-          <h2 className="font-display text-3xl font-semibold text-[#1F1810] sm:text-4xl">
+          <h2 className="font-display text-2xl font-semibold text-[#1F1810] sm:text-4xl">
             Imóveis em destaque
           </h2>
         </div>
@@ -79,17 +83,15 @@ export function FeaturedPropertiesCarousel({
         <button
           type="button"
           onClick={onViewAll}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#7C4A06]/25 bg-white px-4 py-2 text-sm font-semibold text-[#7C4A06] shadow-xs transition-colors hover:border-[#7C4A06] hover:bg-[#7C4A06] hover:text-white"
+          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#7C4A06]/25 bg-white px-4 py-2 text-sm font-semibold text-[#7C4A06] shadow-xs transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#7C4A06] hover:bg-[#7C4A06] hover:text-white active:scale-[0.98]"
         >
           Ver mais
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
-      </div>
+      </Reveal>
 
       {isLoading ? (
-        <div className="rounded-2xl border border-[#1F1810]/10 bg-white p-10 text-center text-sm text-[#1F1810]/70 shadow-sm">
-          Carregando imóveis...
-        </div>
+        <PropertyCardSkeletonGrid count={3} />
       ) : loadError ? (
         <div
           role="alert"
@@ -104,13 +106,13 @@ export function FeaturedPropertiesCarousel({
           </p>
         </div>
       ) : (
-        <div className="relative">
+        <Reveal y={20} delay={0.08} className="relative">
           <button
             type="button"
             aria-label="Imóveis anteriores"
             disabled={!canScrollPrev}
             onClick={() => scrollPage(-1)}
-            className="absolute top-1/2 -left-3 z-10 hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#1F1810]/15 bg-white/95 text-[#1F1810] shadow-lg backdrop-blur transition-all hover:bg-[#7C4A06] hover:text-white disabled:pointer-events-none disabled:opacity-0 sm:inline-flex"
+            className="absolute top-1/2 left-2 z-10 hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#1F1810]/15 bg-white/95 text-[#1F1810] shadow-lg backdrop-blur transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 hover:bg-[#7C4A06] hover:text-white active:scale-95 disabled:pointer-events-none disabled:opacity-0 sm:inline-flex lg:-left-3"
           >
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -119,7 +121,7 @@ export function FeaturedPropertiesCarousel({
             ref={trackRef}
             data-testid="featured-carousel-track"
             onScroll={syncScrollState}
-            className="scrollbar-none flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pt-1.5 pb-2"
+            className="scrollbar-none -mx-4 flex snap-x snap-mandatory scroll-pl-4 gap-6 overflow-x-auto scroll-smooth px-4 pt-1.5 pb-2 sm:mx-0 sm:scroll-pl-0 sm:px-0"
           >
             {featured.map((property) => (
               <div
@@ -141,11 +143,11 @@ export function FeaturedPropertiesCarousel({
             aria-label="Próximos imóveis"
             disabled={!canScrollNext}
             onClick={() => scrollPage(1)}
-            className="absolute top-1/2 -right-3 z-10 hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#1F1810]/15 bg-white/95 text-[#1F1810] shadow-lg backdrop-blur transition-all hover:bg-[#7C4A06] hover:text-white disabled:pointer-events-none disabled:opacity-0 sm:inline-flex"
+            className="absolute top-1/2 right-2 z-10 hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#1F1810]/15 bg-white/95 text-[#1F1810] shadow-lg backdrop-blur transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 hover:bg-[#7C4A06] hover:text-white active:scale-95 disabled:pointer-events-none disabled:opacity-0 sm:inline-flex lg:-right-3"
           >
             <ChevronRight className="h-5 w-5" aria-hidden="true" />
           </button>
-        </div>
+        </Reveal>
       )}
     </section>
   )

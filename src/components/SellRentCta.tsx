@@ -1,5 +1,6 @@
 import { Check, MessageCircle } from 'lucide-react'
 import { BROKER_WHATSAPP_URL } from './BrokerContact'
+import { Reveal } from './motion/MotionPrimitives'
 
 const OWNER_BENEFITS = [
   'Avaliação sem custo',
@@ -10,7 +11,10 @@ const OWNER_BENEFITS = [
 export function SellRentCta() {
   return (
     <section id="anuncie" className="bg-[#F1EBE0]">
-      <div className="mx-auto flex max-w-6xl flex-col items-center px-4 py-20 text-center sm:px-6 sm:py-24">
+      <Reveal
+        y={20}
+        className="mx-auto flex max-w-6xl flex-col items-center px-4 py-14 text-center sm:px-6 sm:py-20 lg:py-24"
+      >
         <span className="mb-4 inline-flex items-center rounded-full bg-[#7C4A06]/12 px-3.5 py-1 text-[11px] font-semibold tracking-[0.16em] text-[#7C4A06] uppercase">
           Para proprietários
         </span>
@@ -33,12 +37,12 @@ export function SellRentCta() {
           href={BROKER_WHATSAPP_URL}
           target="_blank"
           rel="noreferrer"
-          className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-[#7C4A06] px-7 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#5E3804] active:scale-[0.98]"
+          className="mt-8 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#7C4A06] px-7 text-sm font-semibold text-white transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#5E3804] hover:shadow-md active:scale-[0.98] sm:w-auto"
         >
           <MessageCircle className="h-4 w-4" aria-hidden="true" />
           Entrar em contato
         </a>
-      </div>
+      </Reveal>
     </section>
   )
 }

@@ -1,4 +1,4 @@
-import { BadgeCheck, ChevronDown, SlidersHorizontal } from 'lucide-react'
+import { BadgeCheck, ChevronDown, RotateCcw, SlidersHorizontal } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 import * as m from 'motion/react-m'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
@@ -179,6 +179,9 @@ export function HeroSearch({
   }, [activeAdvancedCount, draft])
   const isMobileCollapsed =
     compact && collapsibleOnMobile && isCompactViewport && !mobileSearchOpen
+  const showMobileFiltersHeader =
+    compact && collapsibleOnMobile && isCompactViewport
+  const canClearFilters = hasAnySearchCriteria(draft)
   const isAdvancedOpen = step === 3 && showAdvanced
   if (!isCompactViewport && isAdvancedOpen && !renderedAdvanced) {
     setRenderedAdvanced(true)
@@ -437,8 +440,21 @@ export function HeroSearch({
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
               >
-                {compact && collapsibleOnMobile && isCompactViewport && (
-                  <div className="mb-1 flex items-center justify-end px-1 lg:hidden">
+                {showMobileFiltersHeader && (
+                  <div
+                    data-testid="mobile-filters-header"
+                    className="mb-1 flex items-center justify-end gap-2 px-1 lg:hidden"
+                  >
+                    {canClearFilters && (
+                      <button
+                        type="button"
+                        onClick={handleClearFilters}
+                        className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-[#7C4A06] transition-colors hover:bg-[#FAF7F1] hover:text-[#5E3804]"
+                      >
+                        <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                        Limpar filtros
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => {
@@ -459,7 +475,9 @@ export function HeroSearch({
                   activeAdvancedCount={activeAdvancedCount}
                   onChangeCriteria={updateDraft}
                   onSelectCompactPurpose={handleSelectCompactPurpose}
-                  onClearFilters={handleClearFilters}
+                  onClearFilters={
+                    showMobileFiltersHeader ? undefined : handleClearFilters
+                  }
                   onToggleAdvanced={() => setShowAdvanced((prev) => !prev)}
                   onEditStep={(targetStep) => {
                     setShowAdvanced(false)

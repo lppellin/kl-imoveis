@@ -121,7 +121,7 @@ export function SearchFilterBar({
         data-testid="filter-top-bar"
         className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1F1810]/10 px-2 pb-2.5 lg:grid lg:grid-cols-[1.35fr_auto_1fr] lg:items-center"
       >
-        <div className="lg:justify-self-start">
+        <div className="order-1 lg:order-none lg:justify-self-start">
           {compact ? (
             <div
               role="tablist"
@@ -168,7 +168,13 @@ export function SearchFilterBar({
           )}
         </div>
 
-        <div className="w-full min-w-0 lg:w-auto lg:justify-self-center">
+        <div
+          className={
+            presets.length > 0
+              ? 'order-3 w-full min-w-0 basis-full lg:order-none lg:w-auto lg:basis-auto lg:justify-self-center'
+              : 'hidden lg:block lg:justify-self-center'
+          }
+        >
           {presets.length > 0 && (
             <div
               data-testid="price-presets-bar"
@@ -202,7 +208,7 @@ export function SearchFilterBar({
           )}
         </div>
 
-        <div className="flex items-center justify-end lg:justify-self-end">
+        <div className="order-2 flex items-center justify-end lg:order-none lg:justify-self-end">
           {canClearFilters && (
             <button
               type="button"

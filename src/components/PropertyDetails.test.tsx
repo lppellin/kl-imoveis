@@ -141,6 +141,39 @@ describe('PropertyDetails', () => {
     )
   })
 
+  it('renders favorite toggle button reflecting isSaved state and calling onToggleFavorite', () => {
+    const onToggleFavorite = vi.fn()
+    const { rerender } = render(
+      <PropertyDetails
+        property={sampleProperty}
+        isSaved={false}
+        onToggleFavorite={onToggleFavorite}
+      />,
+    )
+
+    const saveButton = screen.getByRole('button', { name: /Salvar imóvel/i })
+    expect(saveButton).toHaveAttribute('aria-pressed', 'false')
+    expect(saveButton).toHaveTextContent('Salvar')
+
+    fireEvent.click(saveButton)
+    expect(onToggleFavorite).toHaveBeenCalledTimes(1)
+    expect(onToggleFavorite).toHaveBeenCalledWith(sampleProperty)
+
+    rerender(
+      <PropertyDetails
+        property={sampleProperty}
+        isSaved={true}
+        onToggleFavorite={onToggleFavorite}
+      />,
+    )
+
+    const savedButton = screen.getByRole('button', {
+      name: /Remover dos favoritos/i,
+    })
+    expect(savedButton).toHaveAttribute('aria-pressed', 'true')
+    expect(savedButton).toHaveTextContent('Salvo')
+  })
+
   it('closes lightbox on Escape/backdrop and hides navigation arrows for single-image properties', () => {
     const singleImageProperty: Property = {
       ...sampleProperty,

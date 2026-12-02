@@ -9,6 +9,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  Heart,
   LayoutGrid,
   MapPin,
   Maximize2,
@@ -32,12 +33,16 @@ interface PropertyDetailsProps {
   property: Property
   backToSearchHref?: string
   onBackToSearch?: () => void
+  isSaved?: boolean
+  onToggleFavorite?: (property: Property) => void
 }
 
 export function PropertyDetails({
   property,
   backToSearchHref = '/imoveis',
   onBackToSearch,
+  isSaved = false,
+  onToggleFavorite,
 }: PropertyDetailsProps) {
   const isMobileGallery = useMediaQuery('(max-width: 767px)')
   const isCompactViewport = useMediaQuery('(max-width: 1023px)')
@@ -224,11 +229,30 @@ export function PropertyDetails({
           Voltar para a busca
         </a>
 
-        <button
-          type="button"
-          onClick={() => void handleShare()}
-          className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg border border-[#1F1810]/15 bg-white px-3.5 py-2 text-xs font-semibold text-[#1F1810] shadow-xs transition-all duration-200 hover:border-[#7C4A06]/50 hover:text-[#7C4A06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C4A06] active:scale-[0.98] sm:text-sm"
-        >
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onToggleFavorite?.(property)}
+            aria-label={isSaved ? 'Remover dos favoritos' : 'Salvar imóvel'}
+            aria-pressed={isSaved}
+            className={`inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg border bg-white px-3.5 py-2 text-xs font-semibold shadow-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C4A06] sm:text-sm ${
+              isSaved
+                ? 'border-[#DC2626]/30 text-[#DC2626] hover:border-[#DC2626]/60'
+                : 'border-[#1F1810]/15 text-[#1F1810] hover:border-[#DC2626]/40 hover:text-[#DC2626]'
+            }`}
+          >
+            <Heart
+              className={`h-4 w-4 ${isSaved ? 'fill-current' : ''}`}
+              aria-hidden="true"
+            />
+            <span>{isSaved ? 'Salvo' : 'Salvar'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void handleShare()}
+            className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg border border-[#1F1810]/15 bg-white px-3.5 py-2 text-xs font-semibold text-[#1F1810] shadow-xs transition-all duration-200 hover:border-[#7C4A06]/50 hover:text-[#7C4A06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C4A06] active:scale-[0.98] sm:text-sm"
+          >
           <m.span
             key={shareCopied ? 'copied' : 'share'}
             initial={{ opacity: 0, y: 4 }}
@@ -247,8 +271,9 @@ export function PropertyDetails({
                 <span>Compartilhar</span>
               </>
             )}
-          </m.span>
-        </button>
+            </m.span>
+          </button>
+        </div>
       </div>
 
       {/* Photo Mosaic / Mobile Carousel */}

@@ -57,6 +57,7 @@ export function PropertyCard({
 
   return (
     <article
+      data-property-id={property.id}
       onClick={() => onSelect?.(property)}
       className={`group flex flex-col overflow-hidden rounded-2xl border border-[#1F1810]/10 bg-white shadow-sm transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] [@media(hover:hover)]:hover:-translate-y-1 [@media(hover:hover)]:hover:shadow-xl [@media(hover:hover)]:hover:shadow-[#1F1810]/10 ${
         onSelect ? 'cursor-pointer' : ''

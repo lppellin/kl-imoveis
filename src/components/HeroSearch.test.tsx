@@ -491,10 +491,11 @@ describe('HeroSearch', () => {
     }))
 
     try {
+      const onSearch = vi.fn()
       render(
         <HeroSearch
           properties={MOCK_PROPERTIES}
-          onSearch={vi.fn()}
+          onSearch={onSearch}
           compact
           collapsibleOnMobile
           activeCriteria={{ purpose: 'Venda' }}
@@ -511,6 +512,17 @@ describe('HeroSearch', () => {
       fireEvent.click(toggleBtn)
       expect(screen.getByLabelText('Cidade')).toBeInTheDocument()
 
+      const mobileHeader = screen.getByTestId('mobile-filters-header')
+      expect(
+        within(mobileHeader).getByRole('button', { name: 'Limpar filtros' }),
+      ).toBeInTheDocument()
+      expect(
+        within(mobileHeader).getByRole('button', { name: 'Ocultar filtros' }),
+      ).toBeInTheDocument()
+      expect(
+        screen.getAllByRole('button', { name: 'Limpar filtros' }),
+      ).toHaveLength(1)
+
       fireEvent.click(screen.getByRole('button', { name: /Mais filtros/i }))
       const sheetBackdrop = screen.getByTestId('advanced-filters-mobile-sheet')
       expect(sheetBackdrop).toBeInTheDocument()
@@ -524,6 +536,11 @@ describe('HeroSearch', () => {
       expect(
         screen.queryByTestId('advanced-filters-mobile-sheet'),
       ).not.toBeInTheDocument()
+
+      fireEvent.click(
+        within(mobileHeader).getByRole('button', { name: 'Limpar filtros' }),
+      )
+      expect(onSearch).toHaveBeenCalledWith({})
 
       fireEvent.click(screen.getByRole('button', { name: 'Ocultar filtros' }))
       expect(screen.queryByLabelText('Cidade')).not.toBeInTheDocument()

@@ -173,4 +173,78 @@ describe('PropertyDetails', () => {
     expect(savedButton).toHaveAttribute('aria-pressed', 'true')
     expect(savedButton).toHaveTextContent('Salvo')
   })
+
+  it('closes lightbox on Escape/backdrop and hides navigation arrows for single-image properties', () => {
+    const singleImageProperty: Property = {
+      ...sampleProperty,
+      images: ['https://example.com/only.jpg'],
+    }
+    render(<PropertyDetails property={singleImageProperty} />)
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Mostrar todas as fotos/i }),
+    )
+    const dialog = screen.getByRole('dialog', {
+      name: 'Galeria de fotos do imóvel',
+    })
+    expect(dialog).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Foto anterior do modal' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Próxima foto do modal' }),
+    ).not.toBeInTheDocument()
+
+    fireEvent.click(dialog)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Mostrar todas as fotos/i }),
+    )
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('copies link via clipboard fallback when Compartilhar is clicked without Web Share API', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    })
+
+    render(<PropertyDetails property={sampleProperty} />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Compartilhar/i }))
+    expect(writeText).toHaveBeenCalledWith(window.location.href)
+    expect(await screen.findByText('Link copiado')).toBeInTheDocument()
+  })
+
+  it('renders mobile swipe gallery and sticky bottom WhatsApp CTA on mobile viewports', () => {
+    const originalMatchMedia = window.matchMedia
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches:
+        query === '(max-width: 767px)' || query === '(max-width: 1023px)',
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }))
+
+    try {
+      render(<PropertyDetails property={sampleProperty} />)
+
+      expect(screen.getByTestId('mobile-gallery-carousel')).toBeInTheDocument()
+      const stickyBar = screen.getByTestId('mobile-sticky-cta')
+      expect(stickyBar).toBeInTheDocument()
+      expect(
+        screen.getByRole('link', { name: 'Falar com corretor no WhatsApp' }),
+      ).toHaveAttribute('href', expect.stringContaining('wa.me/5547991234561'))
+    } finally {
+      window.matchMedia = originalMatchMedia
+    }
+  })
 })

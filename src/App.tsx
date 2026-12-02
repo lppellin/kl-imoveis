@@ -1,4 +1,5 @@
 import { ArrowRight, ArrowUpDown, ChevronDown } from 'lucide-react'
+import * as m from 'motion/react-m'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FeaturedPropertiesCarousel } from './components/FeaturedPropertiesCarousel'
 import { Footer } from './components/Footer'
@@ -10,6 +11,11 @@ import { PropertyDetails } from './components/PropertyDetails'
 import { SellRentCta } from './components/SellRentCta'
 import { TrustStats } from './components/TrustStats'
 import { AdminPage } from './components/admin/AdminPage'
+import {
+  MotionProvider,
+  PropertyCardSkeletonGrid,
+} from './components/motion/MotionPrimitives'
+import { EDITORIAL_EASE } from './components/motion/motionTokens'
 import { isSupabaseConfigured } from './lib/supabase'
 import {
   FALLBACK_STORAGE_KEY,
@@ -447,11 +453,7 @@ export function App() {
     onEmptyAction: () => void,
   ) => {
     if (isLoading) {
-      return (
-        <div className="rounded-2xl border border-[#1F1810]/10 bg-white p-10 text-center text-sm text-[#1F1810]/70 shadow-sm">
-          Carregando imóveis...
-        </div>
-      )
+      return <PropertyCardSkeletonGrid count={6} />
     }
     if (loadError) {
       return (
@@ -492,18 +494,29 @@ export function App() {
     )
   }
 
-  return (
-    <div className="flex min-h-screen flex-col bg-[#FAF7F1] text-[#1F1810]">
-      <Header
-        onNavigateHome={navigateToHome}
-        onFilterPurpose={handleFilterPurpose}
-        onNavigateFavorites={navigateToFavorites}
-        onNavigateSection={navigateToSection}
-      />
+  const routeMotionKey =
+    route.view === 'property' ? `property-${route.code}` : route.view
 
-      <main className="flex-1">
+  return (
+    <MotionProvider>
+      <div className="flex min-h-dvh flex-col bg-[#FAF7F1] text-[#1F1810]">
+        <Header
+          activeRoute={route.view}
+          onNavigateHome={navigateToHome}
+          onFilterPurpose={handleFilterPurpose}
+          onNavigateFavorites={navigateToFavorites}
+          onNavigateSection={navigateToSection}
+        />
+
+        <main className="flex-1">
+          <m.div
+            key={routeMotionKey}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
+          >
         {route.view === 'favorites' && (
-          <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16">
+          <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:py-16">
             <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
               <div>
                 <p className="mb-2 text-xs font-semibold tracking-[0.18em] text-[#7C4A06] uppercase">
@@ -546,11 +559,12 @@ export function App() {
               properties={visibleProperties}
               onSearch={handleSearch}
               compact
+              collapsibleOnMobile
               selectedPurpose={activeCriteria.purpose}
               activeCriteria={activeCriteria}
             />
 
-            <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16">
+            <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:py-16">
               <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <p className="mb-2 text-xs font-semibold tracking-[0.18em] text-[#7C4A06] uppercase">
@@ -582,7 +596,7 @@ export function App() {
                               e.target.value as PropertySortOption,
                             )
                           }
-                          className="cursor-pointer appearance-none rounded-xl border border-[#1F1810]/15 bg-white py-2 pr-8 pl-8 text-xs font-semibold text-[#1F1810] shadow-xs transition-colors hover:border-[#7C4A06]/50 hover:bg-[#FAF7F1] focus:border-[#7C4A06] focus:outline-none sm:text-sm"
+                          className="min-h-11 cursor-pointer appearance-none rounded-xl border border-[#1F1810]/15 bg-white py-2 pr-8 pl-8 text-base font-semibold text-[#1F1810] shadow-xs transition-colors hover:border-[#7C4A06]/50 hover:bg-[#FAF7F1] focus:border-[#7C4A06] focus:outline-none sm:min-h-0 sm:text-sm"
                         >
                           {LISTINGS_SORT_OPTIONS.map((option) => (
                             <option key={option.value} value={option.value}>
@@ -640,6 +654,7 @@ export function App() {
               properties={visibleProperties}
               onSearch={handleSearch}
               compact
+              collapsibleOnMobile
             />
 
             {isLoading ? (
@@ -701,15 +716,17 @@ export function App() {
             <SellRentCta />
           </>
         )}
-      </main>
+          </m.div>
+        </main>
 
-      <Footer
-        onNavigateHome={navigateToHome}
-        onFilterPurpose={handleFilterPurpose}
-        onNavigateFavorites={navigateToFavorites}
-        onNavigateSection={navigateToSection}
-      />
-    </div>
+        <Footer
+          onNavigateHome={navigateToHome}
+          onFilterPurpose={handleFilterPurpose}
+          onNavigateFavorites={navigateToFavorites}
+          onNavigateSection={navigateToSection}
+        />
+      </div>
+    </MotionProvider>
   )
 }
 

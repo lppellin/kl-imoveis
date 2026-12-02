@@ -516,4 +516,67 @@ describe('AdminPage', () => {
     })
     expect(screen.queryByText(/Página \d+ de \d+/i)).not.toBeInTheDocument()
   })
+
+  it('filters properties by status chips and closes delete modal on Escape or Cancelar', async () => {
+    render(<AdminPage onNavigateHome={vi.fn()} />)
+    authenticateThroughLogin()
+    await screen.findByText('KL-101')
+
+    fireEvent.click(screen.getByRole('button', { name: /Ocultar KL-101/i }))
+    await screen.findByRole('button', { name: /Exibir KL-101/i })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ocultos' }))
+    expect(screen.getByText('KL-101')).toBeInTheDocument()
+    expect(screen.queryByText('KL-102')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Visíveis' }))
+    expect(screen.queryByText('KL-101')).not.toBeInTheDocument()
+    expect(screen.getByText('KL-102')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Todos' }))
+    expect(screen.getByText('KL-101')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /Excluir KL-101/i }))
+    expect(
+      screen.getByRole('alertdialog', { name: 'Confirmação de exclusão' }),
+    ).toBeInTheDocument()
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(
+      screen.queryByRole('alertdialog', { name: 'Confirmação de exclusão' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('renders mobile cards and mobile sort selector on <768px viewports', async () => {
+    const originalMatchMedia = window.matchMedia
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query === '(max-width: 767px)',
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }))
+
+    try {
+      render(<AdminPage onNavigateHome={vi.fn()} />)
+      authenticateThroughLogin()
+      await screen.findByText('KL-101')
+
+      expect(screen.getByTestId('admin-mobile-list')).toBeInTheDocument()
+      expect(screen.queryByRole('table')).not.toBeInTheDocument()
+
+      const sortSelect = screen.getByLabelText('Ordenar imóveis')
+      fireEvent.change(sortSelect, { target: { value: 'price-desc' } })
+
+      const firstCard = screen
+        .getByTestId('admin-mobile-list')
+        .querySelector('li')
+      expect(firstCard?.textContent).toContain('KL-105')
+    } finally {
+      window.matchMedia = originalMatchMedia
+    }
+  })
 })

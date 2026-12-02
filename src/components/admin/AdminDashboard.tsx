@@ -15,6 +15,7 @@ import {
   Search,
   Trash2,
 } from 'lucide-react'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { isSupabaseConfigured } from '../../lib/supabase'
 import { deletePropertyImages } from '../../services/imageUploadService'
 import {
@@ -36,11 +37,30 @@ interface AdminDashboardProps {
 
 type AdminSortColumn = 'purpose' | 'location' | 'price' | 'status'
 type SortDirection = 'asc' | 'desc'
+type AdminStatusFilter = 'all' | 'visible' | 'hidden'
 
 interface AdminSortState {
   column: AdminSortColumn
   direction: SortDirection
 }
+
+const STATUS_FILTER_OPTIONS: Array<{ value: AdminStatusFilter; label: string }> = [
+  { value: 'all', label: 'Todos' },
+  { value: 'visible', label: 'Visíveis' },
+  { value: 'hidden', label: 'Ocultos' },
+]
+
+const MOBILE_SORT_OPTIONS: Array<{ value: string; label: string }> = [
+  { value: 'default', label: 'Ordenar: Padrão' },
+  { value: 'price-asc', label: 'Ordenar: Menor valor' },
+  { value: 'price-desc', label: 'Ordenar: Maior valor' },
+  { value: 'location-asc', label: 'Ordenar: Localização (A-Z)' },
+  { value: 'location-desc', label: 'Ordenar: Localização (Z-A)' },
+  { value: 'purpose-asc', label: 'Ordenar: Finalidade (A-Z)' },
+  { value: 'purpose-desc', label: 'Ordenar: Finalidade (Z-A)' },
+  { value: 'status-asc', label: 'Ordenar: Visíveis primeiro' },
+  { value: 'status-desc', label: 'Ordenar: Ocultos primeiro' },
+]
 
 const ITEMS_PER_PAGE = 10
 
@@ -71,9 +91,11 @@ export function AdminDashboard({
   onNavigateHome,
   onPropertiesUpdated,
 }: AdminDashboardProps) {
+  const isMobile = useMediaQuery('(max-width: 767px)')
   const [properties, setProperties] = useState<Property[]>([])
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
+  const [statusFilter, setStatusFilter] = useState<AdminStatusFilter>('all')
   const [sortState, setSortState] = useState<AdminSortState | null>(null)
   const [currentPage, setCurrentPage] = useState(1)
   const [feedback, setFeedback] = useState<{
@@ -120,17 +142,33 @@ export function AdminDashboard({
     }
   }, [])
 
+  useEffect(() => {
+    if (!pendingDelete) return
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !deleting) {
+        setPendingDelete(null)
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [pendingDelete, deleting])
+
   const filteredProperties = useMemo(() => {
     const query = searchTerm.trim().toLowerCase()
-    if (!query) return properties
-    return properties.filter(
-      (property) =>
+    return properties.filter((property) => {
+      if (statusFilter === 'visible' && property.isHidden) return false
+      if (statusFilter === 'hidden' && !property.isHidden) return false
+      if (!query) return true
+      return (
         property.code.toLowerCase().includes(query) ||
         property.title.toLowerCase().includes(query) ||
         property.neighborhood.toLowerCase().includes(query) ||
-        property.city.toLowerCase().includes(query),
-    )
-  }, [properties, searchTerm])
+        property.city.toLowerCase().includes(query)
+      )
+    })
+  }, [properties, searchTerm, statusFilter])
 
   const sortedProperties = useMemo(() => {
     if (!sortState) return filteredProperties
@@ -159,6 +197,23 @@ export function AdminDashboard({
     })
     setCurrentPage(1)
   }
+
+  const handleMobileSortChange = (value: string) => {
+    if (value === 'default') {
+      setSortState(null)
+    } else {
+      const [column, direction] = value.split('-') as [
+        AdminSortColumn,
+        SortDirection,
+      ]
+      setSortState({ column, direction })
+    }
+    setCurrentPage(1)
+  }
+
+  const mobileSortValue = sortState
+    ? `${sortState.column}-${sortState.direction}`
+    : 'default'
 
   const commitList = (nextList: Property[]) => {
     setProperties(nextList)
@@ -248,11 +303,11 @@ export function AdminDashboard({
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF7F1]">
-      <header className="border-b border-[#1F1810]/10 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-xl font-semibold text-neutral-900">
+    <div className="min-h-dvh bg-[#FAF7F1]">
+      <header className="sticky top-0 z-30 border-b border-[#1F1810]/10 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6 sm:py-4">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <h1 className="text-lg font-semibold text-neutral-900 sm:text-xl">
               Painel Admin
             </h1>
             <span
@@ -270,7 +325,7 @@ export function AdminDashboard({
             <button
               type="button"
               onClick={onNavigateHome}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50"
             >
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
               Ver site
@@ -278,7 +333,7 @@ export function AdminDashboard({
             <button
               type="button"
               onClick={onLogout}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
               Sair
@@ -300,7 +355,7 @@ export function AdminDashboard({
         {feedback && (
           <div
             role="status"
-            className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm ${
+            className={`animate-fade-up flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${
               feedback.type === 'success'
                 ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
                 : 'border-red-200 bg-red-50 text-red-700'
@@ -310,74 +365,131 @@ export function AdminDashboard({
             <button
               type="button"
               onClick={() => setFeedback(null)}
-              className="text-xs font-medium underline"
+              className="shrink-0 rounded px-2 py-1 text-xs font-medium underline"
             >
               Fechar
             </button>
           </div>
         )}
 
-        <div className="flex flex-col gap-3 rounded-xl border border-neutral-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-          <div className="relative flex-1">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-neutral-400"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={searchTerm}
-              onChange={(e) => {
-                setSearchTerm(e.target.value)
-                setCurrentPage(1)
-              }}
-              placeholder="Buscar por código, título, bairro ou cidade..."
-              className="w-full rounded-lg border border-neutral-300 py-2 pr-3 pl-9 text-sm text-neutral-900 outline-none transition focus:border-[#7C4A06] focus:ring-2 focus:ring-[#7C4A06]/20"
-            />
+        <div className="flex flex-col gap-3 rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative flex-1">
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-neutral-400"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={searchTerm}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value)
+                  setCurrentPage(1)
+                }}
+                placeholder="Buscar por código, título, bairro ou cidade..."
+                className="w-full rounded-lg border border-neutral-300 py-2.5 pr-3 pl-9 text-base text-neutral-900 outline-none transition focus:border-[#7C4A06] focus:ring-2 focus:ring-[#7C4A06]/20 sm:py-2 sm:text-sm"
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-4 sm:justify-end">
+              <span className="text-sm text-neutral-500">
+                {filteredProperties.length}{' '}
+                {filteredProperties.length === 1 ? 'imóvel' : 'imóveis'}
+              </span>
+              <button
+                type="button"
+                onClick={() => setModalState({ open: true, property: null })}
+                className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-[#7C4A06] px-4 py-2 text-sm font-medium text-white transition-all duration-200 hover:bg-[#5E3804] active:scale-[0.98]"
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Novo imóvel
+              </button>
+            </div>
           </div>
 
-          <div className="flex items-center justify-between gap-4 sm:justify-end">
-            <span className="text-sm text-neutral-500">
-              {filteredProperties.length}{' '}
-              {filteredProperties.length === 1 ? 'imóvel' : 'imóveis'}
-            </span>
-            <button
-              type="button"
-              onClick={() => setModalState({ open: true, property: null })}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#7C4A06] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#5E3804]"
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-neutral-100 pt-3">
+            <div
+              role="group"
+              aria-label="Filtrar por status"
+              className="flex flex-wrap items-center gap-1.5"
             >
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              Novo imóvel
-            </button>
+              {STATUS_FILTER_OPTIONS.map((option) => {
+                const isSelected = statusFilter === option.value
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => {
+                      setStatusFilter(option.value)
+                      setCurrentPage(1)
+                    }}
+                    className={`min-h-9 cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                      isSelected
+                        ? 'bg-[#7C4A06] text-white'
+                        : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                )
+              })}
+            </div>
+
+            {isMobile && (
+              <select
+                aria-label="Ordenar imóveis"
+                value={mobileSortValue}
+                onChange={(e) => handleMobileSortChange(e.target.value)}
+                className="min-h-10 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-base font-medium text-neutral-800 outline-none focus:border-[#7C4A06] focus:ring-2 focus:ring-[#7C4A06]/20"
+              >
+                {MOBILE_SORT_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
         </div>
 
         {pendingDelete && (
           <div
-            role="alertdialog"
-            aria-label="Confirmação de exclusão"
-            className="flex flex-col justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-4 sm:flex-row sm:items-center"
+            onClick={(e) => {
+              if (e.target === e.currentTarget && !deleting) {
+                setPendingDelete(null)
+              }
+            }}
+            className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]"
           >
-            <p className="text-sm font-medium text-red-900">
-              Confirmar exclusão do imóvel {pendingDelete.code} (
-              {pendingDelete.title})?
-            </p>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setPendingDelete(null)}
-                disabled={deleting}
-                className="rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleConfirmDelete()}
-                disabled={deleting}
-                className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-60"
-              >
-                {deleting ? 'Excluindo...' : 'Excluir definitivamente'}
-              </button>
+            <div
+              role="alertdialog"
+              aria-modal="true"
+              aria-label="Confirmação de exclusão"
+              className="animate-scale-in w-full max-w-md rounded-2xl border border-red-200 bg-white p-5 shadow-xl"
+            >
+              <p className="text-sm font-medium text-red-900">
+                Confirmar exclusão do imóvel {pendingDelete.code} (
+                {pendingDelete.title})?
+              </p>
+              <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <button
+                  type="button"
+                  onClick={() => setPendingDelete(null)}
+                  disabled={deleting}
+                  className="min-h-10 rounded-lg border border-neutral-300 bg-white px-3.5 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleConfirmDelete()}
+                  disabled={deleting}
+                  className="min-h-10 rounded-lg bg-red-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-60"
+                >
+                  {deleting ? 'Excluindo...' : 'Excluir definitivamente'}
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -392,156 +504,263 @@ export function AdminDashboard({
           </div>
         ) : (
           <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-left text-sm">
-                <thead className="border-b border-neutral-200 bg-neutral-50 text-xs font-semibold tracking-wider text-neutral-600 uppercase">
-                  <tr>
-                    <th className="px-4 py-3">Imóvel</th>
-                    {SORTABLE_COLUMNS.map(({ key, label }) => {
-                      const isActive = sortState?.column === key
-                      const ariaSort = isActive
-                        ? sortState.direction === 'asc'
-                          ? 'ascending'
-                          : 'descending'
-                        : 'none'
-                      const SortIcon = !isActive
-                        ? ArrowUpDown
-                        : sortState.direction === 'asc'
-                          ? ArrowUp
-                          : ArrowDown
+            {isMobile ? (
+              <ul
+                data-testid="admin-mobile-list"
+                className="divide-y divide-neutral-200"
+              >
+                {paginatedProperties.map((property) => (
+                  <li
+                    key={property.id}
+                    className={`space-y-3 p-4 ${
+                      property.isHidden ? 'bg-neutral-50/70 opacity-85' : ''
+                    }`}
+                  >
+                    <div className="flex items-start gap-3">
+                      {property.images[0] ? (
+                        <img
+                          src={property.images[0]}
+                          alt={property.title}
+                          className="h-16 w-20 shrink-0 rounded-lg bg-neutral-200 object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-neutral-400">
+                          <Building2 className="h-5 w-5" aria-hidden="true" />
+                        </div>
+                      )}
 
-                      return (
-                        <th key={key} aria-sort={ariaSort} className="px-4 py-3">
-                          <button
-                            type="button"
-                            onClick={() => handleToggleSort(key)}
-                            aria-label={`Ordenar por ${label}`}
-                            className={`inline-flex items-center gap-1.5 uppercase transition hover:text-neutral-900 ${
-                              isActive ? 'text-[#7C4A06]' : 'text-neutral-600'
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="inline-block rounded bg-neutral-100 px-1.5 py-0.5 text-xs font-semibold text-neutral-800">
+                            {property.code}
+                          </span>
+                          <span
+                            className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                              property.isHidden
+                                ? 'bg-amber-100 text-amber-800'
+                                : 'bg-emerald-50 text-emerald-700'
                             }`}
                           >
-                            <span>{label}</span>
-                            <SortIcon
-                              className={`h-3.5 w-3.5 ${
-                                isActive ? 'text-[#7C4A06]' : 'text-neutral-400'
+                            {property.isHidden ? 'Oculto' : 'Visível'}
+                          </span>
+                        </div>
+                        <p className="mt-1 font-medium text-neutral-900">
+                          {property.title}
+                        </p>
+                        <p className="mt-0.5 text-xs text-neutral-600">
+                          {property.type} · {property.purpose}
+                        </p>
+                        <p className="text-xs text-neutral-500">
+                          {property.neighborhood} - {property.city}/
+                          {property.state}
+                        </p>
+                        <p className="mt-1.5 text-base font-semibold text-[#7C4A06]">
+                          {formatPrice(property.price)}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2 pt-1">
+                      <button
+                        type="button"
+                        disabled={togglingId === property.id}
+                        aria-label={`${
+                          property.isHidden ? 'Exibir' : 'Ocultar'
+                        } ${property.code}`}
+                        onClick={() => void handleToggleVisibility(property)}
+                        className="inline-flex min-h-10 items-center justify-center gap-1 rounded-lg border border-neutral-300 bg-white px-2.5 py-2 text-xs font-medium text-neutral-700 transition hover:bg-neutral-100 disabled:opacity-50"
+                      >
+                        {property.isHidden ? (
+                          <>
+                            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Exibir</span>
+                          </>
+                        ) : (
+                          <>
+                            <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Ocultar</span>
+                          </>
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        aria-label={`Editar ${property.code}`}
+                        onClick={() => setModalState({ open: true, property })}
+                        className="inline-flex min-h-10 items-center justify-center gap-1 rounded-lg border border-neutral-300 bg-white px-2.5 py-2 text-xs font-medium text-neutral-700 transition hover:bg-neutral-100"
+                      >
+                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Editar</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        aria-label={`Excluir ${property.code}`}
+                        onClick={() => setPendingDelete(property)}
+                        className="inline-flex min-h-10 items-center justify-center gap-1 rounded-lg border border-red-200 bg-white px-2.5 py-2 text-xs font-medium text-red-600 transition hover:bg-red-50"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Excluir</span>
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse text-left text-sm">
+                  <thead className="border-b border-neutral-200 bg-neutral-50 text-xs font-semibold tracking-wider text-neutral-600 uppercase">
+                    <tr>
+                      <th className="px-4 py-3">Imóvel</th>
+                      {SORTABLE_COLUMNS.map(({ key, label }) => {
+                        const isActive = sortState?.column === key
+                        const ariaSort = isActive
+                          ? sortState.direction === 'asc'
+                            ? 'ascending'
+                            : 'descending'
+                          : 'none'
+                        const SortIcon = !isActive
+                          ? ArrowUpDown
+                          : sortState.direction === 'asc'
+                            ? ArrowUp
+                            : ArrowDown
+
+                        return (
+                          <th key={key} aria-sort={ariaSort} className="px-4 py-3">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleSort(key)}
+                              aria-label={`Ordenar por ${label}`}
+                              className={`inline-flex items-center gap-1.5 uppercase transition hover:text-neutral-900 ${
+                                isActive ? 'text-[#7C4A06]' : 'text-neutral-600'
                               }`}
-                              aria-hidden="true"
-                            />
-                          </button>
-                        </th>
-                      )
-                    })}
-                    <th className="px-4 py-3 text-right">Ações</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-neutral-200">
-                  {paginatedProperties.map((property) => (
-                    <tr
-                      key={property.id}
-                      className={`hover:bg-neutral-50 ${
-                        property.isHidden ? 'bg-neutral-50/70 opacity-75' : ''
-                      }`}
-                    >
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-3">
-                          {property.images[0] ? (
-                            <img
-                              src={property.images[0]}
-                              alt={property.title}
-                              className="h-12 w-16 shrink-0 rounded-lg object-cover bg-neutral-200"
-                            />
-                          ) : (
-                            <div className="flex h-12 w-16 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-neutral-400">
-                              <Building2
-                                className="h-5 w-5"
+                            >
+                              <span>{label}</span>
+                              <SortIcon
+                                className={`h-3.5 w-3.5 ${
+                                  isActive ? 'text-[#7C4A06]' : 'text-neutral-400'
+                                }`}
                                 aria-hidden="true"
                               />
-                            </div>
-                          )}
-                          <div>
-                            <span className="inline-block rounded bg-neutral-100 px-1.5 py-0.5 text-xs font-semibold text-neutral-800">
-                              {property.code}
-                            </span>
-                            <p className="mt-0.5 font-medium text-neutral-900">
-                              {property.title}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 text-neutral-700">
-                        {property.type} · {property.purpose}
-                      </td>
-                      <td className="px-4 py-3 text-neutral-600">
-                        {property.neighborhood} - {property.city}/
-                        {property.state}
-                      </td>
-                      <td className="px-4 py-3 font-medium text-neutral-900">
-                        {formatPrice(property.price)}
-                      </td>
-                      <td className="px-4 py-3">
-                        <span
-                          className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                            property.isHidden
-                              ? 'bg-amber-100 text-amber-800'
-                              : 'bg-emerald-50 text-emerald-700'
-                          }`}
-                        >
-                          {property.isHidden ? 'Oculto' : 'Visível'}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <div className="inline-flex items-center gap-2">
-                          <button
-                            type="button"
-                            disabled={togglingId === property.id}
-                            aria-label={`${
-                              property.isHidden ? 'Exibir' : 'Ocultar'
-                            } ${property.code}`}
-                            onClick={() => void handleToggleVisibility(property)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-neutral-300 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-700 transition hover:bg-neutral-100 disabled:opacity-50"
-                          >
-                            {property.isHidden ? (
-                              <>
-                                <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                                Exibir
-                              </>
+                            </button>
+                          </th>
+                        )
+                      })}
+                      <th className="px-4 py-3 text-right">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-neutral-200">
+                    {paginatedProperties.map((property) => (
+                      <tr
+                        key={property.id}
+                        className={`transition-colors duration-200 hover:bg-neutral-50 ${
+                          property.isHidden ? 'bg-neutral-50/70 opacity-75' : ''
+                        }`}
+                      >
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-3">
+                            {property.images[0] ? (
+                              <img
+                                src={property.images[0]}
+                                alt={property.title}
+                                className="h-12 w-16 shrink-0 rounded-lg bg-neutral-200 object-cover"
+                              />
                             ) : (
-                              <>
-                                <EyeOff
-                                  className="h-3.5 w-3.5"
+                              <div className="flex h-12 w-16 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-neutral-400">
+                                <Building2
+                                  className="h-5 w-5"
                                   aria-hidden="true"
                                 />
-                                Ocultar
-                              </>
+                              </div>
                             )}
-                          </button>
-                          <button
-                            type="button"
-                            aria-label={`Editar ${property.code}`}
-                            onClick={() =>
-                              setModalState({ open: true, property })
-                            }
-                            className="inline-flex items-center gap-1 rounded-lg border border-neutral-300 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-700 transition hover:bg-neutral-100"
+                            <div>
+                              <span className="inline-block rounded bg-neutral-100 px-1.5 py-0.5 text-xs font-semibold text-neutral-800">
+                                {property.code}
+                              </span>
+                              <p className="mt-0.5 font-medium text-neutral-900">
+                                {property.title}
+                              </p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-neutral-700">
+                          {property.type} · {property.purpose}
+                        </td>
+                        <td className="px-4 py-3 text-neutral-600">
+                          {property.neighborhood} - {property.city}/
+                          {property.state}
+                        </td>
+                        <td className="px-4 py-3 font-medium text-neutral-900">
+                          {formatPrice(property.price)}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                              property.isHidden
+                                ? 'bg-amber-100 text-amber-800'
+                                : 'bg-emerald-50 text-emerald-700'
+                            }`}
                           >
-                            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                            Editar
-                          </button>
-                          <button
-                            type="button"
-                            aria-label={`Excluir ${property.code}`}
-                            onClick={() => setPendingDelete(property)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-white px-2.5 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-50"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                            Excluir
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                            {property.isHidden ? 'Oculto' : 'Visível'}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <div className="inline-flex items-center gap-1.5 lg:gap-2">
+                            <button
+                              type="button"
+                              disabled={togglingId === property.id}
+                              title={property.isHidden ? 'Exibir' : 'Ocultar'}
+                              aria-label={`${
+                                property.isHidden ? 'Exibir' : 'Ocultar'
+                              } ${property.code}`}
+                              onClick={() => void handleToggleVisibility(property)}
+                              className="inline-flex items-center gap-1 rounded-lg border border-neutral-300 bg-white px-2 py-1.5 text-xs font-medium text-neutral-700 transition hover:bg-neutral-100 disabled:opacity-50 lg:px-2.5"
+                            >
+                              {property.isHidden ? (
+                                <>
+                                  <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                                  <span className="hidden lg:inline">Exibir</span>
+                                </>
+                              ) : (
+                                <>
+                                  <EyeOff
+                                    className="h-3.5 w-3.5"
+                                    aria-hidden="true"
+                                  />
+                                  <span className="hidden lg:inline">Ocultar</span>
+                                </>
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              title="Editar"
+                              aria-label={`Editar ${property.code}`}
+                              onClick={() =>
+                                setModalState({ open: true, property })
+                              }
+                              className="inline-flex items-center gap-1 rounded-lg border border-neutral-300 bg-white px-2 py-1.5 text-xs font-medium text-neutral-700 transition hover:bg-neutral-100 lg:px-2.5"
+                            >
+                              <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span className="hidden lg:inline">Editar</span>
+                            </button>
+                            <button
+                              type="button"
+                              title="Excluir"
+                              aria-label={`Excluir ${property.code}`}
+                              onClick={() => setPendingDelete(property)}
+                              className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-white px-2 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-50 lg:px-2.5"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span className="hidden lg:inline">Excluir</span>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
             {totalPages > 1 && (
               <nav
                 aria-label="Paginação de imóveis"
@@ -554,13 +773,13 @@ export function AdminDashboard({
                   de {sortedProperties.length}
                 </span>
 
-                <div className="flex flex-wrap items-center gap-1.5">
+                <div className="flex flex-wrap items-center justify-center gap-1.5">
                   <button
                     type="button"
                     aria-label="Página anterior"
                     disabled={safePage === 1}
                     onClick={() => setCurrentPage(safePage - 1)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-neutral-300 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-700 transition hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs font-medium text-neutral-700 transition hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 sm:px-2.5 sm:py-1.5"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                     Anterior
@@ -578,7 +797,10 @@ export function AdminDashboard({
                       const prevPage = visiblePages[idx - 1]
                       const showEllipsis = prevPage && page - prevPage > 1
                       return (
-                        <span key={page} className="inline-flex items-center gap-1.5">
+                        <span
+                          key={page}
+                          className="hidden items-center gap-1.5 sm:inline-flex"
+                        >
                           {showEllipsis && (
                             <span className="px-1 text-xs text-neutral-400">
                               …
@@ -606,7 +828,7 @@ export function AdminDashboard({
                     aria-label="Próxima página"
                     disabled={safePage === totalPages}
                     onClick={() => setCurrentPage(safePage + 1)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-neutral-300 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-700 transition hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs font-medium text-neutral-700 transition hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 sm:px-2.5 sm:py-1.5"
                   >
                     Próxima
                     <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />

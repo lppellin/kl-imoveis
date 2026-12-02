@@ -1,3 +1,4 @@
+import { X } from 'lucide-react'
 import type { PropertyType, SearchCriteria } from '../../types/property'
 import { parseOptionalNumber } from '../../utils/filterProperties'
 
@@ -5,6 +6,8 @@ interface SearchAdvancedPanelProps {
   criteria: SearchCriteria
   furnishedStatuses: string[]
   previewCount: number
+  isMobileSheet?: boolean
+  onClose?: () => void
   onChangeCriteria: (patch: Partial<SearchCriteria>) => void
   onClearAdvanced: () => void
   onApply: () => void
@@ -49,7 +52,7 @@ function renderChipGroup(
               aria-label={ariaLabel}
               aria-pressed={isSelected}
               onClick={() => onSelect(val === 0 ? undefined : val)}
-              className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`min-h-9 cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
                 isSelected
                   ? 'bg-[#7C4A06] text-white'
                   : 'bg-[#FAF7F1] text-[#1F1810] ring-1 ring-[#1F1810]/10 hover:bg-[#F1EBE0]'
@@ -68,187 +71,231 @@ export function SearchAdvancedPanel({
   criteria,
   furnishedStatuses,
   previewCount,
+  isMobileSheet = false,
+  onClose,
   onChangeCriteria,
   onClearAdvanced,
   onApply,
 }: SearchAdvancedPanelProps) {
-  return (
-    <div className="max-h-[75vh] overflow-y-auto rounded-b-2xl border border-t-0 border-[#1F1810]/10 bg-white p-4 pt-8 text-[#1F1810] shadow-2xl shadow-[#1A140C]/25">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <div>
+  const fieldsGrid = (
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div>
+        <span className="mb-1.5 block text-[11px] font-bold tracking-[0.12em] text-[#1F1810]/60 uppercase">
+          Tipo de imóvel
+        </span>
+        <div className="flex flex-wrap gap-1.5">
+          {PROPERTY_TYPE_OPTIONS.map((opt) => {
+            const isSelected = (criteria.type ?? '') === opt.value
+            return (
+              <button
+                key={opt.label}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => onChangeCriteria({ type: opt.value })}
+                className={`min-h-9 cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+                  isSelected
+                    ? 'bg-[#7C4A06] text-white'
+                    : 'bg-[#FAF7F1] text-[#1F1810] ring-1 ring-[#1F1810]/10 hover:bg-[#F1EBE0]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      {renderChipGroup(
+        'Quartos',
+        COUNT_CHOICES,
+        'quartos',
+        criteria.minBedrooms,
+        (val) => onChangeCriteria({ minBedrooms: val }),
+      )}
+
+      {renderChipGroup(
+        'Vagas de garagem',
+        [0, 1, 2, 3],
+        'vagas',
+        criteria.minParkingSpaces,
+        (val) => onChangeCriteria({ minParkingSpaces: val }),
+      )}
+
+      {renderChipGroup(
+        'Suítes',
+        [0, 1, 2, 3],
+        'suítes',
+        criteria.minSuites,
+        (val) => onChangeCriteria({ minSuites: val }),
+      )}
+
+      {renderChipGroup(
+        'Banheiros',
+        [0, 1, 2, 3],
+        'banheiros',
+        criteria.minBathrooms,
+        (val) => onChangeCriteria({ minBathrooms: val }),
+      )}
+
+      <div>
+        <span className="mb-1.5 block text-[11px] font-bold tracking-[0.12em] text-[#1F1810]/60 uppercase">
+          Área (m²)
+        </span>
+        <div className="grid grid-cols-2 gap-2">
+          <input
+            type="text"
+            inputMode="numeric"
+            aria-label="Área mínima (m²)"
+            placeholder="Mín. m²"
+            value={criteria.minAreaM2 ? String(criteria.minAreaM2) : ''}
+            onChange={(e) =>
+              onChangeCriteria({
+                minAreaM2: parseOptionalNumber(e.target.value),
+              })
+            }
+            className="w-full rounded-lg border border-[#1F1810]/15 bg-[#FAF7F1]/50 px-3 py-1.5 text-base font-medium text-[#1F1810] placeholder:font-normal placeholder:text-[#1F1810]/45 focus:border-[#7C4A06] focus:bg-white focus:outline-none sm:text-sm"
+          />
+          <input
+            type="text"
+            inputMode="numeric"
+            aria-label="Área máxima (m²)"
+            placeholder="Máx. m²"
+            value={criteria.maxAreaM2 ? String(criteria.maxAreaM2) : ''}
+            onChange={(e) =>
+              onChangeCriteria({
+                maxAreaM2: parseOptionalNumber(e.target.value),
+              })
+            }
+            className="w-full rounded-lg border border-[#1F1810]/15 bg-[#FAF7F1]/50 px-3 py-1.5 text-base font-medium text-[#1F1810] placeholder:font-normal placeholder:text-[#1F1810]/45 focus:border-[#7C4A06] focus:bg-white focus:outline-none sm:text-sm"
+          />
+        </div>
+      </div>
+
+      {furnishedStatuses.length > 0 && (
+        <div className="lg:col-span-2">
           <span className="mb-1.5 block text-[11px] font-bold tracking-[0.12em] text-[#1F1810]/60 uppercase">
-            Tipo de imóvel
+            Mobília
           </span>
           <div className="flex flex-wrap gap-1.5">
-            {PROPERTY_TYPE_OPTIONS.map((opt) => {
-              const isSelected = (criteria.type ?? '') === opt.value
+            <button
+              type="button"
+              aria-pressed={!criteria.furnishedStatus}
+              onClick={() => onChangeCriteria({ furnishedStatus: '' })}
+              className={`min-h-9 cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+                !criteria.furnishedStatus
+                  ? 'bg-[#7C4A06] text-white'
+                  : 'bg-[#FAF7F1] text-[#1F1810] ring-1 ring-[#1F1810]/10 hover:bg-[#F1EBE0]'
+              }`}
+            >
+              Qualquer
+            </button>
+            {furnishedStatuses.map((status) => {
+              const isSelected = criteria.furnishedStatus === status
               return (
                 <button
-                  key={opt.label}
+                  key={status}
                   type="button"
                   aria-pressed={isSelected}
-                  onClick={() => onChangeCriteria({ type: opt.value })}
-                  className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  onClick={() => onChangeCriteria({ furnishedStatus: status })}
+                  className={`min-h-9 cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
                     isSelected
                       ? 'bg-[#7C4A06] text-white'
                       : 'bg-[#FAF7F1] text-[#1F1810] ring-1 ring-[#1F1810]/10 hover:bg-[#F1EBE0]'
                   }`}
                 >
-                  {opt.label}
+                  {status}
                 </button>
               )
             })}
           </div>
         </div>
+      )}
 
-        {renderChipGroup(
-          'Quartos',
-          COUNT_CHOICES,
-          'quartos',
-          criteria.minBedrooms,
-          (val) => onChangeCriteria({ minBedrooms: val }),
-        )}
-
-        {renderChipGroup(
-          'Vagas de garagem',
-          [0, 1, 2, 3],
-          'vagas',
-          criteria.minParkingSpaces,
-          (val) => onChangeCriteria({ minParkingSpaces: val }),
-        )}
-
-        {renderChipGroup(
-          'Suítes',
-          [0, 1, 2, 3],
-          'suítes',
-          criteria.minSuites,
-          (val) => onChangeCriteria({ minSuites: val }),
-        )}
-
-        {renderChipGroup(
-          'Banheiros',
-          [0, 1, 2, 3],
-          'banheiros',
-          criteria.minBathrooms,
-          (val) => onChangeCriteria({ minBathrooms: val }),
-        )}
-
-        <div>
-          <span className="mb-1.5 block text-[11px] font-bold tracking-[0.12em] text-[#1F1810]/60 uppercase">
-            Área (m²)
-          </span>
-          <div className="grid grid-cols-2 gap-2">
-            <input
-              type="text"
-              inputMode="numeric"
-              aria-label="Área mínima (m²)"
-              placeholder="Mín. m²"
-              value={criteria.minAreaM2 ? String(criteria.minAreaM2) : ''}
-              onChange={(e) =>
-                onChangeCriteria({
-                  minAreaM2: parseOptionalNumber(e.target.value),
-                })
-              }
-              className="w-full rounded-lg border border-[#1F1810]/15 bg-[#FAF7F1]/50 px-3 py-1.5 text-sm font-medium text-[#1F1810] placeholder:font-normal placeholder:text-[#1F1810]/45 focus:border-[#7C4A06] focus:bg-white focus:outline-none"
-            />
-            <input
-              type="text"
-              inputMode="numeric"
-              aria-label="Área máxima (m²)"
-              placeholder="Máx. m²"
-              value={criteria.maxAreaM2 ? String(criteria.maxAreaM2) : ''}
-              onChange={(e) =>
-                onChangeCriteria({
-                  maxAreaM2: parseOptionalNumber(e.target.value),
-                })
-              }
-              className="w-full rounded-lg border border-[#1F1810]/15 bg-[#FAF7F1]/50 px-3 py-1.5 text-sm font-medium text-[#1F1810] placeholder:font-normal placeholder:text-[#1F1810]/45 focus:border-[#7C4A06] focus:bg-white focus:outline-none"
-            />
-          </div>
-        </div>
-
-        {furnishedStatuses.length > 0 && (
-          <div className="lg:col-span-2">
-            <span className="mb-1.5 block text-[11px] font-bold tracking-[0.12em] text-[#1F1810]/60 uppercase">
-              Mobília
-            </span>
-            <div className="flex flex-wrap gap-1.5">
-              <button
-                type="button"
-                aria-pressed={!criteria.furnishedStatus}
-                onClick={() => onChangeCriteria({ furnishedStatus: '' })}
-                className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                  !criteria.furnishedStatus
-                    ? 'bg-[#7C4A06] text-white'
-                    : 'bg-[#FAF7F1] text-[#1F1810] ring-1 ring-[#1F1810]/10 hover:bg-[#F1EBE0]'
-                }`}
-              >
-                Qualquer
-              </button>
-              {furnishedStatuses.map((status) => {
-                const isSelected = criteria.furnishedStatus === status
-                return (
-                  <button
-                    key={status}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => onChangeCriteria({ furnishedStatus: status })}
-                    className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                      isSelected
-                        ? 'bg-[#7C4A06] text-white'
-                        : 'bg-[#FAF7F1] text-[#1F1810] ring-1 ring-[#1F1810]/10 hover:bg-[#F1EBE0]'
-                    }`}
-                  >
-                    {status}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-        )}
-
-        <div>
-          <label
-            htmlFor="hero-code"
-            className="mb-1.5 block text-[11px] font-bold tracking-[0.12em] text-[#1F1810]/60 uppercase"
-          >
-            Código do imóvel
-          </label>
-          <input
-            id="hero-code"
-            type="text"
-            aria-label="Código do imóvel"
-            placeholder="Ex.: KL-101"
-            value={criteria.code ?? ''}
-            onChange={(e) => onChangeCriteria({ code: e.target.value })}
-            className="w-full rounded-lg border border-[#1F1810]/15 bg-[#FAF7F1]/50 px-3 py-1.5 text-sm font-medium text-[#1F1810] placeholder:font-normal placeholder:text-[#1F1810]/45 focus:border-[#7C4A06] focus:bg-white focus:outline-none"
-          />
-        </div>
+      <div>
+        <label
+          htmlFor="hero-code"
+          className="mb-1.5 block text-[11px] font-bold tracking-[0.12em] text-[#1F1810]/60 uppercase"
+        >
+          Código do imóvel
+        </label>
+        <input
+          id="hero-code"
+          type="text"
+          aria-label="Código do imóvel"
+          placeholder="Ex.: KL-101"
+          value={criteria.code ?? ''}
+          onChange={(e) => onChangeCriteria({ code: e.target.value })}
+          className="w-full rounded-lg border border-[#1F1810]/15 bg-[#FAF7F1]/50 px-3 py-1.5 text-base font-medium text-[#1F1810] placeholder:font-normal placeholder:text-[#1F1810]/45 focus:border-[#7C4A06] focus:bg-white focus:outline-none sm:text-sm"
+        />
       </div>
+    </div>
+  )
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#1F1810]/10 pt-3">
-        <span className="text-xs font-medium text-[#1F1810]/70">
-          {previewCount}{' '}
-          {previewCount === 1 ? 'imóvel encontrado' : 'imóveis encontrados'}
-        </span>
+  const footerActions = (
+    <div
+      className={
+        isMobileSheet
+          ? 'flex flex-wrap items-center justify-between gap-3 border-t border-[#1F1810]/10 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]'
+          : 'mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#1F1810]/10 pt-3'
+      }
+    >
+      <span className="text-xs font-medium text-[#1F1810]/70">
+        {previewCount}{' '}
+        {previewCount === 1 ? 'imóvel encontrado' : 'imóveis encontrados'}
+      </span>
 
-        <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={onClearAdvanced}
+          className="min-h-10 cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold text-[#1F1810]/70 transition-colors hover:bg-[#FAF7F1] hover:text-[#1F1810]"
+        >
+          Limpar mais filtros
+        </button>
+        <button
+          type="button"
+          onClick={onApply}
+          className="min-h-10 cursor-pointer rounded-xl bg-[#7C4A06] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#5E3804]"
+        >
+          Aplicar filtros
+        </button>
+      </div>
+    </div>
+  )
+
+  if (isMobileSheet) {
+    return (
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Mais filtros"
+        className="flex max-h-[88dvh] w-full flex-col rounded-t-2xl bg-white text-[#1F1810] shadow-2xl"
+      >
+        <div className="flex items-center justify-between border-b border-[#1F1810]/10 px-4 py-3">
+          <h2 className="text-base font-semibold text-[#1F1810]">
+            Mais filtros
+          </h2>
           <button
             type="button"
-            onClick={onClearAdvanced}
-            className="cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold text-[#1F1810]/70 transition-colors hover:bg-[#FAF7F1] hover:text-[#1F1810]"
+            onClick={onClose}
+            aria-label="Fechar mais filtros"
+            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[#1F1810]/70 transition-colors hover:bg-[#FAF7F1] hover:text-[#1F1810]"
           >
-            Limpar mais filtros
-          </button>
-          <button
-            type="button"
-            onClick={onApply}
-            className="cursor-pointer rounded-xl bg-[#7C4A06] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#5E3804]"
-          >
-            Aplicar filtros
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
+
+        <div className="flex-1 overflow-y-auto px-4 py-4">{fieldsGrid}</div>
+
+        {footerActions}
       </div>
+    )
+  }
+
+  return (
+    <div className="max-h-[75vh] overflow-y-auto rounded-b-2xl border border-t-0 border-[#1F1810]/10 bg-white p-4 pt-8 text-[#1F1810] shadow-2xl shadow-[#1A140C]/25">
+      {fieldsGrid}
+      {footerActions}
     </div>
   )
 }

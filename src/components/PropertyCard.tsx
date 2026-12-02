@@ -10,9 +10,11 @@ import {
   MapPin,
   Maximize2,
 } from 'lucide-react'
+import * as m from 'motion/react-m'
 import { useState, type MouseEvent } from 'react'
 import type { Property } from '../types/property'
 import { formatArea, formatPrice, pluralize } from '../utils/formatters'
+import { EDITORIAL_EASE } from './motion/motionTokens'
 
 interface PropertyCardProps {
   property: Property
@@ -57,7 +59,7 @@ export function PropertyCard({
     <article
       data-property-id={property.id}
       onClick={() => onSelect?.(property)}
-      className={`group flex flex-col overflow-hidden rounded-2xl border border-[#1F1810]/10 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#1F1810]/10 ${
+      className={`group flex flex-col overflow-hidden rounded-2xl border border-[#1F1810]/10 bg-white shadow-sm transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] [@media(hover:hover)]:hover:-translate-y-1 [@media(hover:hover)]:hover:shadow-xl [@media(hover:hover)]:hover:shadow-[#1F1810]/10 ${
         onSelect ? 'cursor-pointer' : ''
       }`}
     >
@@ -66,7 +68,7 @@ export function PropertyCard({
           <img
             src={property.images[imageIndex]}
             alt={`${displayTitle} — ${property.neighborhood}`}
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] [@media(hover:hover)]:group-hover:scale-[1.03]"
             loading="lazy"
           />
         ) : (
@@ -91,16 +93,22 @@ export function PropertyCard({
           onClick={toggleSaved}
           aria-label="Salvar imóvel"
           aria-pressed={isSaved}
-          className={`absolute top-3 right-3 cursor-pointer rounded-full bg-white/90 p-2 shadow-xs backdrop-blur transition-colors hover:bg-white ${
+          className={`absolute top-3 right-3 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/90 shadow-xs backdrop-blur transition-all duration-200 hover:bg-white active:scale-90 ${
             isSaved
               ? 'text-[#DC2626]'
               : 'text-[#1F1810] hover:text-[#DC2626]'
           }`}
         >
-          <Heart
-            className={`h-4 w-4 ${isSaved ? 'fill-current' : ''}`}
-            aria-hidden="true"
-          />
+          <m.span
+            animate={isSaved ? { scale: [1, 1.24, 1] } : { scale: 1 }}
+            transition={{ duration: 0.32, ease: EDITORIAL_EASE }}
+            className="inline-flex"
+          >
+            <Heart
+              className={`h-4 w-4 ${isSaved ? 'fill-current' : ''}`}
+              aria-hidden="true"
+            />
+          </m.span>
         </button>
 
         {totalImages > 1 && (
@@ -109,7 +117,7 @@ export function PropertyCard({
               type="button"
               onClick={goPrev}
               aria-label="Foto anterior"
-              className="absolute top-1/2 left-2.5 -translate-y-1/2 cursor-pointer rounded-full bg-[#1A140C]/60 p-1.5 text-white opacity-90 transition-all hover:bg-[#1A140C]/85 sm:opacity-0 sm:group-hover:opacity-100"
+              className="[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 absolute top-1/2 left-2.5 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[#1A140C]/65 text-white opacity-95 transition-all hover:bg-[#1A140C]/85"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -117,7 +125,7 @@ export function PropertyCard({
               type="button"
               onClick={goNext}
               aria-label="Próxima foto"
-              className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded-full bg-[#1A140C]/60 p-1.5 text-white opacity-90 transition-all hover:bg-[#1A140C]/85 sm:opacity-0 sm:group-hover:opacity-100"
+              className="[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 absolute top-1/2 right-2.5 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[#1A140C]/65 text-white opacity-95 transition-all hover:bg-[#1A140C]/85"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -144,7 +152,7 @@ export function PropertyCard({
 
       <div className="flex flex-1 flex-col gap-2.5 p-5">
         <div className="flex items-baseline justify-between gap-2">
-          <p className="text-2xl font-bold tracking-tight text-[#1F1810]">
+          <p className="text-xl font-bold tracking-tight text-[#1F1810] sm:text-2xl">
             {formatPrice(property.price)}
             {property.purpose === 'Aluguel' && (
               <span className="text-xs font-normal text-[#1F1810]/60">
@@ -154,7 +162,7 @@ export function PropertyCard({
             )}
           </p>
           <span
-            className={`text-[11px] font-semibold tracking-[0.14em] uppercase ${
+            className={`shrink-0 text-[11px] font-semibold tracking-[0.14em] uppercase ${
               property.purpose === 'Aluguel'
                 ? 'text-[#2E5A4E]'
                 : 'text-[#7C4A06]'

@@ -53,7 +53,7 @@ export function Footer({
   }
   return (
     <footer className="bg-[#1A140C] text-white/80">
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-10 sm:grid-cols-3 sm:gap-10 sm:px-6">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-10 sm:grid-cols-2 sm:gap-10 sm:px-6 lg:grid-cols-3">
         <div>
           <p className="font-display text-xl font-semibold text-white">
             Kelwim{' '}
@@ -76,12 +76,12 @@ export function Footer({
           <p className="mb-3 text-xs font-semibold tracking-[0.18em] text-white/60 uppercase">
             Navegação
           </p>
-          <ul className="grid w-fit grid-flow-col grid-rows-3 gap-x-10 gap-y-2 text-sm">
+          <ul className="grid w-fit grid-flow-col grid-rows-3 gap-x-6 gap-y-1 text-sm sm:gap-x-8">
             <li>
               <a
                 href="/"
                 onClick={handleHomeClick}
-                className="transition-colors hover:text-white"
+                className="inline-block py-1 transition-colors hover:text-white"
               >
                 Início
               </a>
@@ -90,7 +90,7 @@ export function Footer({
               <button
                 type="button"
                 onClick={() => onFilterPurpose?.('Venda')}
-                className="cursor-pointer transition-colors hover:text-white"
+                className="inline-block cursor-pointer py-1 transition-colors hover:text-white"
               >
                 Comprar
               </button>
@@ -99,7 +99,7 @@ export function Footer({
               <button
                 type="button"
                 onClick={() => onFilterPurpose?.('Aluguel')}
-                className="cursor-pointer transition-colors hover:text-white"
+                className="inline-block cursor-pointer py-1 transition-colors hover:text-white"
               >
                 Alugar
               </button>
@@ -108,7 +108,7 @@ export function Footer({
               <a
                 href="#como-funciona"
                 onClick={(e) => handleSectionClick(e, 'como-funciona')}
-                className="transition-colors hover:text-white"
+                className="inline-block py-1 transition-colors hover:text-white"
               >
                 Como funciona
               </a>
@@ -117,7 +117,7 @@ export function Footer({
               <a
                 href="#anuncie"
                 onClick={(e) => handleSectionClick(e, 'anuncie')}
-                className="transition-colors hover:text-white"
+                className="inline-block py-1 transition-colors hover:text-white"
               >
                 Anunciar
               </a>
@@ -126,7 +126,7 @@ export function Footer({
               <button
                 type="button"
                 onClick={() => onNavigateFavorites?.()}
-                className="cursor-pointer transition-colors hover:text-white"
+                className="inline-block cursor-pointer py-1 transition-colors hover:text-white"
               >
                 Favoritos
               </button>

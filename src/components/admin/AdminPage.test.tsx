@@ -575,8 +575,108 @@ describe('AdminPage', () => {
         .getByTestId('admin-mobile-list')
         .querySelector('li')
       expect(firstCard?.textContent).toContain('KL-105')
+
+      fireEvent.change(sortSelect, { target: { value: 'code-desc' } })
+      const firstAfterCodeDesc = screen
+        .getByTestId('admin-mobile-list')
+        .querySelector('li')
+      expect(firstAfterCodeDesc?.textContent).toContain('KL-110')
+
+      fireEvent.change(sortSelect, { target: { value: 'code-asc' } })
+      const firstAfterCodeAsc = screen
+        .getByTestId('admin-mobile-list')
+        .querySelector('li')
+      expect(firstAfterCodeAsc?.textContent).toContain('KL-101')
     } finally {
       window.matchMedia = originalMatchMedia
     }
+  })
+
+  it('sorts properties by Imóvel column using natural code order with 3-state cycle', async () => {
+    for (const code of ['KL-2', 'KL-10']) {
+      await createProperty({
+        code,
+        title: `Imóvel ${code}`,
+        type: 'Apartamento',
+        purpose: 'Venda',
+        neighborhood: 'Centro',
+        city: 'Itajaí',
+        state: 'SC',
+        areaM2: 100,
+        bedrooms: 2,
+        bathrooms: 1,
+        parkingSpaces: 1,
+        price: 500000,
+        images: [],
+      })
+    }
+
+    render(<AdminPage onNavigateHome={vi.fn()} />)
+    authenticateThroughLogin()
+    await screen.findByText('KL-10')
+
+    const getRowCodes = () =>
+      screen
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => row.textContent?.match(/KL-\d+/)?.[0] ?? '')
+
+    const defaultPage1 = [
+      'KL-10',
+      'KL-2',
+      'KL-101',
+      'KL-102',
+      'KL-103',
+      'KL-104',
+      'KL-105',
+      'KL-106',
+      'KL-107',
+      'KL-108',
+    ]
+    expect(getRowCodes()).toEqual(defaultPage1)
+
+    const propertyHeader = screen.getByRole('columnheader', { name: /Imóvel/i })
+    expect(propertyHeader).toHaveAttribute('aria-sort', 'none')
+
+    const propertyButton = screen.getByRole('button', {
+      name: /Ordenar por Imóvel/i,
+    })
+
+    // 1st click: ascending (natural numeric order: KL-2 before KL-10 before KL-101)
+    fireEvent.click(propertyButton)
+    expect(propertyHeader).toHaveAttribute('aria-sort', 'ascending')
+    expect(getRowCodes()).toEqual([
+      'KL-2',
+      'KL-10',
+      'KL-101',
+      'KL-102',
+      'KL-103',
+      'KL-104',
+      'KL-105',
+      'KL-106',
+      'KL-107',
+      'KL-108',
+    ])
+
+    // 2nd click: descending (KL-110 down to KL-101 on page 1)
+    fireEvent.click(propertyButton)
+    expect(propertyHeader).toHaveAttribute('aria-sort', 'descending')
+    expect(getRowCodes()).toEqual([
+      'KL-110',
+      'KL-109',
+      'KL-108',
+      'KL-107',
+      'KL-106',
+      'KL-105',
+      'KL-104',
+      'KL-103',
+      'KL-102',
+      'KL-101',
+    ])
+
+    // 3rd click: back to default order
+    fireEvent.click(propertyButton)
+    expect(propertyHeader).toHaveAttribute('aria-sort', 'none')
+    expect(getRowCodes()).toEqual(defaultPage1)
   })
 })

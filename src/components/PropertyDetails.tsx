@@ -222,7 +222,7 @@ export function PropertyDetails({
                 Localização
               </h2>
               <span className="rounded-full bg-[#F1EBE0] px-2.5 py-0.5 text-[11px] font-medium text-[#7C4A06]">
-                Localização aproximada
+                Aproximada
               </span>
             </div>
             <p className="mt-1 flex items-center gap-1.5 text-sm text-[#1F1810]/70">

@@ -35,7 +35,7 @@ interface AdminDashboardProps {
   onPropertiesUpdated?: (properties: Property[]) => void
 }
 
-type AdminSortColumn = 'purpose' | 'location' | 'price' | 'status'
+type AdminSortColumn = 'code' | 'purpose' | 'location' | 'price' | 'status'
 type SortDirection = 'asc' | 'desc'
 type AdminStatusFilter = 'all' | 'visible' | 'hidden'
 
@@ -52,6 +52,8 @@ const STATUS_FILTER_OPTIONS: Array<{ value: AdminStatusFilter; label: string }> 
 
 const MOBILE_SORT_OPTIONS: Array<{ value: string; label: string }> = [
   { value: 'default', label: 'Ordenar: Padrão' },
+  { value: 'code-asc', label: 'Ordenar: Código (crescente)' },
+  { value: 'code-desc', label: 'Ordenar: Código (decrescente)' },
   { value: 'price-asc', label: 'Ordenar: Menor valor' },
   { value: 'price-desc', label: 'Ordenar: Maior valor' },
   { value: 'location-asc', label: 'Ordenar: Localização (A-Z)' },
@@ -65,6 +67,7 @@ const MOBILE_SORT_OPTIONS: Array<{ value: string; label: string }> = [
 const ITEMS_PER_PAGE = 10
 
 const SORTABLE_COLUMNS: Array<{ key: AdminSortColumn; label: string }> = [
+  { key: 'code', label: 'Imóvel' },
   { key: 'purpose', label: 'Tipo / Finalidade' },
   { key: 'location', label: 'Localização' },
   { key: 'price', label: 'Valor' },
@@ -75,6 +78,11 @@ const COLUMN_COMPARATORS: Record<
   AdminSortColumn,
   (a: Property, b: Property) => number
 > = {
+  code: (a, b) =>
+    a.code.localeCompare(b.code, 'pt-BR', {
+      numeric: true,
+      sensitivity: 'base',
+    }) || a.title.localeCompare(b.title, 'pt-BR'),
   purpose: (a, b) =>
     a.purpose.localeCompare(b.purpose, 'pt-BR') ||
     a.type.localeCompare(b.type, 'pt-BR'),
@@ -611,7 +619,6 @@ export function AdminDashboard({
                 <table className="w-full border-collapse text-left text-sm">
                   <thead className="border-b border-neutral-200 bg-neutral-50 text-xs font-semibold tracking-wider text-neutral-600 uppercase">
                     <tr>
-                      <th className="px-4 py-3">Imóvel</th>
                       {SORTABLE_COLUMNS.map(({ key, label }) => {
                         const isActive = sortState?.column === key
                         const ariaSort = isActive

@@ -805,4 +805,147 @@ describe('App Home Page & Navigation', () => {
       screen.getByRole('link', { name: /Voltar para a busca/i }),
     ).toHaveAttribute('href', '/imoveis?finalidade=Venda&ordenar=maior-preco')
   })
+
+  it('toggles favorite from property details page and syncs with /favoritos', () => {
+    window.history.pushState({}, '', '/imovel/KL-101')
+    render(<App />)
+
+    const saveButton = screen.getByRole('button', { name: /Salvar imóvel/i })
+    expect(saveButton).toHaveAttribute('aria-pressed', 'false')
+
+    fireEvent.click(saveButton)
+    expect(
+      screen.getByRole('button', { name: /Remover dos favoritos/i }),
+    ).toHaveAttribute('aria-pressed', 'true')
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Favoritos' })[0])
+    expect(
+      screen.getByRole('heading', { name: 'Imóveis favoritos' }),
+    ).toBeInTheDocument()
+    expect(screen.getAllByRole('article')).toHaveLength(1)
+    expect(
+      screen.getByText('Casa com 3 quartos em Rio dos Cedros, no bairro Cruzeiro'),
+    ).toBeInTheDocument()
+  })
+
+  it('scrolls back to the opened property card when returning to /imoveis via back button or browser popstate', () => {
+    const scrollIntoViewSpy = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoViewSpy
+
+    window.history.pushState({}, '', '/imoveis')
+    render(<App />)
+
+    const cards = screen.getAllByRole('article')
+    expect(cards.length).toBeGreaterThanOrEqual(5)
+    const fifthCardHeading = within(cards[4]).getByRole('heading').textContent
+    fireEvent.click(cards[4])
+
+    expect(window.location.pathname).toMatch(/^\/imovel\//)
+    ;(window.scrollTo as ReturnType<typeof vi.fn>).mockClear()
+    scrollIntoViewSpy.mockClear()
+
+    // Return via "Voltar para a busca" button
+    fireEvent.click(
+      screen.getByRole('link', { name: /Voltar para a busca/i }),
+    )
+
+    expect(window.location.pathname).toBe('/imoveis')
+    expect(window.scrollTo).not.toHaveBeenCalled()
+    expect(scrollIntoViewSpy).toHaveBeenCalledTimes(1)
+    expect(scrollIntoViewSpy).toHaveBeenCalledWith({
+      block: 'center',
+      behavior: 'auto',
+    })
+    const scrolledCard = scrollIntoViewSpy.mock.instances[0] as HTMLElement
+    expect(within(scrolledCard).getByRole('heading')).toHaveTextContent(
+      fifthCardHeading ?? '',
+    )
+
+    // Open 5th card again and return via browser Back (popstate)
+    fireEvent.click(screen.getAllByRole('article')[4])
+    ;(window.scrollTo as ReturnType<typeof vi.fn>).mockClear()
+    scrollIntoViewSpy.mockClear()
+
+    window.history.pushState({}, '', '/imoveis')
+    fireEvent(window, new PopStateEvent('popstate'))
+
+    expect(window.scrollTo).not.toHaveBeenCalled()
+    expect(scrollIntoViewSpy).toHaveBeenCalledTimes(1)
+    expect(scrollIntoViewSpy).toHaveBeenCalledWith({
+      block: 'center',
+      behavior: 'auto',
+    })
+    const popstateScrolledCard = scrollIntoViewSpy.mock
+      .instances[0] as HTMLElement
+    expect(within(popstateScrolledCard).getByRole('heading')).toHaveTextContent(
+      fifthCardHeading ?? '',
+    )
+  })
+
+  it('expands paginated listings and scrolls to the opened property when returning to an item beyond the first 12', async () => {
+    for (let i = 1; i <= 15; i++) {
+      await createProperty({
+        code: `KL-3${String(i).padStart(2, '0')}`,
+        title: `Imóvel Paginado ${i}`,
+        type: 'Apartamento',
+        purpose: 'Venda',
+        neighborhood: 'Centro',
+        city: 'Itajaí',
+        state: 'SC',
+        areaM2: 100 + i,
+        bedrooms: 2,
+        bathrooms: 1,
+        parkingSpaces: 1,
+        price: 500000 + i * 1000,
+        images: [],
+      })
+    }
+
+    const scrollIntoViewSpy = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoViewSpy
+
+    window.history.pushState({}, '', '/imoveis')
+    const { unmount } = render(<App />)
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Carregar mais imóveis/i }),
+    )
+    const expandedCards = screen.getAllByRole('article')
+    expect(expandedCards).toHaveLength(24)
+
+    const fifteenthHeading = within(expandedCards[14]).getByRole('heading')
+      .textContent
+    fireEvent.click(expandedCards[14])
+
+    expect(window.location.pathname).toMatch(/^\/imovel\//)
+    scrollIntoViewSpy.mockClear()
+
+    fireEvent.click(
+      screen.getByRole('link', { name: /Voltar para a busca/i }),
+    )
+
+    expect(screen.getAllByRole('article')).toHaveLength(24)
+    expect(scrollIntoViewSpy).toHaveBeenCalledTimes(1)
+    const scrolledCard = scrollIntoViewSpy.mock.instances[0] as HTMLElement
+    expect(within(scrolledCard).getByRole('heading')).toHaveTextContent(
+      fifteenthHeading ?? '',
+    )
+
+    // Also expands from initial 12 when returning after a fresh mount on the property URL
+    fireEvent.click(screen.getAllByRole('article')[14])
+    unmount()
+    scrollIntoViewSpy.mockClear()
+    render(<App />)
+
+    fireEvent.click(
+      screen.getByRole('link', { name: /Voltar para a busca/i }),
+    )
+    expect(screen.getAllByRole('article')).toHaveLength(24)
+    expect(scrollIntoViewSpy).toHaveBeenCalledTimes(1)
+    const freshScrolledCard = scrollIntoViewSpy.mock
+      .instances[0] as HTMLElement
+    expect(within(freshScrolledCard).getByRole('heading')).toHaveTextContent(
+      fifteenthHeading ?? '',
+    )
+  })
 })

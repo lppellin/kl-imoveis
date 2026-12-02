@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  Heart,
   LayoutGrid,
   MapPin,
   Maximize2,
@@ -25,12 +26,16 @@ interface PropertyDetailsProps {
   property: Property
   backToSearchHref?: string
   onBackToSearch?: () => void
+  isSaved?: boolean
+  onToggleFavorite?: (property: Property) => void
 }
 
 export function PropertyDetails({
   property,
   backToSearchHref = '/imoveis',
   onBackToSearch,
+  isSaved = false,
+  onToggleFavorite,
 }: PropertyDetailsProps) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
   const images = property.images
@@ -91,7 +96,7 @@ export function PropertyDetails({
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
-      <div className="mb-4">
+      <div className="mb-4 flex items-center justify-between gap-3">
         <a
           href={backToSearchHref}
           onClick={(e) => {
@@ -112,6 +117,24 @@ export function PropertyDetails({
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Voltar para a busca
         </a>
+
+        <button
+          type="button"
+          onClick={() => onToggleFavorite?.(property)}
+          aria-label={isSaved ? 'Remover dos favoritos' : 'Salvar imóvel'}
+          aria-pressed={isSaved}
+          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border bg-white px-3.5 py-2 text-xs font-semibold shadow-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C4A06] sm:text-sm ${
+            isSaved
+              ? 'border-[#DC2626]/30 text-[#DC2626] hover:border-[#DC2626]/60'
+              : 'border-[#1F1810]/15 text-[#1F1810] hover:border-[#DC2626]/40 hover:text-[#DC2626]'
+          }`}
+        >
+          <Heart
+            className={`h-4 w-4 ${isSaved ? 'fill-current' : ''}`}
+            aria-hidden="true"
+          />
+          <span>{isSaved ? 'Salvo' : 'Salvar'}</span>
+        </button>
       </div>
 
       {/* Photo Mosaic */}

@@ -403,6 +403,39 @@ describe('SearchFilterBar', () => {
     fireEvent.click(clearButton)
     expect(onClearFilters).toHaveBeenCalledTimes(1)
   })
+
+  it('orders Limpar filtros beside purpose tabs on the first mobile row above price presets', () => {
+    render(
+      <SearchFilterBar
+        criteria={{ purpose: 'Venda', cities: ['Itapema'] }}
+        options={mockOptions}
+        compact={true}
+        showAdvanced={false}
+        activeAdvancedCount={0}
+        onChangeCriteria={vi.fn()}
+        onClearFilters={vi.fn()}
+        onToggleAdvanced={vi.fn()}
+        onEditStep={vi.fn()}
+        onSubmit={vi.fn()}
+      />,
+    )
+
+    const topBar = screen.getByTestId('filter-top-bar')
+    const purposeSlot = within(topBar).getByRole('tablist').parentElement
+    const presetsSlot = screen.getByTestId('price-presets-bar').parentElement
+    const clearSlot = within(topBar).getByRole('button', {
+      name: 'Limpar filtros',
+    }).parentElement
+
+    expect(purposeSlot).toHaveClass('order-1', 'lg:order-none')
+    expect(clearSlot).toHaveClass('order-2', 'lg:order-none')
+    expect(presetsSlot).toHaveClass(
+      'order-3',
+      'basis-full',
+      'lg:order-none',
+      'lg:basis-auto',
+    )
+  })
 })
 
 describe('SearchAdvancedPanel', () => {

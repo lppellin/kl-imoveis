@@ -121,6 +121,10 @@ export function App() {
     parseRoute(window.location.pathname, window.location.search),
   )
   const [pendingSectionId, setPendingSectionId] = useState<string | null>(null)
+  const [pendingScrollPropertyId, setPendingScrollPropertyId] = useState<
+    string | null
+  >(null)
+  const lastViewedPropertyIdRef = useRef<string | null>(null)
   const [properties, setProperties] = useState<Property[]>(() =>
     isSupabaseConfigured() ? [] : getFallbackPropertiesSnapshot(),
   )
@@ -157,6 +161,10 @@ export function App() {
         const nextUrl = `/imoveis${serializeSearchCriteria(nextRoute.criteria)}`
         saveLastSearchUrl(nextUrl)
         setLastSearchUrl(nextUrl)
+        if (lastViewedPropertyIdRef.current) {
+          setPendingScrollPropertyId(lastViewedPropertyIdRef.current)
+          lastViewedPropertyIdRef.current = null
+        }
       }
       setRoute(nextRoute)
     }
@@ -231,7 +239,10 @@ export function App() {
     setRoute({ view: 'home' })
   }
 
-  const navigateToListings = (nextCriteria: SearchCriteria = {}) => {
+  const navigateToListings = (
+    nextCriteria: SearchCriteria = {},
+    options?: { focusPropertyId?: string },
+  ) => {
     const query = serializeSearchCriteria(nextCriteria)
     const nextUrl = `/imoveis${query}`
     if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
@@ -239,7 +250,12 @@ export function App() {
     }
     saveLastSearchUrl(nextUrl)
     setLastSearchUrl(nextUrl)
-    window.scrollTo(0, 0)
+    if (options?.focusPropertyId) {
+      setPendingScrollPropertyId(options.focusPropertyId)
+    } else {
+      setPendingScrollPropertyId(null)
+      window.scrollTo(0, 0)
+    }
     setRoute({ view: 'listings', criteria: parseSearchCriteria(query) })
   }
 
@@ -310,6 +326,14 @@ export function App() {
     )
   }, [visibleProperties, selectedCode])
 
+  useEffect(() => {
+    if (route.view === 'property' && selectedProperty) {
+      lastViewedPropertyIdRef.current = selectedProperty.id
+    } else if (!pendingScrollPropertyId) {
+      lastViewedPropertyIdRef.current = null
+    }
+  }, [route.view, selectedProperty, pendingScrollPropertyId])
+
   const filteredProperties = useMemo(
     () =>
       sortProperties(
@@ -359,6 +383,43 @@ export function App() {
     observer.observe(target)
     return () => observer.disconnect()
   }, [hasMoreListings, loadMoreListings, visibleCount])
+
+  useEffect(() => {
+    if (route.view !== 'listings' || !pendingScrollPropertyId || isLoading) {
+      return
+    }
+    const targetIndex = filteredProperties.findIndex(
+      (property) => property.id === pendingScrollPropertyId,
+    )
+    if (targetIndex === -1) {
+      window.scrollTo(0, 0)
+      lastViewedPropertyIdRef.current = null
+      // oxlint-disable-next-line react/set-state-in-effect -- consume one-shot post-commit scroll target
+      setPendingScrollPropertyId(null)
+      return
+    }
+    if (targetIndex >= visibleCount) {
+      const neededCount =
+        Math.ceil((targetIndex + 1) / LISTINGS_PAGE_SIZE) * LISTINGS_PAGE_SIZE
+      // oxlint-disable-next-line react/set-state-in-effect -- expand paginated slice to render target card
+      setVisibleState({ key: listingsKey, count: neededCount })
+      return
+    }
+    const targetCard = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-property-id]'),
+    ).find((el) => el.dataset.propertyId === pendingScrollPropertyId)
+    targetCard?.scrollIntoView({ block: 'center', behavior: 'auto' })
+    lastViewedPropertyIdRef.current = null
+    // oxlint-disable-next-line react/set-state-in-effect -- consume one-shot post-commit scroll target
+    setPendingScrollPropertyId(null)
+  }, [
+    route.view,
+    pendingScrollPropertyId,
+    isLoading,
+    filteredProperties,
+    visibleCount,
+    listingsKey,
+  ])
 
   const favoriteIdSet = useMemo(() => new Set(favoriteIds), [favoriteIds])
 
@@ -591,8 +652,13 @@ export function App() {
                 backToSearchHref={lastSearchUrl}
                 onBackToSearch={() => {
                   const query = lastSearchUrl.split('?')[1] ?? ''
-                  navigateToListings(parseSearchCriteria(query ? `?${query}` : ''))
+                  navigateToListings(
+                    parseSearchCriteria(query ? `?${query}` : ''),
+                    { focusPropertyId: selectedProperty.id },
+                  )
                 }}
+                isSaved={favoriteIdSet.has(selectedProperty.id)}
+                onToggleFavorite={handleToggleFavorite}
               />
             ) : (
               <div className="mx-auto max-w-5xl px-4 py-16 text-center sm:px-6">

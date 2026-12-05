@@ -58,9 +58,11 @@ export function parseSearchCriteria(search: string): SearchCriteria {
     criteria.purpose = purpose as PropertyPurpose
   }
 
-  const type = params.get('tipo')?.trim()
-  if (type && VALID_TYPES.has(type as PropertyType)) {
-    criteria.type = type as PropertyType
+  const types = cleanUniqueList(params.getAll('tipo')).filter((t) =>
+    VALID_TYPES.has(t as PropertyType),
+  ) as PropertyType[]
+  if (types.length > 0) {
+    criteria.types = types
   }
 
   const cities = cleanUniqueList(params.getAll('cidade'))
@@ -134,7 +136,7 @@ export function serializeSearchCriteria(criteria: SearchCriteria): string {
   }
 
   setText('finalidade', criteria.purpose)
-  setText('tipo', criteria.type)
+  setList('tipo', criteria.types)
   setList('cidade', criteria.cities)
   setList('bairro', criteria.neighborhoods)
   setText('busca', criteria.locationQuery)

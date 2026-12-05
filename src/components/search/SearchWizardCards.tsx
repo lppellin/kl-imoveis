@@ -2,6 +2,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Building2,
+  Check,
   Home,
   KeyRound,
   LandPlot,
@@ -9,15 +10,20 @@ import {
   Tag,
 } from 'lucide-react'
 import type { PropertyPurpose, PropertyType } from '../../types/property'
-import type { CatalogSearchOptions } from '../../utils/filterProperties'
+import {
+  PROPERTY_TYPE_PLURAL_LABELS,
+  type CatalogSearchOptions,
+} from '../../utils/filterProperties'
 
 interface SearchWizardCardsProps {
   step: 1 | 2
   selectedPurpose: PropertyPurpose | ''
+  selectedTypes: PropertyType[]
   purposeCounts: CatalogSearchOptions['purposeCounts']
   typeCounts: CatalogSearchOptions['typeCounts']
   onSelectPurpose: (purpose: PropertyPurpose | '') => void
-  onSelectType: (type: PropertyType | '') => void
+  onToggleType: (type: PropertyType) => void
+  onContinueTypes: () => void
   onBackToPurpose: () => void
 }
 
@@ -45,30 +51,39 @@ const PURPOSE_CARDS: Array<{
   },
   {
     value: '',
-    label: 'Ver todos',
+    label: 'Todos',
     subtitle: 'Todo o catálogo de compra e locação',
     Icon: LayoutGrid,
   },
 ]
 
 const TYPE_CARDS: Array<{
-  value: PropertyType | ''
+  value: PropertyType
   label: string
   Icon: typeof Home
 }> = [
-  { value: 'Casa', label: 'Casas', Icon: Home },
-  { value: 'Apartamento', label: 'Apartamentos', Icon: Building2 },
-  { value: 'Terreno', label: 'Terrenos', Icon: LandPlot },
-  { value: '', label: 'Ver todos', Icon: LayoutGrid },
+  { value: 'Casa', label: PROPERTY_TYPE_PLURAL_LABELS.Casa, Icon: Home },
+  {
+    value: 'Apartamento',
+    label: PROPERTY_TYPE_PLURAL_LABELS.Apartamento,
+    Icon: Building2,
+  },
+  {
+    value: 'Terreno',
+    label: PROPERTY_TYPE_PLURAL_LABELS.Terreno,
+    Icon: LandPlot,
+  },
 ]
 
 export function SearchWizardCards({
   step,
   selectedPurpose,
+  selectedTypes,
   purposeCounts,
   typeCounts,
   onSelectPurpose,
-  onSelectType,
+  onToggleType,
+  onContinueTypes,
   onBackToPurpose,
 }: SearchWizardCardsProps) {
   const totalCount = purposeCounts.Venda + purposeCounts.Aluguel
@@ -127,6 +142,10 @@ export function SearchWizardCards({
   const step2TotalCount = selectedPurpose
     ? purposeCounts[selectedPurpose]
     : totalCount
+  const hasSelectedTypes = selectedTypes.length > 0
+  const selectedTypesCount = hasSelectedTypes
+    ? selectedTypes.reduce((sum, type) => sum + (typeCounts[type] ?? 0), 0)
+    : step2TotalCount
 
   return (
     <div className="p-2 sm:p-3">
@@ -148,17 +167,36 @@ export function SearchWizardCards({
 
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
         {TYPE_CARDS.map(({ value, label, Icon }) => {
-          const count = value ? typeCounts[value] : step2TotalCount
+          const count = typeCounts[value]
+          const isSelected = selectedTypes.includes(value)
           return (
             <button
               key={label}
               type="button"
-              onClick={() => onSelectType(value)}
-              className="group flex cursor-pointer flex-col items-start gap-3 rounded-2xl border border-[#1F1810]/10 bg-white p-3.5 text-left transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#7C4A06]/50 hover:bg-[#FAF7F1]/70 hover:shadow-md active:scale-[0.98] sm:p-4"
+              aria-pressed={isSelected}
+              onClick={() => onToggleType(value)}
+              className={`group relative flex cursor-pointer flex-col items-start gap-3 rounded-2xl border p-3.5 text-left transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] sm:p-4 ${
+                isSelected
+                  ? 'border-[#7C4A06] bg-[#FAF7F1] ring-1 ring-[#7C4A06] shadow-sm'
+                  : 'border-[#1F1810]/10 bg-white hover:border-[#7C4A06]/50 hover:bg-[#FAF7F1]/70 hover:shadow-md'
+              }`}
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F1EBE0] text-[#7C4A06] transition-colors group-hover:bg-[#7C4A06] group-hover:text-white">
-                <Icon className="h-4 w-4" aria-hidden="true" />
-              </span>
+              <div className="flex w-full items-center justify-between">
+                <span
+                  className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
+                    isSelected
+                      ? 'bg-[#7C4A06] text-white'
+                      : 'bg-[#F1EBE0] text-[#7C4A06] group-hover:bg-[#7C4A06] group-hover:text-white'
+                  }`}
+                >
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                </span>
+                {isSelected && (
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#7C4A06] text-white">
+                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                )}
+              </div>
               <span>
                 <span className="block text-[15px] font-semibold text-[#1F1810] sm:text-base">
                   {label}
@@ -170,6 +208,46 @@ export function SearchWizardCards({
             </button>
           )
         })}
+
+        <button
+          type="button"
+          onClick={onContinueTypes}
+          className={`group flex cursor-pointer flex-col items-start gap-3 rounded-2xl border p-3.5 text-left transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] sm:p-4 ${
+            hasSelectedTypes
+              ? 'border-[#7C4A06] bg-[#7C4A06] text-white shadow-md hover:bg-[#5E3804]'
+              : 'border-[#1F1810]/10 bg-white hover:border-[#7C4A06]/50 hover:bg-[#FAF7F1]/70 hover:shadow-md'
+          }`}
+        >
+          <span
+            className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
+              hasSelectedTypes
+                ? 'bg-white/15 text-white'
+                : 'bg-[#F1EBE0] text-[#7C4A06] group-hover:bg-[#7C4A06] group-hover:text-white'
+            }`}
+          >
+            {hasSelectedTypes ? (
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <LayoutGrid className="h-4 w-4" aria-hidden="true" />
+            )}
+          </span>
+          <span>
+            <span
+              className={`block text-[15px] font-semibold sm:text-base ${
+                hasSelectedTypes ? 'text-white' : 'text-[#1F1810]'
+              }`}
+            >
+              {hasSelectedTypes ? 'Avançar' : 'Todos'}
+            </span>
+            <span
+              className={`mt-0.5 block text-xs ${
+                hasSelectedTypes ? 'text-white/80' : 'text-[#1F1810]/60'
+              }`}
+            >
+              {formatPropertyCount(selectedTypesCount)}
+            </span>
+          </span>
+        </button>
       </div>
     </div>
   )

@@ -77,6 +77,7 @@ describe('App Home Page & Navigation', () => {
       screen.getByRole('button', { name: /Alugar.*Opções selecionadas/i }),
     )
     fireEvent.click(screen.getByRole('button', { name: /Apartamentos/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Avançar/i }))
     fireEvent.click(screen.getByRole('button', { name: 'Cidade' }))
     fireEvent.click(
       within(screen.getByRole('listbox', { name: 'Cidade' })).getByRole(
@@ -140,6 +141,7 @@ describe('App Home Page & Navigation', () => {
       screen.getByRole('button', { name: /Alugar.*Opções selecionadas/i }),
     )
     fireEvent.click(screen.getByRole('button', { name: /Apartamentos/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Avançar/i }))
 
     fireEvent.change(screen.getByLabelText('Preço máximo'), {
       target: { value: '4000' },
@@ -185,6 +187,7 @@ describe('App Home Page & Navigation', () => {
       screen.getByRole('button', { name: /Alugar.*Opções selecionadas/i }),
     )
     fireEvent.click(screen.getByRole('button', { name: /Apartamentos/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Avançar/i }))
     fireEvent.change(screen.getByLabelText('Preço máximo'), {
       target: { value: '4000' },
     })
@@ -293,13 +296,13 @@ describe('App Home Page & Navigation', () => {
     expect(screen.getAllByRole('article')).toHaveLength(10)
   })
 
-  it('navigates to /imoveis with purpose filter after clicking Ver todos in wizard step 2 and submitting', () => {
+  it('navigates to /imoveis with purpose filter after clicking Todos in wizard step 2 and submitting', () => {
     render(<App />)
 
     fireEvent.click(
       screen.getByRole('button', { name: /Comprar.*Imóveis à venda/i }),
     )
-    fireEvent.click(screen.getByRole('button', { name: /Ver todos/i }))
+    fireEvent.click(screen.getByRole('button', { name: /^Todos/i }))
     fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
 
     expect(window.location.pathname).toBe('/imoveis')
@@ -309,10 +312,30 @@ describe('App Home Page & Navigation', () => {
     ).toBeInTheDocument()
   })
 
-  it('skips step 2 on step 1 Ver todos and immediately shows all listings when clicking Todos tab in /imoveis', () => {
+  it('filters /imoveis by multiple property types when selecting Casas and Terrenos in wizard step 2', () => {
     render(<App />)
 
-    fireEvent.click(screen.getByRole('button', { name: /Ver todos/i }))
+    fireEvent.click(
+      screen.getByRole('button', { name: /Comprar.*Imóveis à venda/i }),
+    )
+    fireEvent.click(screen.getByRole('button', { name: /Casas/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Terrenos/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Avançar/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
+
+    expect(window.location.pathname).toBe('/imoveis')
+    const params = new URLSearchParams(window.location.search)
+    expect(params.get('finalidade')).toBe('Venda')
+    expect(params.getAll('tipo')).toEqual(['Casa', 'Terreno'])
+    expect(
+      screen.getByRole('heading', { name: 'Resultados da busca' }),
+    ).toBeInTheDocument()
+  })
+
+  it('skips step 2 on step 1 Todos and immediately shows all listings when clicking Todos tab in /imoveis', () => {
+    render(<App />)
+
+    fireEvent.click(screen.getByRole('button', { name: /^Todos/i }))
     fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
 
     expect(window.location.pathname).toBe('/imoveis')

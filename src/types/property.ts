@@ -38,7 +38,7 @@ export interface Property {
 
 export interface SearchCriteria {
   purpose?: PropertyPurpose | ''
-  type?: PropertyType | ''
+  types?: PropertyType[]
   cities?: string[]
   neighborhoods?: string[]
   locationQuery?: string

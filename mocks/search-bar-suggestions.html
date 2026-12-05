@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sugestões /better-ui — Barra de Busca (Passo 3)</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+  <link
+    href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --tango: #E95D13;
+      --navy: #1E1E40;
+      --bunting: #131741;
+      --ecru: #F6F2EA;
+      --spring: #FEFEFD;
+      --white: #FFFFFF;
+      --shadow-border:
+        0px 0px 0px 1px oklch(0 0 0 / 0.08),
+        0px 1px 2px -1px oklch(0 0 0 / 0.06),
+        0px 2px 4px 0px oklch(0 0 0 / 0.04);
+      --shadow-border-hover:
+        0px 0px 0px 1px oklch(0 0 0 / 0.14),
+        0px 2px 6px -1px oklch(0 0 0 / 0.08),
+        0px 4px 10px 0px oklch(0 0 0 / 0.06);
+      --shadow-card: 0 24px 48px -16px rgba(19, 23, 65, 0.35);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background:
+        linear-gradient(180deg, rgba(19, 23, 65, 0.78) 0%, rgba(19, 23, 65, 0.52) 55%, rgba(19, 23, 65, 0.72) 100%),
+        url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat fixed;
+      color: var(--navy);
+      font-family: 'General Sans', system-ui, -apple-system, sans-serif;
+      padding: 32px 16px 88px;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; color: inherit; }
+    button { border: 0; background: none; cursor: pointer; }
+
+    .stage {
+      width: min(1040px, 100%);
+      margin-inline: auto;
+    }
+
+    /* Toggle Antes / Depois */
+    .compare-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      color: var(--white);
+    }
+    .compare-head h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+    .compare-tabs {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: 9999px;
+      background: rgba(254, 254, 253, 0.14);
+      backdrop-filter: blur(8px);
+    }
+    .compare-tab {
+      padding: 7px 14px;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.82);
+      transition: all 150ms ease-out;
+    }
+    .compare-tab.active {
+      background: var(--tango);
+      color: var(--white);
+    }
+
+    /* ==========================================================
+       SUGESTÃO (/better-ui)
+       ========================================================== */
+    .search-shell {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 16px 18px 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* Topo enxuto: Breadcrumb + Chips interativos na esquerda | Limpar à direita */
+    .bar-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(30, 30, 64, 0.08);
+    }
+    .bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px 5px 8px; /* optical: menos padding no lado da seta */
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: rgba(30, 30, 64, 0.72);
+    }
+    @media (hover: hover) {
+      .back-btn:hover { background: var(--ecru); color: var(--navy); }
+    }
+    .step-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(30, 30, 64, 0.5);
+      margin-right: 4px;
+    }
+    .context-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px 5px 12px; /* optical: ícone à direita */
+      border-radius: 9999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: all 150ms ease-out;
+    }
+    .context-chip.purpose {
+      background: rgba(233, 93, 19, 0.12);
+      color: var(--tango);
+    }
+    .context-chip.type {
+      background: var(--ecru);
+      color: var(--navy);
+    }
+    @media (hover: hover) {
+      .context-chip:hover { box-shadow: var(--shadow-border); }
+    }
+    .clear-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px 6px 8px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--tango);
+    }
+    @media (hover: hover) {
+      .clear-btn:hover { background: rgba(233, 93, 19, 0.08); }
+    }
+
+    /* Linha principal: todos os controles com exata altura 44px (h-11) e raios uniformes */
+    .form-grid {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      align-items: end;
+    }
+    @media (min-width: 900px) {
+      .form-grid {
+        grid-template-columns: 1fr 1fr 1.25fr auto;
+        gap: 12px;
+      }
+    }
+
+    .field-label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: rgba(30, 30, 64, 0.6);
+    }
+
+    /* Select e inputs todos com h-11 (44px) e borda/sombra limpa sem double-box */
+    .control-select {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(30, 30, 64, 0.16);
+      background: var(--white);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--navy);
+      transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+    }
+    .control-select[aria-expanded="true"] {
+      border-color: var(--tango);
+      box-shadow: 0 0 0 3px rgba(233, 93, 19, 0.14);
+    }
+    .select-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .select-left span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .price-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 44px;
+      padding: 0 11px;
+      border-radius: 12px;
+      border: 1px solid rgba(30, 30, 64, 0.16);
+      background: var(--white);
+      transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+    }
+    .input-wrap:focus-within {
+      border-color: var(--tango);
+      box-shadow: 0 0 0 3px rgba(233, 93, 19, 0.14);
+    }
+    .input-prefix {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: rgba(30, 30, 64, 0.48);
+      user-select: none;
+    }
+    .input-wrap input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      font-size: 0.875rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--navy);
+    }
+    .input-wrap input::placeholder {
+      color: rgba(30, 30, 64, 0.42);
+      font-weight: 400;
+    }
+
+    /* Ações alinhadas com os campos (44px) */
+    .actions-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-filters {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 44px;
+      padding: 0 15px 0 13px; /* optical */
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: var(--white);
+      box-shadow: var(--shadow-border);
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--navy);
+      white-space: nowrap;
+      transition: box-shadow 150ms ease-out, color 150ms ease-out;
+    }
+    @media (hover: hover) {
+      .btn-filters:hover {
+        box-shadow: var(--shadow-border-hover);
+        color: var(--tango);
+      }
+    }
+    .btn-search {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 18px 0 16px; /* optical */
+      border-radius: 12px;
+      background: var(--tango);
+      color: var(--white);
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      transition: opacity 150ms ease-out;
+    }
+    @media (hover: hover) { .btn-search:hover { opacity: 0.92; } }
+
+    /* Presets de preço agora ficam logo abaixo da barra, vinculados à Faixa de Preço */
+    .presets-strip {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(30, 30, 64, 0.08);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .presets-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: rgba(30, 30, 64, 0.56);
+      margin-right: 2px;
+    }
+    .preset-pill {
+      padding: 5px 11px;
+      border-radius: 9999px;
+      background: var(--ecru);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: rgba(30, 30, 64, 0.82);
+      transition: all 150ms ease-out;
+    }
+    .preset-pill.active {
+      background: var(--tango);
+      color: var(--white);
+    }
+    @media (hover: hover) {
+      .preset-pill:not(.active):hover {
+        background: rgba(233, 93, 19, 0.12);
+        color: var(--tango);
+      }
+    }
+
+    /* Dropdown com raio concêntrico (16px fora, 6px padding -> 10px dentro) + overscroll-contain */
+    .dropdown-wrap { position: relative; }
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      z-index: 30;
+      width: 100%;
+      min-width: 210px;
+      padding: 6px;
+      border-radius: 16px;
+      border: 1px solid transparent;
+      background: var(--white);
+      box-shadow: var(--shadow-border-hover), 0 18px 36px -12px rgba(19, 23, 65, 0.22);
+      display: none;
+    }
+    .dropdown-menu.open { display: block; }
+    .dropdown-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-height: 200px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .dropdown-opt {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px; /* concêntrico: 16 - 6 = 10px */
+      font-size: 0.84rem;
+      font-weight: 500;
+      text-align: left;
+    }
+    @media (hover: hover) {
+      .dropdown-opt:hover { background: var(--ecru); }
+    }
+    .dropdown-opt.selected {
+      background: rgba(233, 93, 19, 0.1);
+      color: var(--tango);
+      font-weight: 600;
+    }
+
+    /* Painel de comparação visual (Resumo das melhorias) */
+    .notes-card {
+      margin-top: 22px;
+      background: rgba(254, 254, 253, 0.96);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-border);
+    }
+    .notes-card h2 {
+      margin: 0 0 12px;
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+    .notes-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px 18px;
+      font-size: 0.84rem;
+      color: rgba(30, 30, 64, 0.82);
+    }
+    @media (min-width: 760px) {
+      .notes-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .notes-grid strong { color: var(--navy); }
+
+    /* Estado "Antes (Atual)" simplificado para alternar */
+    .hidden { display: none !important; }
+    .old-shell {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: var(--shadow-card);
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <div class="compare-head">
+      <h1>Barra de Busca — Sugestões de Usabilidade (/better-ui)</h1>
+      <div class="compare-tabs" role="tablist">
+        <button type="button" class="compare-tab active" data-view="after">Depois (Sugerido)</button>
+        <button type="button" class="compare-tab" data-view="before">Antes (Atual)</button>
+      </div>
+    </div>
+
+    <!-- ==========================================================
+         DEPOIS (SUGERIDO)
+         ========================================================== -->
+    <section id="viewAfter" class="search-shell" aria-label="Barra de busca melhorada">
+      <div class="bar-header">
+        <div class="bar-left">
+          <button type="button" class="back-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            Voltar
+          </button>
+          <span class="step-badge">Passo 3 de 3</span>
+          <button type="button" class="context-chip purpose" title="Trocar finalidade (Comprar / Alugar)">
+            Comprar
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <button type="button" class="context-chip type" title="Trocar tipo de imóvel">
+            Casa
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+        </div>
+
+        <button type="button" id="clearAllBtn" class="clear-btn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          Limpar filtros
+        </button>
+      </div>
+
+      <form class="form-grid" onsubmit="event.preventDefault()">
+        <div class="dropdown-wrap">
+          <label for="mockCityBtn" class="field-label">Cidade</label>
+          <button type="button" id="mockCityBtn" class="control-select" aria-expanded="false">
+            <span class="select-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E95D13" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span id="cityLabel">Todas as cidades</span>
+            </span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.5"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div id="cityMenu" class="dropdown-menu">
+            <ul class="dropdown-list">
+              <li><button type="button" class="dropdown-opt selected" data-city="">Todas as cidades</button></li>
+              <li><button type="button" class="dropdown-opt" data-city="Balneário Camboriú">Balneário Camboriú</button></li>
+              <li><button type="button" class="dropdown-opt" data-city="Itapema">Itapema</button></li>
+              <li><button type="button" class="dropdown-opt" data-city="Rio dos Cedros">Rio dos Cedros</button></li>
+            </ul>
+          </div>
+        </div>
+
+        <div>
+          <label for="mockBairroBtn" class="field-label">Bairro (opcional)</label>
+          <button type="button" id="mockBairroBtn" class="control-select" aria-expanded="false">
+            <span class="select-left">
+              <span>Todos os bairros</span>
+            </span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.5"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+        </div>
+
+        <div>
+          <span class="field-label">Faixa de preço</span>
+          <div class="price-pair">
+            <div class="input-wrap">
+              <span class="input-prefix">R$</span>
+              <input id="minInput" type="text" inputmode="numeric" placeholder="Mínimo" />
+            </div>
+            <div class="input-wrap">
+              <span class="input-prefix">R$</span>
+              <input id="maxInput" type="text" inputmode="numeric" placeholder="Máximo" />
+            </div>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button type="button" class="btn-filters">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
+            Mais filtros
+          </button>
+          <button type="submit" class="btn-search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span id="ctaText">Ver 4 imóveis</span>
+          </button>
+        </div>
+      </form>
+
+      <div class="presets-strip">
+        <span class="presets-label">Atalhos de valor:</span>
+        <button type="button" class="preset-pill" data-max="350000">Até R$ 350 mil</button>
+        <button type="button" class="preset-pill" data-max="600000">Até R$ 600 mil</button>
+        <button type="button" class="preset-pill" data-max="1000000">Até R$ 1 mi</button>
+        <button type="button" class="preset-pill" data-max="2000000">Até R$ 2 mi</button>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         ANTES (ATUAL) — resumo visual para comparação
+         ========================================================== -->
+    <section id="viewBefore" class="old-shell hidden" aria-label="Layout atual">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:0 6px">
+        <span style="font-size:12px;color:rgba(30,30,64,.7)">← Voltar</span>
+        <span style="font-size:11px;font-weight:700;letter-spacing:.14em;color:#E95D13;text-transform:uppercase">PASSO 3 DE 3 · LOCALIZAÇÃO E FAIXA DE PREÇO</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:0 6px 10px;border-bottom:1px solid rgba(30,30,64,.1)">
+        <div style="display:flex;gap:6px">
+          <span style="background:#F6F2EA;color:#E95D13;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:600">Comprar</span>
+          <span style="background:#F6F2EA;color:#1E1E40;border:1px solid rgba(30,30,64,.1);padding:4px 12px;border-radius:999px;font-size:12px;font-weight:600">Casa</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <span style="background:#F6F2EA;padding:4px 10px;border-radius:999px;font-size:11px">Até R$ 350 mil</span>
+          <span style="background:#F6F2EA;padding:4px 10px;border-radius:999px;font-size:11px">Até R$ 600 mil</span>
+          <span style="background:#F6F2EA;padding:4px 10px;border-radius:999px;font-size:11px">Até R$ 1 mi</span>
+          <span style="background:#F6F2EA;padding:4px 10px;border-radius:999px;font-size:11px">Até R$ 2 mi</span>
+        </div>
+        <span style="font-size:12px;font-weight:600;color:#E95D13">Limpar filtros</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1.15fr auto;gap:8px;padding:12px 6px 4px;align-items:end">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:rgba(30,30,64,.6);margin-bottom:4px">CIDADE</div>
+          <div style="height:34px;border:1px solid rgba(30,30,64,.15);border-radius:8px;display:flex;align-items:center;padding:0 10px;font-size:13px">Todas as cidades</div>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:rgba(30,30,64,.6);margin-bottom:4px">BAIRRO (OPCIONAL)</div>
+          <div style="height:34px;border:1px solid rgba(30,30,64,.15);border-radius:8px;display:flex;align-items:center;padding:0 10px;font-size:13px">Todos os bairros</div>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:rgba(30,30,64,.6);margin-bottom:4px">FAIXA DE PREÇO (R$)</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+            <div style="height:34px;border:1px solid rgba(30,30,64,.15);border-radius:8px;display:flex;align-items:center;padding:0 8px;font-size:13px;color:rgba(30,30,64,.45)">Mínimo</div>
+            <div style="height:34px;border:1px solid rgba(30,30,64,.15);border-radius:8px;display:flex;align-items:center;padding:0 8px;font-size:13px;color:rgba(30,30,64,.45)">Máximo</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <div style="height:48px;background:#F6F2EA;border:1px solid rgba(30,30,64,.15);border-radius:12px;display:flex;align-items:center;padding:0 14px;font-size:13px;font-weight:600">Mais filtros</div>
+          <div style="height:48px;background:#E95D13;color:#fff;border-radius:12px;display:flex;align-items:center;padding:0 18px;font-size:13px;font-weight:600">Buscar imóveis</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="notes-card">
+      <h2>Resumo das melhorias propostas (/better-ui + Usabilidade)</h2>
+      <div class="notes-grid">
+        <div><strong>1. Mesma altura em todos os controles (44px):</strong> Selects, inputs de preço, <em>Mais filtros</em> e CTA agora alinham perfeitamente na linha de base (antes os inputs tinham 34px contra 48px dos botões).</div>
+        <div><strong>2. Sem caixa dupla (double-box):</strong> Removido o wrapper extra com <code>hover:bg-[#F6F2EA]</code> em volta de campos que já possuem borda própria.</div>
+        <div><strong>3. Atalhos de preço no lugar certo:</strong> Movidos da barra superior para uma faixa dedicada logo abaixo da linha de busca, evitando aperto no topo.</div>
+        <div><strong>4. Chips editáveis com sinal visual:</strong> <code>Comprar ▾</code> e <code>Casa ▾</code> mostram seta de troca para o usuário saber que pode voltar e editar o passo.</div>
+        <div><strong>5. Contador ao vivo no botão principal:</strong> Exibe quantos imóveis batem com os filtros antes do clique (ex.: <em>Ver 4 imóveis</em>), usando o <code>previewCount</code> que o componente já calcula.</div>
+        <div><strong>6. Prefixo R$ + /better-ui:</strong> Prefixo <code>R$</code> dentro dos inputs, <code>Mais filtros</code> branco elevado com <code>shadow-border</code>, raios concêntricos (<code>16px → 10px</code>) e <code>overscroll-contain</code> no dropdown.</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const tabs = document.querySelectorAll('.compare-tab');
+      const viewAfter = document.getElementById('viewAfter');
+      const viewBefore = document.getElementById('viewBefore');
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          const mode = tab.getAttribute('data-view');
+          tabs.forEach(function (t) { t.classList.toggle('active', t === tab); });
+          viewAfter.classList.toggle('hidden', mode !== 'after');
+          viewBefore.classList.toggle('hidden', mode !== 'before');
+        });
+      });
+
+      const cityBtn = document.getElementById('mockCityBtn');
+      const cityMenu = document.getElementById('cityMenu');
+      const cityLabel = document.getElementById('cityLabel');
+      const maxInput = document.getElementById('maxInput');
+      const minInput = document.getElementById('minInput');
+      const ctaText = document.getElementById('ctaText');
+      const presets = document.querySelectorAll('.preset-pill');
+
+      function updateMockCount() {
+        const hasCity = cityLabel.textContent !== 'Todas as cidades';
+        const maxVal = Number(String(maxInput.value).replace(/\D/g, ''));
+        let count = 4;
+        if (hasCity) count = Math.max(1, count - 2);
+        if (maxVal && maxVal <= 350000) count = 1;
+        else if (maxVal && maxVal <= 600000) count = 2;
+        ctaText.textContent = count === 1 ? 'Ver 1 imóvel' : 'Ver ' + count + ' imóveis';
+      }
+
+      cityBtn.addEventListener('click', function () {
+        const open = !cityMenu.classList.contains('open');
+        cityMenu.classList.toggle('open', open);
+        cityBtn.setAttribute('aria-expanded', String(open));
+      });
+
+      document.querySelectorAll('#cityMenu .dropdown-opt').forEach(function (opt) {
+        opt.addEventListener('click', function () {
+          const val = opt.getAttribute('data-city');
+          cityLabel.textContent = val || 'Todas as cidades';
+          document.querySelectorAll('#cityMenu .dropdown-opt').forEach(function (o) {
+            o.classList.toggle('selected', o === opt);
+          });
+          cityMenu.classList.remove('open');
+          cityBtn.setAttribute('aria-expanded', 'false');
+          updateMockCount();
+        });
+      });
+
+      presets.forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          const wasActive = pill.classList.contains('active');
+          presets.forEach(function (p) { p.classList.remove('active'); });
+          if (wasActive) {
+            maxInput.value = '';
+          } else {
+            pill.classList.add('active');
+            maxInput.value = Number(pill.getAttribute('data-max')).toLocaleString('pt-BR');
+            minInput.value = '';
+          }
+          updateMockCount();
+        });
+      });
+
+      document.getElementById('clearAllBtn').addEventListener('click', function () {
+        cityLabel.textContent = 'Todas as cidades';
+        minInput.value = '';
+        maxInput.value = '';
+        presets.forEach(function (p) { p.classList.remove('active'); });
+        updateMockCount();
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!cityBtn.contains(e.target) && !cityMenu.contains(e.target)) {
+          cityMenu.classList.remove('open');
+          cityBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

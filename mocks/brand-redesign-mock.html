@@ -1,0 +1,1577 @@
+<!doctype html>
+<html lang="pt-BR" data-mode="light" data-primary="orange" data-surface="soft">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kelwim Longo Imóveis — Mock de Cores, Fontes e Logos</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+  <link
+    href="https://api.fontshare.com/v2/css?f[]=general-sans@200,300,400,500,600,700&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    // Aplica preferência do navegador antes do primeiro paint (evita flash de tema)
+    (function () {
+      try {
+        var saved = localStorage.getItem('kelwim_mock_mode');
+        var mode = saved === 'light' || saved === 'dark'
+          ? saved
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-mode', mode);
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    /* =====================================================================
+       PALETA OFICIAL DO MANUAL (LP Studio Criativo — Kelwim Longo CRECI 63221)
+       - Laranja:    #e95d13  (PANTONE Bright Orange C)
+       - Azul Escuro:#1e1e40  (cor exata da logo / PANTONE 275 C)
+       - Areia/Claro:#e9e1d3  (PANTONE 7527 C)
+       ===================================================================== */
+    :root {
+      --brand-orange: #e95d13;
+      --brand-orange-hover: #cf4f0d;
+      --brand-orange-soft: rgba(233, 93, 19, 0.12);
+      --brand-navy: #1e1e40;
+      --brand-navy-hover: #141430;
+      --brand-navy-deep: #0a0a16;
+      --brand-navy-elevated: #272752;
+      --brand-navy-soft: rgba(30, 30, 64, 0.1);
+      --brand-sand: #e9e1d3;
+      --brand-sand-soft: #f6f2ea;
+      --brand-sand-card: #fcfaf6;
+      --brand-white: #ffffff;
+
+      /* Tipografia do manual: General Sans (UI/textos) + fallback geométrico até plugar Area Neu / Nineteenth */
+      --font-sans: 'General Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-display: 'Area Neu', 'General Sans', system-ui, sans-serif;
+      --font-tagline: 'Nineteenth', 'General Sans', system-ui, sans-serif;
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-pill: 9999px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+      /* Tokens semânticos padrão (Light + Surface Manual + Primary Navy) */
+      --bg: var(--brand-sand);
+      --bg-alt: #dfd5c3;
+      --surface: var(--brand-sand-card);
+      --surface-muted: #efe9dd;
+      --header-bg: rgba(233, 225, 211, 0.9);
+      --footer-bg: var(--brand-sand);
+      --footer-border: rgba(30, 30, 64, 0.12);
+      --text: var(--brand-navy);
+      --text-muted: rgba(30, 30, 64, 0.72);
+      --text-subtle: rgba(30, 30, 64, 0.56);
+      --border: rgba(30, 30, 64, 0.14);
+      --border-strong: rgba(30, 30, 64, 0.24);
+      --shadow-card: 0 2px 6px rgba(30, 30, 64, 0.05), 0 18px 36px -22px rgba(30, 30, 64, 0.22);
+      --shadow-floating: 0 22px 48px -20px rgba(30, 30, 64, 0.34);
+
+      /* Primária = Azul Escuro (#1e1e40) */
+      --primary: var(--brand-navy);
+      --primary-hover: var(--brand-navy-hover);
+      --primary-fg: var(--brand-sand);
+      --primary-soft: rgba(30, 30, 64, 0.09);
+      --accent: var(--brand-orange);
+      --accent-soft: rgba(233, 93, 19, 0.13);
+      --badge-rent-bg: rgba(30, 30, 64, 0.12);
+      --badge-rent-fg: var(--brand-navy);
+      --watermark-color: var(--brand-orange);
+      --watermark-opacity: 0.16;
+    }
+
+    /* Superfície Light: Areia Suave (#f6f2ea) com blocos em #e9e1d3 */
+    html[data-mode="light"][data-surface="soft"] {
+      --bg: var(--brand-sand-soft);
+      --bg-alt: var(--brand-sand);
+      --surface: var(--brand-white);
+      --surface-muted: var(--brand-sand);
+      --header-bg: rgba(255, 255, 255, 0.92);
+      --footer-bg: var(--brand-sand);
+    }
+
+    /* Primária = Laranja (#e95d13) no tema Claro */
+    html[data-mode="light"][data-primary="orange"] {
+      --primary: var(--brand-orange);
+      --primary-hover: var(--brand-orange-hover);
+      --primary-fg: var(--brand-white);
+      --primary-soft: rgba(233, 93, 19, 0.12);
+      --accent: var(--brand-navy);
+      --accent-soft: rgba(30, 30, 64, 0.1);
+      --badge-rent-bg: var(--brand-navy);
+      --badge-rent-fg: var(--brand-sand);
+    }
+
+    /* =====================================================================
+       TEMA ESCURO (Base Azul #1e1e40 ou Fundo Mais Escuro + Header/Footer #1e1e40)
+       ===================================================================== */
+    html[data-mode="dark"] {
+      --bg: var(--brand-navy);
+      --bg-alt: #161633;
+      --surface: var(--brand-navy-elevated);
+      --surface-muted: #212147;
+      --header-bg: rgba(30, 30, 64, 0.94);
+      --footer-bg: #14142e;
+      --footer-border: rgba(233, 225, 211, 0.12);
+      --text: var(--brand-sand);
+      --text-muted: rgba(233, 225, 211, 0.78);
+      --text-subtle: rgba(233, 225, 211, 0.56);
+      --border: rgba(233, 225, 211, 0.14);
+      --border-strong: rgba(233, 225, 211, 0.26);
+      --shadow-card: 0 4px 14px rgba(5, 5, 16, 0.34), 0 20px 42px -24px rgba(0, 0, 0, 0.6);
+      --shadow-floating: 0 24px 56px -18px rgba(0, 0, 0, 0.7);
+
+      /* Primária Navy no Dark: destaque sóbrio em Areia (#e9e1d3) + acento Laranja (#e95d13) */
+      --primary: var(--brand-sand);
+      --primary-hover: #f5efe4;
+      --primary-fg: var(--brand-navy);
+      --primary-soft: rgba(233, 225, 211, 0.12);
+      --accent: var(--brand-orange);
+      --accent-soft: rgba(233, 93, 19, 0.18);
+      --badge-rent-bg: rgba(233, 225, 211, 0.14);
+      --badge-rent-fg: var(--brand-sand);
+      --watermark-color: var(--brand-orange);
+      --watermark-opacity: 0.15;
+    }
+
+    html[data-mode="dark"][data-surface="soft"] {
+      --bg: #131741;
+      --bg-alt: #0f1236;
+      --surface: #1a1f52;
+      --surface-muted: #161a47;
+      --header-bg: rgba(30, 30, 64, 0.96);
+      --footer-bg: var(--brand-navy);
+      --footer-border: rgba(233, 225, 211, 0.14);
+      --border: rgba(233, 225, 211, 0.13);
+      --border-strong: rgba(233, 225, 211, 0.24);
+    }
+
+    /* Primária = Laranja (#e95d13) no tema Escuro */
+    html[data-mode="dark"][data-primary="orange"] {
+      --primary: var(--brand-orange);
+      --primary-hover: #f26f2b;
+      --primary-fg: var(--brand-white);
+      --primary-soft: rgba(233, 93, 19, 0.18);
+      --accent: var(--brand-sand);
+      --accent-soft: rgba(233, 225, 211, 0.12);
+      --badge-rent-bg: rgba(233, 225, 211, 0.16);
+      --badge-rent-fg: var(--brand-sand);
+    }
+
+    /* =====================================================================
+       BASE
+       ===================================================================== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 260ms var(--ease), color 260ms var(--ease);
+      padding-bottom: 84px; /* espaço para barra flutuante de preview do mock */
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, select, input { font: inherit; color: inherit; }
+    button { border: 0; background: none; cursor: pointer; }
+    :focus-visible {
+      outline: 2px solid var(--brand-orange);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+
+    .container {
+      width: min(1200px, calc(100% - 32px));
+      margin-inline: auto;
+    }
+    @media (min-width: 640px) {
+      .container { width: min(1200px, calc(100% - 48px)); }
+    }
+
+    .font-display {
+      font-family: var(--font-display);
+      letter-spacing: -0.025em;
+    }
+    .font-tagline {
+      font-family: var(--font-tagline);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    /* Controle das logos por tema */
+    .brand-logo-img {
+      height: 44px;
+      width: auto;
+      object-fit: contain;
+      transition: opacity 200ms var(--ease);
+    }
+    .brand-logo-footer {
+      height: 54px;
+      width: auto;
+      object-fit: contain;
+    }
+    html[data-mode="light"] .logo-dark { display: none; }
+    html[data-mode="dark"] .logo-light { display: none; }
+
+    /* =====================================================================
+       HEADER
+       ===================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: background-color 260ms var(--ease), border-color 260ms var(--ease);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 74px;
+    }
+    .header-nav {
+      display: none;
+      align-items: center;
+      gap: 28px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    @media (min-width: 1024px) {
+      .header-nav { display: flex; }
+    }
+    .header-nav a {
+      position: relative;
+      padding: 6px 0;
+      transition: color 200ms var(--ease);
+    }
+    .header-nav a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--primary);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 240ms var(--ease);
+    }
+    .header-nav a:hover,
+    .header-nav a.active {
+      color: var(--text);
+    }
+    .header-nav a.active {
+      font-weight: 600;
+    }
+    .header-nav a:hover::after,
+    .header-nav a.active::after {
+      transform: scaleX(1);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Botão de Tema no Header (Claro / Escuro) */
+    .theme-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: background-color 200ms var(--ease), border-color 200ms var(--ease), transform 150ms var(--ease);
+    }
+    .theme-toggle-btn:hover {
+      border-color: var(--brand-orange);
+    }
+    .theme-toggle-btn:active {
+      transform: scale(0.96);
+    }
+    .theme-toggle-btn svg {
+      width: 16px;
+      height: 16px;
+      color: var(--brand-orange);
+    }
+    .theme-toggle-label {
+      display: none;
+    }
+    @media (min-width: 640px) {
+      .theme-toggle-label { display: inline; }
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 42px;
+      padding: 0 20px;
+      border-radius: var(--radius-pill);
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-size: 0.875rem;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+      transition: background-color 220ms var(--ease), transform 160ms var(--ease), box-shadow 220ms var(--ease);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.25);
+    }
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    /* =====================================================================
+       HERO + BUSCA
+       ===================================================================== */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      min-height: 540px;
+      display: flex;
+      align-items: center;
+      padding: 64px 0 72px;
+      background: #14152e;
+      color: var(--brand-sand);
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(105deg, rgba(10, 10, 22, 0.92) 0%, rgba(30, 30, 64, 0.78) 52%, rgba(30, 30, 64, 0.56) 100%),
+        url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+    }
+    /* Grafismo em linha do manual (páginas 1 e 5) */
+    .hero-watermark {
+      position: absolute;
+      right: -40px;
+      bottom: -40px;
+      width: 440px;
+      height: 440px;
+      pointer-events: none;
+      opacity: 0.16;
+      color: var(--brand-orange);
+    }
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(233, 93, 19, 0.18);
+      border: 1px solid rgba(233, 93, 19, 0.42);
+      color: #ffd3bc;
+      font-size: 0.72rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    .hero-eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--brand-orange);
+    }
+    .hero h1 {
+      margin: 0;
+      max-width: 18ch;
+      font-size: clamp(2.1rem, 4.4vw, 3.35rem);
+      font-weight: 600;
+      line-height: 1.08;
+      color: #ffffff;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--brand-orange);
+    }
+    .hero-sub {
+      margin: 16px 0 32px;
+      max-width: 54ch;
+      font-size: 1.02rem;
+      color: rgba(233, 225, 211, 0.86);
+    }
+
+    /* Card de Busca */
+    .search-card {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-floating);
+      max-width: 960px;
+      transition: background-color 260ms var(--ease), border-color 260ms var(--ease);
+    }
+    .search-tabs {
+      display: inline-flex;
+      gap: 6px;
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-muted);
+      margin-bottom: 16px;
+    }
+    .search-tab {
+      padding: 7px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all 200ms var(--ease);
+    }
+    .search-tab.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+    .search-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 768px) {
+      .search-grid {
+        grid-template-columns: 1.1fr 1.1fr 1.2fr auto;
+        align-items: end;
+      }
+    }
+    .field label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-subtle);
+      margin-bottom: 6px;
+    }
+    .field select,
+    .field input {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .search-submit {
+      height: 44px;
+      padding: 0 26px;
+      white-space: nowrap;
+    }
+
+    /* =====================================================================
+       TRUST STATS
+       ===================================================================== */
+    .trust-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      transition: background-color 260ms var(--ease), border-color 260ms var(--ease);
+    }
+    .trust-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      padding: 28px 0;
+    }
+    @media (min-width: 768px) {
+      .trust-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .trust-icon {
+      width: 44px;
+      height: 44px;
+      flex: none;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .trust-val {
+      font-size: 1.2rem;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--text);
+    }
+    .trust-lbl {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* =====================================================================
+       SEÇÕES E CARDS DE IMÓVEIS
+       ===================================================================== */
+    .section {
+      padding: 68px 0;
+    }
+    .section-alt {
+      background: var(--bg-alt);
+      transition: background-color 260ms var(--ease);
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--brand-orange);
+      margin-bottom: 8px;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 20px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--brand-orange);
+    }
+    .section-title {
+      margin: 0;
+      font-size: clamp(1.6rem, 2.8vw, 2.25rem);
+      font-weight: 600;
+      line-height: 1.15;
+      color: var(--text);
+    }
+    .section-desc {
+      margin: 8px 0 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      max-width: 52ch;
+    }
+    .link-more {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--primary);
+      padding: 6px 2px;
+    }
+    .link-more:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    @media (min-width: 768px) {
+      .cards-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .prop-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      transition: transform 240ms var(--ease), box-shadow 240ms var(--ease), background-color 260ms var(--ease);
+    }
+    .prop-card:hover {
+      transform: translateY(-4px);
+    }
+    .prop-media {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+    }
+    .prop-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 420ms var(--ease);
+    }
+    .prop-card:hover .prop-media img {
+      transform: scale(1.04);
+    }
+    .prop-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .prop-badge.sale {
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+    .prop-badge.rent {
+      background: var(--badge-rent-bg);
+      color: var(--badge-rent-fg);
+      backdrop-filter: blur(8px);
+    }
+    .prop-code {
+      position: absolute;
+      bottom: 10px;
+      right: 12px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(19, 20, 43, 0.78);
+      color: var(--brand-sand);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+    }
+    .prop-body {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .prop-loc {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--brand-orange);
+      margin-bottom: 4px;
+    }
+    .prop-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--text);
+    }
+    .prop-specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 14px 0 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .prop-footer {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .prop-price {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .prop-cta {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--primary);
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--primary-soft);
+      transition: background-color 200ms var(--ease);
+    }
+    .prop-cta:hover {
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    /* =====================================================================
+       COMO FUNCIONA
+       ===================================================================== */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    @media (min-width: 768px) {
+      .steps-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 26px 24px;
+      transition: background-color 260ms var(--ease);
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .step-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .step-card p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* =====================================================================
+       CTA PROPRIETÁRIOS (com marca d'água do grafismo do manual)
+       ===================================================================== */
+    .owner-cta {
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-alt);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      transition: background-color 260ms var(--ease);
+    }
+    .owner-watermark {
+      position: absolute;
+      left: -60px;
+      bottom: -80px;
+      width: 360px;
+      height: 360px;
+      pointer-events: none;
+      color: var(--watermark-color);
+      opacity: var(--watermark-opacity);
+    }
+    .owner-inner {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 72px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .owner-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--brand-orange);
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .owner-inner h2 {
+      margin: 0;
+      max-width: 24ch;
+      font-size: clamp(1.7rem, 3.2vw, 2.5rem);
+      font-weight: 600;
+      line-height: 1.15;
+    }
+    .owner-inner p {
+      margin: 14px 0 22px;
+      max-width: 52ch;
+      color: var(--text-muted);
+    }
+    .owner-perks {
+      list-style: none;
+      margin: 0 0 28px;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 24px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .owner-perks li {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .owner-perks svg {
+      width: 16px;
+      height: 16px;
+      color: var(--brand-orange);
+    }
+
+    /* =====================================================================
+       FOOTER (Claro: fundo #e9e1d3 + logo-light | Escuro: fundo escuro + logo-dark)
+       ===================================================================== */
+    .site-footer {
+      background: var(--footer-bg);
+      color: var(--text-muted);
+      border-top: 1px solid var(--footer-border);
+      transition: background-color 260ms var(--ease), color 260ms var(--ease);
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+      padding: 48px 0 40px;
+    }
+    @media (min-width: 768px) {
+      .footer-grid { grid-template-columns: 1.4fr 1fr 1fr; }
+    }
+    .footer-desc {
+      margin: 16px 0 12px;
+      font-size: 0.88rem;
+      max-width: 38ch;
+      color: var(--text-muted);
+    }
+    .footer-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--text-subtle);
+      margin-top: 6px;
+    }
+    .footer-meta svg {
+      width: 15px;
+      height: 15px;
+      color: var(--brand-orange);
+    }
+    .footer-col-title {
+      margin: 0 0 14px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-subtle);
+    }
+    .footer-links {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 120px));
+      gap: 8px 20px;
+      font-size: 0.9rem;
+    }
+    .footer-links a:hover {
+      color: var(--brand-orange);
+    }
+    .footer-contact {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+    .footer-contact a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .footer-contact a:hover {
+      color: var(--brand-orange);
+    }
+    .footer-contact svg {
+      width: 16px;
+      height: 16px;
+      color: var(--brand-orange);
+    }
+    .footer-bottom {
+      border-top: 1px solid var(--footer-border);
+      padding: 18px 0;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-subtle);
+    }
+
+    /* =====================================================================
+       BARRA FLUTUANTE DE PREVIEW DO MOCK (apenas para testar combinações)
+       ===================================================================== */
+    .mock-dock {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 8px 14px;
+      max-width: calc(100vw - 20px);
+      border-radius: 18px;
+      background: rgba(19, 20, 43, 0.94);
+      color: var(--brand-sand);
+      border: 1px solid rgba(233, 225, 211, 0.18);
+      box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(12px);
+      font-size: 0.78rem;
+    }
+    .dock-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dock-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(233, 225, 211, 0.6);
+      margin-right: 2px;
+    }
+    .dock-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(233, 225, 211, 0.2);
+      color: rgba(233, 225, 211, 0.86);
+      font-weight: 600;
+      transition: all 180ms var(--ease);
+      white-space: nowrap;
+    }
+    .dock-btn:hover {
+      border-color: var(--brand-orange);
+      color: #ffffff;
+    }
+    .dock-btn.active {
+      background: var(--brand-orange);
+      border-color: var(--brand-orange);
+      color: #ffffff;
+    }
+    .dock-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+    }
+    .dock-divider {
+      width: 1px;
+      height: 20px;
+      background: rgba(233, 225, 211, 0.16);
+    }
+
+    /* Drawer do Manual de Marca */
+    .brand-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(12, 13, 28, 0.65);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .brand-modal-backdrop.open { display: flex; }
+    .brand-modal {
+      width: min(640px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-floating);
+    }
+    .brand-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .brand-modal-head h3 { margin: 0; font-size: 1.15rem; }
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 14px 0 20px;
+    }
+    .swatch-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .swatch-box { height: 56px; }
+    .swatch-info { padding: 10px; font-size: 0.76rem; }
+    .swatch-info strong { display: block; font-size: 0.84rem; }
+  </style>
+</head>
+<body>
+  <!-- ===================================================================
+       HEADER
+       =================================================================== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#topo" aria-label="Kelwim Longo Corretor de Imóveis — Início">
+        <img
+          src="./assets/logo-light.png"
+          alt="Kelwim Longo Corretor de Imóveis — CRECI 63221"
+          class="brand-logo-img logo-light"
+        />
+        <img
+          src="./assets/logo-dark.png"
+          alt="Kelwim Longo Corretor de Imóveis — CRECI 63221"
+          class="brand-logo-img logo-dark"
+        />
+      </a>
+
+      <nav class="header-nav" aria-label="Navegação principal">
+        <a href="#topo" class="active">Início</a>
+        <a href="#destaques">Comprar</a>
+        <a href="#destaques">Alugar</a>
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#anuncie">Anunciar</a>
+        <a href="#destaques">Favoritos</a>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          id="themeToggleBtn"
+          class="theme-toggle-btn"
+          aria-label="Alternar tema claro e escuro"
+          title="Alternar tema claro/escuro (padrão do navegador)"
+        >
+          <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+          <span id="themeToggleLabel" class="theme-toggle-label">Escuro</span>
+        </button>
+
+        <a href="#anuncie" class="btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path>
+          </svg>
+          <span>Fale com a gente</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================
+       HERO + BUSCA
+       =================================================================== -->
+  <section id="topo" class="hero">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <svg class="hero-watermark" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+      <path d="M36 28v132M36 154L142 36M94 90L168 158" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+      <rect x="94" y="128" width="18" height="18" rx="3" stroke="currentColor" stroke-width="3" />
+      <rect x="118" y="128" width="18" height="18" rx="3" stroke="currentColor" stroke-width="3" />
+      <rect x="94" y="152" width="18" height="18" rx="3" stroke="currentColor" stroke-width="3" />
+      <rect x="118" y="152" width="18" height="18" rx="3" stroke="currentColor" stroke-width="3" />
+    </svg>
+
+    <div class="container hero-inner">
+      <div class="hero-eyebrow font-tagline">
+        <span class="hero-eyebrow-dot"></span>
+        Curadoria imobiliária · CRECI 63221
+      </div>
+      <h1 class="font-display">
+        Encontre o imóvel certo com <em>atendimento direto</em>.
+      </h1>
+      <p class="hero-sub">
+        Casas, apartamentos e terrenos selecionados em Santa Catarina, com
+        documentação verificada e acompanhamento pessoal do início ao fechamento.
+      </p>
+
+      <div class="search-card" role="search" aria-label="Busca de imóveis">
+        <div class="search-tabs" role="tablist">
+          <button type="button" class="search-tab active" role="tab" aria-selected="true">Comprar</button>
+          <button type="button" class="search-tab" role="tab" aria-selected="false">Alugar</button>
+          <button type="button" class="search-tab" role="tab" aria-selected="false">Todos</button>
+        </div>
+
+        <form class="search-grid" onsubmit="event.preventDefault()">
+          <div class="field">
+            <label for="f-tipo">Tipo de imóvel</label>
+            <select id="f-tipo">
+              <option>Todos os tipos</option>
+              <option>Casa</option>
+              <option>Apartamento</option>
+              <option>Cobertura</option>
+              <option>Terreno</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-cidade">Cidade ou bairro</label>
+            <select id="f-cidade">
+              <option>Todas as regiões</option>
+              <option>Balneário Camboriú</option>
+              <option>Rio dos Cedros</option>
+              <option>Itajaí</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-faixa">Faixa de valor</label>
+            <select id="f-faixa">
+              <option>Qualquer valor</option>
+              <option>Até R$ 500 mil</option>
+              <option>R$ 500 mil a R$ 1 milhão</option>
+              <option>Acima de R$ 1 milhão</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-primary search-submit">
+            Buscar imóveis
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       TRUST STATS
+       =================================================================== -->
+  <section class="trust-bar" aria-label="Diferenciais">
+    <div class="container trust-grid">
+      <div class="trust-item">
+        <div class="trust-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"></path><path d="m9 12 2 2 4-4"></path></svg>
+        </div>
+        <div>
+          <div class="trust-val">100%</div>
+          <div class="trust-lbl">Anúncios verificados</div>
+        </div>
+      </div>
+
+      <div class="trust-item">
+        <div class="trust-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        </div>
+        <div>
+          <div class="trust-val">120+</div>
+          <div class="trust-lbl">Imóveis disponíveis</div>
+        </div>
+      </div>
+
+      <div class="trust-item">
+        <div class="trust-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        </div>
+        <div>
+          <div class="trust-val">24h</div>
+          <div class="trust-lbl">Resposta do corretor</div>
+        </div>
+      </div>
+
+      <div class="trust-item">
+        <div class="trust-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+        </div>
+        <div>
+          <div class="trust-val">4,9<span style="font-size:0.85rem;opacity:0.6">/5</span></div>
+          <div class="trust-lbl">Avaliação dos clientes</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       IMÓVEIS EM DESTAQUE
+       =================================================================== -->
+  <section id="destaques" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow font-tagline">Seleção da semana</div>
+          <h2 class="section-title font-display">Imóveis em destaque</h2>
+          <p class="section-desc">
+            Oportunidades revisadas pessoalmente, prontas para visita e financiamento.
+          </p>
+        </div>
+        <a href="#destaques" class="link-more">Ver todos os imóveis →</a>
+      </div>
+
+      <div class="cards-grid">
+        <article class="prop-card">
+          <div class="prop-media">
+            <img src="https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=900&q=80" alt="Casa em Rio dos Cedros" />
+            <span class="prop-badge sale">Venda</span>
+            <span class="prop-code">KL-101</span>
+          </div>
+          <div class="prop-body">
+            <div class="prop-loc">Cruzeiro · Rio dos Cedros - SC</div>
+            <h3 class="prop-title">Casa com 3 quartos, suíte com closet e área de festas</h3>
+            <div class="prop-specs">
+              <span>250 m²</span>
+              <span>3 quartos (1 suíte)</span>
+              <span>2 vagas</span>
+            </div>
+            <div class="prop-footer">
+              <div class="prop-price">R$ 400.000</div>
+              <a href="#destaques" class="prop-cta">Ver detalhes</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="prop-card">
+          <div class="prop-media">
+            <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80" alt="Apartamento em Balneário Camboriú" />
+            <span class="prop-badge sale">Venda</span>
+            <span class="prop-code">KL-102</span>
+          </div>
+          <div class="prop-body">
+            <div class="prop-loc">Centro · Balneário Camboriú - SC</div>
+            <h3 class="prop-title">Apartamento moderno com 3 quartos e sacada integrada</h3>
+            <div class="prop-specs">
+              <span>112 m²</span>
+              <span>3 quartos (1 suíte)</span>
+              <span>2 vagas</span>
+            </div>
+            <div class="prop-footer">
+              <div class="prop-price">R$ 1.280.000</div>
+              <a href="#destaques" class="prop-cta">Ver detalhes</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="prop-card">
+          <div class="prop-media">
+            <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=80" alt="Cobertura para alugar" />
+            <span class="prop-badge rent">Aluguel</span>
+            <span class="prop-code">KL-108</span>
+          </div>
+          <div class="prop-body">
+            <div class="prop-loc">Pioneiros · Balneário Camboriú - SC</div>
+            <h3 class="prop-title">Cobertura mobiliada com terraço gourmet e vista aberta</h3>
+            <div class="prop-specs">
+              <span>185 m²</span>
+              <span>3 suítes</span>
+              <span>3 vagas</span>
+            </div>
+            <div class="prop-footer">
+              <div class="prop-price">R$ 7.500<span style="font-size:0.78rem;font-weight:500;opacity:0.7">/mês</span></div>
+              <a href="#destaques" class="prop-cta">Ver detalhes</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       COMO FUNCIONA
+       =================================================================== -->
+  <section id="como-funciona" class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow font-tagline">Processo transparente</div>
+          <h2 class="section-title font-display">Como funciona com a Kelwim</h2>
+        </div>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <h3>Entendemos o que você busca</h3>
+          <p>Filtramos apenas opções compatíveis com o seu perfil, região e orçamento — sem visitas desnecessárias.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <h3>Visita guiada e documentação OK</h3>
+          <p>Acompanhamento direto com o corretor e checagem completa de matrícula e condições de financiamento.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <h3>Negociação segura até as chaves</h3>
+          <p>Suporte em proposta, contrato e cartório com total clareza em cada etapa da compra ou locação.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       CTA PROPRIETÁRIOS
+       =================================================================== -->
+  <section id="anuncie" class="owner-cta">
+    <svg class="owner-watermark" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+      <path d="M36 28v132M36 154L142 36M94 90L168 158" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+      <rect x="94" y="128" width="18" height="18" rx="3" stroke="currentColor" stroke-width="3" />
+      <rect x="118" y="128" width="18" height="18" rx="3" stroke="currentColor" stroke-width="3" />
+      <rect x="94" y="152" width="18" height="18" rx="3" stroke="currentColor" stroke-width="3" />
+      <rect x="118" y="152" width="18" height="18" rx="3" stroke="currentColor" stroke-width="3" />
+    </svg>
+
+    <div class="container owner-inner">
+      <span class="owner-pill font-tagline">Para proprietários</span>
+      <h2 class="font-display">Tem um imóvel para vender ou alugar?</h2>
+      <p>
+        Anuncie com a Kelwim: avaliação gratuita, fotos profissionais e divulgação
+        completa. Você só paga quando fechar.
+      </p>
+      <ul class="owner-perks">
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          Avaliação sem custo
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          Fotos profissionais
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          Comissão só no fechamento
+        </li>
+      </ul>
+      <a href="#topo" class="btn-primary" style="height:48px;padding:0 28px">
+        Entrar em contato
+      </a>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       FOOTER
+       =================================================================== -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <img
+          src="./assets/logo-light.png"
+          alt="Kelwim Longo Corretor de Imóveis — CRECI 63221"
+          class="brand-logo-footer logo-light"
+        />
+        <img
+          src="./assets/logo-dark.png"
+          alt="Kelwim Longo Corretor de Imóveis — CRECI 63221"
+          class="brand-logo-footer logo-dark"
+        />
+        <p class="footer-desc">
+          Imobiliária de curadoria: imóveis selecionados, documentação verificada
+          e atendimento direto com o corretor.
+        </p>
+        <div class="footer-meta">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          <span>Balneário Camboriú - SC</span>
+        </div>
+        <div class="footer-meta font-tagline" style="font-size:0.68rem">
+          Kelwim Longo · CRECI 63221
+        </div>
+      </div>
+
+      <div>
+        <h3 class="footer-col-title font-tagline">Navegação</h3>
+        <ul class="footer-links">
+          <li><a href="#topo">Início</a></li>
+          <li><a href="#destaques">Comprar</a></li>
+          <li><a href="#destaques">Alugar</a></li>
+          <li><a href="#como-funciona">Como funciona</a></li>
+          <li><a href="#anuncie">Anunciar</a></li>
+          <li><a href="#destaques">Favoritos</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-col-title font-tagline">Contato</h3>
+        <ul class="footer-contact">
+          <li>
+            <a href="#anuncie">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+              <span>(47) 99123-4561</span>
+            </a>
+          </li>
+          <li>
+            <a href="#anuncie">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line></svg>
+              <span>@kelwim_longo</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      © 2026 Kelwim Longo Imóveis · CRECI 63221. Todos os direitos reservados.
+    </div>
+  </footer>
+
+  <!-- ===================================================================
+       BARRA DE PREVIEW DO MOCK (trocar primária e superfície do manual)
+       =================================================================== -->
+  <aside class="mock-dock" aria-label="Controles de visualização do mock">
+    <div class="dock-group">
+      <span class="dock-label">Primária</span>
+      <button type="button" class="dock-btn" data-set-primary="navy">
+        <span class="dock-swatch" style="background:#1e1e40"></span>
+        #1e1e40 Azul
+      </button>
+      <button type="button" class="dock-btn active" data-set-primary="orange">
+        <span class="dock-swatch" style="background:#e95d13"></span>
+        #e95d13 Laranja
+      </button>
+    </div>
+
+    <span class="dock-divider" aria-hidden="true"></span>
+
+    <div class="dock-group">
+      <span class="dock-label">Fundo</span>
+      <button type="button" class="dock-btn" data-set-surface="manual">
+        Fiel ao Manual
+      </button>
+      <button type="button" class="dock-btn active" data-set-surface="soft">
+        Aprovado (#f6f2ea / #131741 + Header/Footer #1e1e40)
+      </button>
+    </div>
+
+    <span class="dock-divider" aria-hidden="true"></span>
+
+    <button type="button" class="dock-btn" id="openManualBtn">
+      Ver tokens do manual
+    </button>
+  </aside>
+
+  <!-- Modal rápido com os tokens do manual -->
+  <div class="brand-modal-backdrop" id="manualModal" role="dialog" aria-modal="true" aria-labelledby="manualModalTitle">
+    <div class="brand-modal">
+      <div class="brand-modal-head">
+        <h3 id="manualModalTitle" class="font-display">Manual de Marca — Tokens aplicados</h3>
+        <button type="button" id="closeManualBtn" class="theme-toggle-btn" style="height:34px;padding:0 12px">Fechar</button>
+      </div>
+      <div class="swatch-grid">
+        <div class="swatch-card">
+          <div class="swatch-box" style="background:#e95d13"></div>
+          <div class="swatch-info"><strong>#e95d13</strong>Laranja da Marca</div>
+        </div>
+        <div class="swatch-card">
+          <div class="swatch-box" style="background:#1e1e40"></div>
+          <div class="swatch-info"><strong>#1e1e40</strong>Azul Escuro da Logo</div>
+        </div>
+        <div class="swatch-card">
+          <div class="swatch-box" style="background:#e9e1d3"></div>
+          <div class="swatch-info"><strong>#e9e1d3</strong>Areia / Claro</div>
+        </div>
+      </div>
+      <p style="font-size:0.86rem;color:var(--text-muted);margin:0 0 10px">
+        <strong>Fontes do manual:</strong> <code>General Sans</code> (carregada via Fontshare para textos e UI), <code>Area Neu</code> (display/marca) e <code>Nineteenth</code> (tagline/CRECI — com fallback em General Sans até inclusão dos arquivos <code>.woff2</code>).
+      </p>
+      <p style="font-size:0.86rem;color:var(--text-muted);margin:0">
+        <strong>Logos e fundos:</strong> Primária <code>#e95d13</code> (Tango) nos 2 temas. Tema claro com fundo <code>#f6f2ea</code> (Ecru White) e <code>Prancheta 2@3x</code> no Header e Footer. Tema escuro com fundo <code>#131741</code> (Bunting), Header e Footer em <code>#1e1e40</code> e <code>Prancheta 2 cópia@3x</code>.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const toggleBtn = document.getElementById('themeToggleBtn');
+      const iconSun = document.getElementById('iconSun');
+      const iconMoon = document.getElementById('iconMoon');
+      const toggleLabel = document.getElementById('themeToggleLabel');
+      const mq = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function syncThemeUI() {
+        const mode = root.getAttribute('data-mode') || 'light';
+        const isDark = mode === 'dark';
+        iconSun.style.display = isDark ? 'block' : 'none';
+        iconMoon.style.display = isDark ? 'none' : 'block';
+        toggleLabel.textContent = isDark ? 'Claro' : 'Escuro';
+        toggleBtn.setAttribute('aria-pressed', String(isDark));
+      }
+
+      toggleBtn.addEventListener('click', function () {
+        const next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-mode', next);
+        try { localStorage.setItem('kelwim_mock_mode', next); } catch (e) {}
+        syncThemeUI();
+      });
+
+      // Atualiza automaticamente se o usuário mudar o tema do SO e não tiver fixado manualmente
+      mq.addEventListener('change', function (e) {
+        try {
+          if (!localStorage.getItem('kelwim_mock_mode')) {
+            root.setAttribute('data-mode', e.matches ? 'dark' : 'light');
+            syncThemeUI();
+          }
+        } catch (err) {}
+      });
+
+      // Controles da barra de preview (Primária e Fundo)
+      document.querySelectorAll('[data-set-primary]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const val = btn.getAttribute('data-set-primary');
+          root.setAttribute('data-primary', val);
+          document.querySelectorAll('[data-set-primary]').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+        });
+      });
+
+      document.querySelectorAll('[data-set-surface]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const val = btn.getAttribute('data-set-surface');
+          root.setAttribute('data-surface', val);
+          document.querySelectorAll('[data-set-surface]').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+        });
+      });
+
+      // Tabs da busca
+      document.querySelectorAll('.search-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          document.querySelectorAll('.search-tab').forEach(function (t) {
+            const active = t === tab;
+            t.classList.toggle('active', active);
+            t.setAttribute('aria-selected', String(active));
+          });
+        });
+      });
+
+      // Modal do manual
+      const modal = document.getElementById('manualModal');
+      document.getElementById('openManualBtn').addEventListener('click', function () {
+        modal.classList.add('open');
+      });
+      document.getElementById('closeManualBtn').addEventListener('click', function () {
+        modal.classList.remove('open');
+      });
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) modal.classList.remove('open');
+      });
+
+      syncThemeUI();
+    })();
+  </script>
+</body>
+</html>

@@ -10,11 +10,24 @@ import {
   MapPin,
   Maximize2,
 } from 'lucide-react'
+import { AnimatePresence } from 'motion/react'
 import * as m from 'motion/react-m'
 import { useState, type MouseEvent } from 'react'
 import type { Property } from '../types/property'
 import { formatArea, formatPrice, pluralize } from '../utils/formatters'
 import { EDITORIAL_EASE } from './motion/motionTokens'
+
+const CARD_IMAGE_VARIANTS = {
+  enter: (direction: number) => ({
+    x: `${direction * 100}%`,
+  }),
+  center: {
+    x: '0%',
+  },
+  exit: (direction: number) => ({
+    x: `${direction * -100}%`,
+  }),
+}
 
 interface PropertyCardProps {
   property: Property
@@ -29,7 +42,10 @@ export function PropertyCard({
   isSaved: controlledIsSaved,
   onToggleFavorite,
 }: PropertyCardProps) {
-  const [imageIndex, setImageIndex] = useState(0)
+  const [{ index: imageIndex, direction }, setImageState] = useState({
+    index: 0,
+    direction: 1,
+  })
   const [uncontrolledIsSaved, setUncontrolledIsSaved] = useState(false)
   const isSaved = controlledIsSaved ?? uncontrolledIsSaved
   const totalImages = property.images.length
@@ -37,12 +53,18 @@ export function PropertyCard({
 
   const goPrev = (e: MouseEvent) => {
     e.stopPropagation()
-    setImageIndex((prev) => (prev - 1 + totalImages) % totalImages)
+    setImageState((prev) => ({
+      index: (prev.index - 1 + totalImages) % totalImages,
+      direction: -1,
+    }))
   }
 
   const goNext = (e: MouseEvent) => {
     e.stopPropagation()
-    setImageIndex((prev) => (prev + 1) % totalImages)
+    setImageState((prev) => ({
+      index: (prev.index + 1) % totalImages,
+      direction: 1,
+    }))
   }
 
   const toggleSaved = (e: MouseEvent) => {
@@ -59,30 +81,41 @@ export function PropertyCard({
     <article
       data-property-id={property.id}
       onClick={() => onSelect?.(property)}
-      className={`group flex flex-col overflow-hidden rounded-2xl border border-[#1F1810]/10 bg-white shadow-sm transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] [@media(hover:hover)]:hover:-translate-y-1 [@media(hover:hover)]:hover:shadow-xl [@media(hover:hover)]:hover:shadow-[#1F1810]/10 ${
+      className={`group flex flex-col overflow-hidden rounded-2xl border border-[#1E1E40]/10 bg-white shadow-sm transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] [@media(hover:hover)]:hover:-translate-y-1 [@media(hover:hover)]:hover:shadow-xl [@media(hover:hover)]:hover:shadow-[#1E1E40]/10 ${
         onSelect ? 'cursor-pointer' : ''
       }`}
     >
-      <div className="relative h-56 w-full shrink-0 overflow-hidden bg-[#F1EBE0]">
+      <div className="relative h-56 w-full shrink-0 overflow-hidden bg-[#F6F2EA]">
         {totalImages > 0 ? (
-          <img
-            src={property.images[imageIndex]}
-            alt={`${displayTitle} — ${property.neighborhood}`}
-            className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] [@media(hover:hover)]:group-hover:scale-[1.03]"
-            loading="lazy"
-          />
+          <div className="relative h-full w-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] [@media(hover:hover)]:group-hover:scale-[1.03]">
+            <AnimatePresence initial={false} custom={direction}>
+              <m.img
+                key={imageIndex}
+                custom={direction}
+                variants={CARD_IMAGE_VARIANTS}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.62, ease: EDITORIAL_EASE }}
+                src={property.images[imageIndex]}
+                alt={`${displayTitle} — ${property.neighborhood}`}
+                className="absolute inset-0 h-full w-full object-cover outline-1 -outline-offset-1 outline-black/10 will-change-transform"
+                loading="lazy"
+              />
+            </AnimatePresence>
+          </div>
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-[#1F1810]/45">
+          <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-[#1E1E40]/45">
             <Building2 className="h-8 w-8" aria-hidden="true" />
             <span className="text-xs font-medium">Sem foto</span>
           </div>
         )}
 
         <span
-          className={`absolute top-3 left-3 rounded-full bg-white/95 px-3 py-1 text-[11px] font-semibold tracking-wider uppercase shadow-xs backdrop-blur ${
+          className={`absolute top-3 left-3 z-10 rounded-full bg-white/95 px-3 py-1 text-[11px] font-semibold tracking-wider uppercase shadow-xs backdrop-blur ${
             property.purpose === 'Aluguel'
-              ? 'text-[#2E5A4E]'
-              : 'text-[#7C4A06]'
+              ? 'text-[#1E1E40]'
+              : 'text-[#E95D13]'
           }`}
         >
           {property.purpose}
@@ -93,10 +126,10 @@ export function PropertyCard({
           onClick={toggleSaved}
           aria-label="Salvar imóvel"
           aria-pressed={isSaved}
-          className={`absolute top-3 right-3 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/90 shadow-xs backdrop-blur transition-all duration-200 hover:bg-white active:scale-90 ${
+          className={`absolute top-3 right-3 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/90 shadow-xs backdrop-blur transition-all duration-200 hover:bg-white active:scale-90 ${
             isSaved
-              ? 'text-[#DC2626]'
-              : 'text-[#1F1810] hover:text-[#DC2626]'
+              ? 'text-[#1E1E40]'
+              : 'text-[#1E1E40]/75 hover:text-[#1E1E40]'
           }`}
         >
           <m.span
@@ -117,7 +150,7 @@ export function PropertyCard({
               type="button"
               onClick={goPrev}
               aria-label="Foto anterior"
-              className="[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 absolute top-1/2 left-2.5 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[#1A140C]/65 text-white opacity-95 transition-all hover:bg-[#1A140C]/85"
+              className="[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 absolute top-1/2 left-2.5 z-10 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[#131741]/65 text-white opacity-95 transition-all hover:bg-[#131741]/85"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -125,19 +158,22 @@ export function PropertyCard({
               type="button"
               onClick={goNext}
               aria-label="Próxima foto"
-              className="[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 absolute top-1/2 right-2.5 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[#1A140C]/65 text-white opacity-95 transition-all hover:bg-[#1A140C]/85"
+              className="[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 absolute top-1/2 right-2.5 z-10 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[#131741]/65 text-white opacity-95 transition-all hover:bg-[#131741]/85"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
 
-            <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5">
+            <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 gap-1.5">
               {property.images.map((_, idx) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation()
-                    setImageIndex(idx)
+                    setImageState((prev) => ({
+                      index: idx,
+                      direction: idx >= prev.index ? 1 : -1,
+                    }))
                   }}
                   aria-label={`Ir para foto ${idx + 1}`}
                   className={`h-1.5 cursor-pointer rounded-full transition-all ${
@@ -152,10 +188,10 @@ export function PropertyCard({
 
       <div className="flex flex-1 flex-col gap-2.5 p-5">
         <div className="flex items-baseline justify-between gap-2">
-          <p className="text-xl font-bold tracking-tight text-[#1F1810] sm:text-2xl">
+          <p className="text-xl font-bold tracking-tight text-[#1E1E40] sm:text-2xl">
             {formatPrice(property.price)}
             {property.purpose === 'Aluguel' && (
-              <span className="text-xs font-normal text-[#1F1810]/60">
+              <span className="text-xs font-normal text-[#1E1E40]/60">
                 {' '}
                 / mês
               </span>
@@ -164,21 +200,21 @@ export function PropertyCard({
           <span
             className={`shrink-0 text-[11px] font-semibold tracking-[0.14em] uppercase ${
               property.purpose === 'Aluguel'
-                ? 'text-[#2E5A4E]'
-                : 'text-[#7C4A06]'
+                ? 'text-[#1E1E40]'
+                : 'text-[#E95D13]'
             }`}
           >
             {property.purpose}
           </span>
         </div>
 
-        <h3 className="text-base leading-snug font-semibold text-[#1F1810]">
+        <h3 className="text-base leading-snug font-semibold text-[#1E1E40]">
           {displayTitle}
         </h3>
 
-        <p className="flex items-center gap-1.5 pt-0.5 text-sm text-[#1F1810]/65">
+        <p className="flex items-center gap-1.5 pt-0.5 text-sm text-[#1E1E40]/65">
           <MapPin
-            className="h-3.5 w-3.5 shrink-0 text-[#7C4A06]"
+            className="h-3.5 w-3.5 shrink-0 text-[#E95D13]"
             aria-hidden="true"
           />
           <span>
@@ -186,10 +222,10 @@ export function PropertyCard({
           </span>
         </p>
 
-        <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#1F1810]/10 pt-3 text-xs font-medium text-[#1F1810]/75">
+        <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#1E1E40]/10 pt-3 text-xs font-medium text-[#1E1E40]/75">
           <span className="inline-flex items-center gap-1.5">
             <Maximize2
-              className="h-3.5 w-3.5 text-[#7C4A06]"
+              className="h-3.5 w-3.5 text-[#E95D13]"
               aria-hidden="true"
             />
             {formatArea(property.areaM2)}
@@ -198,7 +234,7 @@ export function PropertyCard({
           {property.bedrooms > 0 && (
             <span className="inline-flex items-center gap-1.5">
               <BedDouble
-                className="h-3.5 w-3.5 text-[#7C4A06]"
+                className="h-3.5 w-3.5 text-[#E95D13]"
                 aria-hidden="true"
               />
               {pluralize(property.bedrooms, 'quarto', 'quartos')}
@@ -208,7 +244,7 @@ export function PropertyCard({
           {property.bathrooms > 0 && (
             <span className="inline-flex items-center gap-1.5">
               <Bath
-                className="h-3.5 w-3.5 text-[#7C4A06]"
+                className="h-3.5 w-3.5 text-[#E95D13]"
                 aria-hidden="true"
               />
               {pluralize(property.bathrooms, 'banheiro', 'banheiros')}
@@ -218,7 +254,7 @@ export function PropertyCard({
           {property.parkingSpaces > 0 && (
             <span className="inline-flex items-center gap-1.5">
               <Car
-                className="h-3.5 w-3.5 text-[#7C4A06]"
+                className="h-3.5 w-3.5 text-[#E95D13]"
                 aria-hidden="true"
               />
               {pluralize(property.parkingSpaces, 'vaga', 'vagas')}
@@ -242,11 +278,11 @@ export function PropertyCard({
               onSelect(property)
             }
           }}
-          className="mt-1 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#7C4A06]/25 bg-[#FAF7F1] px-4 py-2 text-sm font-semibold text-[#7C4A06] transition-colors duration-300 hover:border-[#7C4A06] hover:bg-[#7C4A06] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C4A06] active:scale-[0.98]"
+          className="group/cta mt-1 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#1E1E40]/12 bg-white ps-4 pe-3.5 py-2 text-sm font-semibold text-[#1E1E40] shadow-[0_0_0_1px_oklch(0_0_0/0.04),0_1px_2px_-1px_oklch(0_0_0/0.06),0_2px_4px_0_oklch(0_0_0/0.04)] transition-all duration-200 hover:border-[#E95D13] hover:bg-[#E95D13] hover:text-white hover:shadow-[0_2px_8px_-2px_rgba(233,93,19,0.35)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E95D13] active:scale-[0.98]"
         >
           ver mais
           <ArrowRight
-            className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5"
+            className="h-4 w-4 text-[#E95D13] transition-all duration-200 group-hover:translate-x-0.5 group-hover/cta:text-white"
             aria-hidden="true"
           />
         </a>

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowLeft, Lock } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { loginAdmin } from '../../utils/adminAuth'
 
 interface AdminLoginProps {
@@ -37,17 +37,19 @@ export function AdminLogin({ onSuccess, onNavigateHome }: AdminLoginProps) {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-[#FAF7F1] px-4 py-10">
-      <div className="animate-scale-in w-full max-w-sm rounded-2xl border border-[#1F1810]/10 bg-white p-6 shadow-sm sm:p-8">
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-[#F6F2EA] px-4 py-10">
+      <div className="animate-scale-in w-full max-w-sm rounded-2xl border border-[#1E1E40]/10 bg-white p-6 shadow-sm sm:p-8">
         <div className="mb-6 flex flex-col items-center text-center">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#7C4A06]/10 text-[#7C4A06]">
-            <Lock className="h-6 w-6" aria-hidden="true" />
-          </div>
-          <h1 className="text-xl font-semibold text-[#1F1810]">
+          <img
+            src="/logo-kelwim.png"
+            alt="Kelwim Longo Corretor de Imóveis — CRECI 63221"
+            className="mb-4 h-12 w-auto object-contain"
+          />
+          <h1 className="font-display text-xl font-semibold text-[#1E1E40]">
             Painel Administrativo
           </h1>
-          <p className="mt-1 text-sm text-neutral-500">
-            Kelwim Longo Imóveis
+          <p className="mt-1 text-sm text-[#1E1E40]/65">
+            Acesso restrito ao corretor
           </p>
         </div>
 
@@ -66,7 +68,7 @@ export function AdminLogin({ onSuccess, onNavigateHome }: AdminLoginProps) {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="admin"
-              className="w-full rounded-lg border border-neutral-300 px-3 py-2.5 text-base text-neutral-900 outline-none transition focus:border-[#7C4A06] focus:ring-2 focus:ring-[#7C4A06]/20 sm:py-2 sm:text-sm"
+              className="w-full rounded-lg border border-neutral-300 px-3 py-2.5 text-base text-neutral-900 outline-none transition focus:border-[#E95D13] focus:ring-2 focus:ring-[#E95D13]/20 sm:py-2 sm:text-sm"
             />
           </div>
 
@@ -84,7 +86,7 @@ export function AdminLogin({ onSuccess, onNavigateHome }: AdminLoginProps) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••"
-              className="w-full rounded-lg border border-neutral-300 px-3 py-2.5 text-base text-neutral-900 outline-none transition focus:border-[#7C4A06] focus:ring-2 focus:ring-[#7C4A06]/20 sm:py-2 sm:text-sm"
+              className="w-full rounded-lg border border-neutral-300 px-3 py-2.5 text-base text-neutral-900 outline-none transition focus:border-[#E95D13] focus:ring-2 focus:ring-[#E95D13]/20 sm:py-2 sm:text-sm"
             />
           </div>
 
@@ -100,7 +102,7 @@ export function AdminLogin({ onSuccess, onNavigateHome }: AdminLoginProps) {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full cursor-pointer rounded-lg bg-[#7C4A06] px-4 py-2.5 text-sm font-medium text-white transition-all duration-200 hover:bg-[#5E3804] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full cursor-pointer rounded-lg bg-[#E95D13] px-4 py-2.5 text-sm font-medium text-white transition-all duration-200 hover:bg-[#E95D13]/90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? 'Entrando...' : 'Entrar'}
           </button>
@@ -110,7 +112,7 @@ export function AdminLogin({ onSuccess, onNavigateHome }: AdminLoginProps) {
           <button
             type="button"
             onClick={onNavigateHome}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-neutral-500 transition hover:bg-neutral-50 hover:text-neutral-800"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-neutral-500 transition hover:bg-[#F6F2EA] hover:text-neutral-800"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Voltar para o site

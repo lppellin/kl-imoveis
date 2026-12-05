@@ -452,7 +452,7 @@ describe('App Home Page & Navigation', () => {
       screen.getByRole('link', { name: 'Entrar em contato' }),
     ).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('link', { name: /Kelwim\s*Imóveis/i }))
+    fireEvent.click(screen.getByRole('link', { name: /Kelwim Longo Imóveis/i }))
     expect(window.location.pathname).toBe('/')
     expect(
       screen.getByRole('heading', { name: 'Imóveis em destaque' }),
@@ -634,6 +634,11 @@ describe('App Home Page & Navigation', () => {
     fireEvent.click(screen.getByRole('button', { name: /Ver site/i }))
 
     expect(
+      within(screen.getByLabelText('Diferenciais da Kelwim Imóveis')).getByText(
+        '9+',
+      ),
+    ).toBeInTheDocument()
+    expect(
       screen.queryByRole('heading', {
         name: 'Casa com 3 quartos em Rio dos Cedros, no bairro Cruzeiro',
       }),
@@ -655,6 +660,11 @@ describe('App Home Page & Navigation', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Ver site/i }))
     expect(
+      within(screen.getByLabelText('Diferenciais da Kelwim Imóveis')).getByText(
+        '10+',
+      ),
+    ).toBeInTheDocument()
+    expect(
       screen.getByRole('heading', {
         name: 'Casa com 3 quartos em Rio dos Cedros, no bairro Cruzeiro',
       }),
@@ -669,10 +679,17 @@ describe('App Home Page & Navigation', () => {
       screen.getByRole('heading', { name: 'Imóveis à venda' }),
     ).toBeInTheDocument()
 
-    const sortSelect = screen.getByLabelText('Ordenar imóveis')
-    expect(sortSelect).toHaveValue('recent')
+    const sortButton = screen.getByRole('button', { name: 'Ordenar imóveis' })
+    expect(sortButton).toHaveTextContent('Ordenar: Mais recentes')
 
-    fireEvent.change(sortSelect, { target: { value: 'price-desc' } })
+    fireEvent.click(sortButton)
+    fireEvent.click(
+      within(screen.getByRole('listbox', { name: 'Ordenar imóveis' })).getByRole(
+        'option',
+        { name: 'Maior preço' },
+      ),
+    )
+    expect(sortButton).toHaveTextContent('Ordenar: Maior preço')
     expect(window.location.search).toBe('?finalidade=Venda&ordenar=maior-preco')
     expect(
       screen.getByRole('heading', { name: 'Imóveis à venda' }),
@@ -683,7 +700,13 @@ describe('App Home Page & Navigation', () => {
       'Cobertura duplex na Barra Sul, Balneário Camboriú',
     )
 
-    fireEvent.change(sortSelect, { target: { value: 'area-asc' } })
+    fireEvent.click(sortButton)
+    fireEvent.click(
+      within(screen.getByRole('listbox', { name: 'Ordenar imóveis' })).getByRole(
+        'option',
+        { name: 'Menor área (m²)' },
+      ),
+    )
     expect(window.location.search).toBe('?finalidade=Venda&ordenar=menor-area')
     const cardsAreaAsc = screen.getAllByRole('article')
     expect(within(cardsAreaAsc[0]).getByRole('heading')).toHaveTextContent(
@@ -785,9 +808,12 @@ describe('App Home Page & Navigation', () => {
       ).not.toBeInTheDocument()
 
       // Changing sort resets visible items back to 12
-      fireEvent.change(screen.getByLabelText('Ordenar imóveis'), {
-        target: { value: 'price-desc' },
-      })
+      fireEvent.click(screen.getByRole('button', { name: 'Ordenar imóveis' }))
+      fireEvent.click(
+        within(
+          screen.getByRole('listbox', { name: 'Ordenar imóveis' }),
+        ).getByRole('option', { name: 'Maior preço' }),
+      )
       expect(screen.getAllByRole('article')).toHaveLength(12)
     } finally {
       vi.unstubAllGlobals()

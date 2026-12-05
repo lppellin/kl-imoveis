@@ -12,7 +12,7 @@ describe('searchQueryParams', () => {
     expect(
       serializeSearchCriteria({
         purpose: '',
-        type: '',
+        types: [],
         cities: ['   ', ''],
         neighborhoods: [],
         minPrice: 0,
@@ -20,10 +20,10 @@ describe('searchQueryParams', () => {
     ).toBe('')
   })
 
-  it('serializes and parses all SearchCriteria fields including multi-city and multi-neighborhood in round-trip', () => {
+  it('serializes and parses all SearchCriteria fields including multi-type, multi-city and multi-neighborhood in round-trip', () => {
     const criteria: SearchCriteria = {
       purpose: 'Aluguel',
-      type: 'Apartamento',
+      types: ['Apartamento', 'Casa'],
       cities: ['Balneário Camboriú', 'Itapema'],
       neighborhoods: ['Centro', 'Meia Praia'],
       locationQuery: 'SC',
@@ -43,6 +43,7 @@ describe('searchQueryParams', () => {
     expect(serialized.startsWith('?')).toBe(true)
     expect(serialized).toContain('finalidade=Aluguel')
     expect(serialized).toContain('tipo=Apartamento')
+    expect(serialized).toContain('tipo=Casa')
     expect(serialized).toContain('cidade=Itapema')
     expect(serialized).toContain('bairro=Meia+Praia')
     expect(parseSearchCriteria(serialized)).toEqual(criteria)

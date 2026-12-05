@@ -6,19 +6,19 @@ const HOW_IT_WORKS_STEPS = [
     icon: Search,
     title: '1. Busque e compare',
     description:
-      'Filtre por preço, tamanho e bairro. Todo anúncio é conferido pela nossa equipe antes de publicar.',
+      'Filtre por preço, tamanho e bairro. Todo anúncio é conferido pessoalmente antes de ser publicado.',
   },
   {
     icon: CalendarCheck,
     title: '2. Visite sem compromisso',
     description:
-      'Agende a visita pelo WhatsApp em minutos. Um corretor acompanha você e responde todas as dúvidas.',
+      'Agende a visita pelo WhatsApp em minutos. Eu acompanho você pessoalmente e respondo todas as dúvidas.',
   },
   {
     icon: KeyRound,
     title: '3. Feche com segurança',
     description:
-      'Cuidamos de contrato, documentos e transferência. Você acompanha tudo até a entrega das chaves.',
+      'Cuido de contrato, documentos e transferência. Você acompanha tudo até a entrega das chaves.',
   },
 ]
 

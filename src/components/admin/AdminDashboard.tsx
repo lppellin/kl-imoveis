@@ -304,7 +304,7 @@ export function AdminDashboard({
 
   return (
     <div className="min-h-dvh bg-[#F6F2EA]">
-      <header className="sticky top-0 z-30 border-b border-[#1E1E40]/10 bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-[#1E1E40]/10 bg-[#FEFEFD]/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6 sm:py-4">
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             <img
@@ -331,7 +331,7 @@ export function AdminDashboard({
             <button
               type="button"
               onClick={onNavigateHome}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium text-neutral-700 transition hover:bg-[#F6F2EA]"
             >
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
               Ver site
@@ -339,7 +339,7 @@ export function AdminDashboard({
             <button
               type="button"
               onClick={onLogout}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium text-neutral-700 transition hover:bg-[#F6F2EA]"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
               Sair
@@ -405,7 +405,7 @@ export function AdminDashboard({
               <button
                 type="button"
                 onClick={() => setModalState({ open: true, property: null })}
-                className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-[#E95D13] px-4 py-2 text-sm font-medium text-white transition-all duration-200 hover:bg-[#CF4F0D] active:scale-[0.98]"
+                className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-[#E95D13] px-4 py-2 text-sm font-medium text-white transition-all duration-200 hover:bg-[#E95D13]/90 active:scale-[0.98]"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 Novo imóvel
@@ -433,7 +433,7 @@ export function AdminDashboard({
                     className={`min-h-9 cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                       isSelected
                         ? 'bg-[#E95D13] text-white'
-                        : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
+                        : 'bg-[#F6F2EA] text-neutral-700 hover:bg-[#F6F2EA]'
                     }`}
                   >
                     {option.label}
@@ -483,7 +483,7 @@ export function AdminDashboard({
                   type="button"
                   onClick={() => setPendingDelete(null)}
                   disabled={deleting}
-                  className="min-h-10 rounded-lg border border-neutral-300 bg-white px-3.5 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50"
+                  className="min-h-10 rounded-lg border border-neutral-300 bg-white px-3.5 py-2 text-sm font-medium text-neutral-700 hover:bg-[#F6F2EA]"
                 >
                   Cancelar
                 </button>
@@ -519,7 +519,7 @@ export function AdminDashboard({
                   <li
                     key={property.id}
                     className={`space-y-3 p-4 ${
-                      property.isHidden ? 'bg-neutral-50/70 opacity-85' : ''
+                      property.isHidden ? 'bg-[#F6F2EA]/70 opacity-85' : ''
                     }`}
                   >
                     <div className="flex items-start gap-3">
@@ -527,17 +527,17 @@ export function AdminDashboard({
                         <img
                           src={property.images[0]}
                           alt={property.title}
-                          className="h-16 w-20 shrink-0 rounded-lg bg-neutral-200 object-cover"
+                          className="h-16 w-20 shrink-0 rounded-lg bg-[#F6F2EA] object-cover"
                         />
                       ) : (
-                        <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-neutral-400">
+                        <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-lg bg-[#F6F2EA] text-neutral-400">
                           <Building2 className="h-5 w-5" aria-hidden="true" />
                         </div>
                       )}
 
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="inline-block rounded bg-neutral-100 px-1.5 py-0.5 text-xs font-semibold text-neutral-800">
+                          <span className="inline-block rounded bg-[#F6F2EA] px-1.5 py-0.5 text-xs font-semibold text-neutral-800">
                             {property.code}
                           </span>
                           <span
@@ -574,7 +574,7 @@ export function AdminDashboard({
                           property.isHidden ? 'Exibir' : 'Ocultar'
                         } ${property.code}`}
                         onClick={() => void handleToggleVisibility(property)}
-                        className="inline-flex min-h-10 items-center justify-center gap-1 rounded-lg border border-neutral-300 bg-white px-2.5 py-2 text-xs font-medium text-neutral-700 transition hover:bg-neutral-100 disabled:opacity-50"
+                        className="inline-flex min-h-10 items-center justify-center gap-1 rounded-lg border border-neutral-300 bg-white px-2.5 py-2 text-xs font-medium text-neutral-700 transition hover:bg-[#F6F2EA] disabled:opacity-50"
                       >
                         {property.isHidden ? (
                           <>
@@ -593,7 +593,7 @@ export function AdminDashboard({
                         type="button"
                         aria-label={`Editar ${property.code}`}
                         onClick={() => setModalState({ open: true, property })}
-                        className="inline-flex min-h-10 items-center justify-center gap-1 rounded-lg border border-neutral-300 bg-white px-2.5 py-2 text-xs font-medium text-neutral-700 transition hover:bg-neutral-100"
+                        className="inline-flex min-h-10 items-center justify-center gap-1 rounded-lg border border-neutral-300 bg-white px-2.5 py-2 text-xs font-medium text-neutral-700 transition hover:bg-[#F6F2EA]"
                       >
                         <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Editar</span>
@@ -615,7 +615,7 @@ export function AdminDashboard({
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left text-sm">
-                  <thead className="border-b border-neutral-200 bg-neutral-50 text-xs font-semibold tracking-wider text-neutral-600 uppercase">
+                  <thead className="border-b border-neutral-200 bg-[#F6F2EA] text-xs font-semibold tracking-wider text-neutral-600 uppercase">
                     <tr>
                       <th className="px-4 py-3">Imóvel</th>
                       {SORTABLE_COLUMNS.map(({ key, label }) => {
@@ -659,8 +659,8 @@ export function AdminDashboard({
                     {paginatedProperties.map((property) => (
                       <tr
                         key={property.id}
-                        className={`transition-colors duration-200 hover:bg-neutral-50 ${
-                          property.isHidden ? 'bg-neutral-50/70 opacity-75' : ''
+                        className={`transition-colors duration-200 hover:bg-[#F6F2EA] ${
+                          property.isHidden ? 'bg-[#F6F2EA]/70 opacity-75' : ''
                         }`}
                       >
                         <td className="px-4 py-3">
@@ -669,10 +669,10 @@ export function AdminDashboard({
                               <img
                                 src={property.images[0]}
                                 alt={property.title}
-                                className="h-12 w-16 shrink-0 rounded-lg bg-neutral-200 object-cover"
+                                className="h-12 w-16 shrink-0 rounded-lg bg-[#F6F2EA] object-cover"
                               />
                             ) : (
-                              <div className="flex h-12 w-16 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-neutral-400">
+                              <div className="flex h-12 w-16 shrink-0 items-center justify-center rounded-lg bg-[#F6F2EA] text-neutral-400">
                                 <Building2
                                   className="h-5 w-5"
                                   aria-hidden="true"
@@ -680,7 +680,7 @@ export function AdminDashboard({
                               </div>
                             )}
                             <div>
-                              <span className="inline-block rounded bg-neutral-100 px-1.5 py-0.5 text-xs font-semibold text-neutral-800">
+                              <span className="inline-block rounded bg-[#F6F2EA] px-1.5 py-0.5 text-xs font-semibold text-neutral-800">
                                 {property.code}
                               </span>
                               <p className="mt-0.5 font-medium text-neutral-900">
@@ -720,7 +720,7 @@ export function AdminDashboard({
                                 property.isHidden ? 'Exibir' : 'Ocultar'
                               } ${property.code}`}
                               onClick={() => void handleToggleVisibility(property)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-neutral-300 bg-white px-2 py-1.5 text-xs font-medium text-neutral-700 transition hover:bg-neutral-100 disabled:opacity-50 lg:px-2.5"
+                              className="inline-flex items-center gap-1 rounded-lg border border-neutral-300 bg-white px-2 py-1.5 text-xs font-medium text-neutral-700 transition hover:bg-[#F6F2EA] disabled:opacity-50 lg:px-2.5"
                             >
                               {property.isHidden ? (
                                 <>
@@ -744,7 +744,7 @@ export function AdminDashboard({
                               onClick={() =>
                                 setModalState({ open: true, property })
                               }
-                              className="inline-flex items-center gap-1 rounded-lg border border-neutral-300 bg-white px-2 py-1.5 text-xs font-medium text-neutral-700 transition hover:bg-neutral-100 lg:px-2.5"
+                              className="inline-flex items-center gap-1 rounded-lg border border-neutral-300 bg-white px-2 py-1.5 text-xs font-medium text-neutral-700 transition hover:bg-[#F6F2EA] lg:px-2.5"
                             >
                               <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                               <span className="hidden lg:inline">Editar</span>
@@ -770,7 +770,7 @@ export function AdminDashboard({
             {totalPages > 1 && (
               <nav
                 aria-label="Paginação de imóveis"
-                className="flex flex-col items-center justify-between gap-3 border-t border-neutral-200 bg-neutral-50/70 px-4 py-3 sm:flex-row"
+                className="flex flex-col items-center justify-between gap-3 border-t border-neutral-200 bg-[#F6F2EA]/70 px-4 py-3 sm:flex-row"
               >
                 <span className="text-xs text-neutral-600">
                   Página {safePage} de {totalPages} · Mostrando{' '}
@@ -785,7 +785,7 @@ export function AdminDashboard({
                     aria-label="Página anterior"
                     disabled={safePage === 1}
                     onClick={() => setCurrentPage(safePage - 1)}
-                    className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs font-medium text-neutral-700 transition hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 sm:px-2.5 sm:py-1.5"
+                    className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs font-medium text-neutral-700 transition hover:bg-[#F6F2EA] disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 sm:px-2.5 sm:py-1.5"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                     Anterior
@@ -820,7 +820,7 @@ export function AdminDashboard({
                             className={`min-w-8 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
                               page === safePage
                                 ? 'border-[#E95D13] bg-[#E95D13] text-white'
-                                : 'border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-100'
+                                : 'border-neutral-300 bg-white text-neutral-700 hover:bg-[#F6F2EA]'
                             }`}
                           >
                             {page}
@@ -834,7 +834,7 @@ export function AdminDashboard({
                     aria-label="Próxima página"
                     disabled={safePage === totalPages}
                     onClick={() => setCurrentPage(safePage + 1)}
-                    className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs font-medium text-neutral-700 transition hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 sm:px-2.5 sm:py-1.5"
+                    className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs font-medium text-neutral-700 transition hover:bg-[#F6F2EA] disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 sm:px-2.5 sm:py-1.5"
                   >
                     Próxima
                     <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />

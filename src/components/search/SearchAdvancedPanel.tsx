@@ -55,7 +55,7 @@ function renderChipGroup(
               className={`min-h-9 cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
                 isSelected
                   ? 'bg-[#E95D13] text-white'
-                  : 'bg-[#F6F2EA] text-[#1E1E40] ring-1 ring-[#1E1E40]/10 hover:bg-[#E9E1D3]'
+                  : 'bg-[#F6F2EA] text-[#1E1E40] ring-1 ring-[#1E1E40]/10 hover:bg-[#F6F2EA]'
               }`}
             >
               {label}
@@ -95,7 +95,7 @@ export function SearchAdvancedPanel({
                 className={`min-h-9 cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
                   isSelected
                     ? 'bg-[#E95D13] text-white'
-                    : 'bg-[#F6F2EA] text-[#1E1E40] ring-1 ring-[#1E1E40]/10 hover:bg-[#E9E1D3]'
+                    : 'bg-[#F6F2EA] text-[#1E1E40] ring-1 ring-[#1E1E40]/10 hover:bg-[#F6F2EA]'
                 }`}
               >
                 {opt.label}
@@ -184,7 +184,7 @@ export function SearchAdvancedPanel({
               className={`min-h-9 cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
                 !criteria.furnishedStatus
                   ? 'bg-[#E95D13] text-white'
-                  : 'bg-[#F6F2EA] text-[#1E1E40] ring-1 ring-[#1E1E40]/10 hover:bg-[#E9E1D3]'
+                  : 'bg-[#F6F2EA] text-[#1E1E40] ring-1 ring-[#1E1E40]/10 hover:bg-[#F6F2EA]'
               }`}
             >
               Qualquer
@@ -200,7 +200,7 @@ export function SearchAdvancedPanel({
                   className={`min-h-9 cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
                     isSelected
                       ? 'bg-[#E95D13] text-white'
-                      : 'bg-[#F6F2EA] text-[#1E1E40] ring-1 ring-[#1E1E40]/10 hover:bg-[#E9E1D3]'
+                      : 'bg-[#F6F2EA] text-[#1E1E40] ring-1 ring-[#1E1E40]/10 hover:bg-[#F6F2EA]'
                   }`}
                 >
                   {status}
@@ -255,7 +255,7 @@ export function SearchAdvancedPanel({
         <button
           type="button"
           onClick={onApply}
-          className="min-h-10 cursor-pointer rounded-xl bg-[#E95D13] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#CF4F0D]"
+          className="min-h-10 cursor-pointer rounded-xl bg-[#E95D13] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#E95D13]/90"
         >
           Aplicar filtros
         </button>

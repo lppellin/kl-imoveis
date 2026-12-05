@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sugestões de Melhoria — Detalhes do Imóvel (Kelwim Longo)</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+  <link
+    href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --tango: #E95D13;
+      --navy: #1E1E40;
+      --bunting: #131741;
+      --ecru: #F6F2EA;
+      --spring: #FEFEFD;
+      --white: #FFFFFF;
+      --shadow-border:
+        0px 0px 0px 1px oklch(0 0 0 / 0.06),
+        0px 1px 2px -1px oklch(0 0 0 / 0.06),
+        0px 2px 4px 0px oklch(0 0 0 / 0.04);
+      --shadow-border-hover:
+        0px 0px 0px 1px oklch(0 0 0 / 0.1),
+        0px 2px 4px -1px oklch(0 0 0 / 0.08),
+        0px 4px 10px 0px oklch(0 0 0 / 0.06);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--ecru);
+      color: var(--navy);
+      font-family: 'General Sans', system-ui, -apple-system, sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 84px;
+    }
+    img { display: block; max-width: 100%; }
+    button, a { font: inherit; color: inherit; text-decoration: none; }
+    button { border: 0; background: none; cursor: pointer; }
+
+    .container {
+      width: min(1040px, calc(100% - 32px));
+      margin-inline: auto;
+    }
+
+    /* Header compacto do mock */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(254, 254, 253, 0.95);
+      border-bottom: 1px solid rgba(30, 30, 64, 0.12);
+      backdrop-filter: blur(10px);
+    }
+    .header-inner {
+      width: min(1240px, calc(100% - 32px));
+      margin-inline: auto;
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .header-inner img { height: 42px; width: auto; }
+    .header-nav {
+      display: none;
+      gap: 24px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: rgba(30, 30, 64, 0.8);
+    }
+    @media (min-width: 960px) { .header-nav { display: flex; } }
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px 9px 16px;
+      border-radius: 9999px;
+      background: var(--tango);
+      color: var(--white);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    /* Toolbar topo da página do imóvel */
+    .page-body { padding: 28px 0 48px; }
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .action-group { display: flex; align-items: center; gap: 8px; }
+    .surface-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 8px 14px 8px 12px; /* optical: 2px menor no lado do ícone */
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: var(--white);
+      box-shadow: var(--shadow-border);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--navy);
+      transition: box-shadow 150ms ease-out, color 150ms ease-out;
+    }
+    @media (hover: hover) {
+      .surface-btn:hover {
+        box-shadow: var(--shadow-border-hover);
+        color: var(--tango);
+      }
+    }
+    .surface-btn svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2; }
+
+    /* Galeria em mosaico com borda concêntrica (16px = 10px + 6px) */
+    .gallery-shell {
+      position: relative;
+      background: var(--white);
+      padding: 6px;
+      border-radius: 18px;
+      border: 1px solid transparent;
+      box-shadow: var(--shadow-border);
+    }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      grid-template-rows: 176px 176px;
+      gap: 6px;
+    }
+    @media (max-width: 760px) {
+      .gallery-grid { grid-template-columns: 1fr; grid-template-rows: 240px; }
+      .gallery-thumb { display: none; }
+    }
+    .gallery-tile {
+      overflow: hidden;
+      border-radius: 12px;
+      background: var(--ecru);
+    }
+    .gallery-tile.main { grid-row: span 2; }
+    .gallery-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      outline: 1px solid oklch(0 0 0 / 0.1);
+      outline-offset: -1px;
+    }
+    .gallery-more {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px 8px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: rgba(254, 254, 253, 0.94);
+      color: var(--navy);
+      font-size: 0.78rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-border);
+      backdrop-filter: blur(8px);
+    }
+
+    /* Cabeçalho do imóvel */
+    .prop-header {
+      margin-top: 24px;
+    }
+    .meta-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .chip-purpose {
+      background: rgba(233, 93, 19, 0.12);
+      color: var(--tango);
+    }
+    .chip-neutral {
+      background: var(--white);
+      color: rgba(30, 30, 64, 0.78);
+      border: 1px solid transparent;
+      box-shadow: var(--shadow-border);
+    }
+    .prop-title {
+      margin: 0;
+      font-size: clamp(1.55rem, 2.8vw, 2.05rem);
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--navy);
+    }
+    .prop-subtitle {
+      margin: 8px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.92rem;
+      color: rgba(30, 30, 64, 0.72);
+    }
+    .prop-subtitle svg { width: 16px; height: 16px; color: var(--tango); }
+
+    /* Grid principal 2 colunas: Conteúdo à esquerda + Preço/Contato sticky à direita */
+    .details-layout {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (min-width: 960px) {
+      .details-layout {
+        grid-template-columns: minmax(0, 1fr) 336px;
+        gap: 28px;
+      }
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: 18px;
+      border: 1px solid transparent;
+      box-shadow: var(--shadow-border);
+      padding: 22px;
+    }
+    .card + .card { margin-top: 18px; }
+    .card-title {
+      margin: 0 0 16px;
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    /* Ficha técnica dentro de card estruturado */
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (min-width: 600px) {
+      .specs-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .spec-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--ecru);
+    }
+    .spec-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--white);
+      color: var(--tango);
+      display: grid;
+      place-items: center;
+      flex: none;
+      box-shadow: var(--shadow-border);
+    }
+    .spec-icon svg { width: 17px; height: 17px; stroke-width: 2; }
+    .spec-val { font-size: 0.86rem; font-weight: 600; color: var(--navy); line-height: 1.25; }
+    .spec-lbl { font-size: 0.74rem; color: rgba(30, 30, 64, 0.62); }
+
+    /* Descrição com leitura escaneável e lista estruturada */
+    .desc-lead {
+      margin: 0 0 16px;
+      font-size: 0.94rem;
+      line-height: 1.65;
+      color: rgba(30, 30, 64, 0.86);
+    }
+    .desc-list {
+      list-style: none;
+      margin: 0 0 16px;
+      padding: 0;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 600px) {
+      .desc-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .desc-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 0.88rem;
+      color: var(--navy);
+    }
+    .desc-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: rgba(233, 93, 19, 0.12);
+      color: var(--tango);
+      display: grid;
+      place-items: center;
+      flex: none;
+      margin-top: 2px;
+    }
+    .desc-check svg { width: 12px; height: 12px; stroke-width: 2.5; }
+    .desc-note {
+      margin: 0;
+      padding-top: 14px;
+      border-top: 1px solid rgba(30, 30, 64, 0.1);
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: rgba(30, 30, 64, 0.75);
+    }
+
+    /* Sidebar de preço + corretor */
+    .price-aside {
+      position: sticky;
+      top: 92px;
+      background: var(--white);
+      border-radius: 20px;
+      border: 1px solid transparent;
+      box-shadow: var(--shadow-border);
+      padding: 22px;
+    }
+    .price-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: rgba(30, 30, 64, 0.58);
+    }
+    .price-value {
+      margin: 4px 0 0;
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--navy);
+      font-variant-numeric: tabular-nums;
+    }
+    .price-costs {
+      margin: 14px 0 18px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--ecru);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+    }
+    .price-costs span:first-child { color: rgba(30, 30, 64, 0.68); }
+    .price-costs strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+    .cta-primary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px 16px 12px 14px;
+      border-radius: 12px;
+      background: var(--tango);
+      color: var(--white);
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: opacity 150ms ease-out;
+    }
+    @media (hover: hover) { .cta-primary:hover { opacity: 0.92; } }
+    .cta-secondary {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: var(--white);
+      box-shadow: var(--shadow-border);
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--navy);
+    }
+    .broker-mini {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(30, 30, 64, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.8rem;
+    }
+    .broker-mini strong { display: block; font-size: 0.86rem; color: var(--navy); }
+    .broker-mini span { color: rgba(30, 30, 64, 0.62); }
+    .broker-badge {
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(233, 93, 19, 0.1);
+      color: var(--tango);
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    /* Card de localização com raios concêntricos (18px fora, 12px mapa com 6px padding) */
+    .map-card {
+      margin-top: 24px;
+      background: var(--white);
+      border-radius: 18px;
+      border: 1px solid transparent;
+      box-shadow: var(--shadow-border);
+      padding: 20px;
+    }
+    .map-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .map-frame {
+      overflow: hidden;
+      border-radius: 12px;
+      background: var(--ecru);
+      outline: 1px solid oklch(0 0 0 / 0.1);
+      outline-offset: -1px;
+      height: 290px;
+      display: grid;
+      place-items: center;
+      color: rgba(30, 30, 64, 0.62);
+      font-size: 0.88rem;
+      background-image:
+        radial-gradient(circle at 54% 48%, rgba(233, 93, 19, 0.22) 0, rgba(233, 93, 19, 0.08) 44px, transparent 45px),
+        linear-gradient(90deg, rgba(30, 30, 64, 0.04) 1px, transparent 1px),
+        linear-gradient(rgba(30, 30, 64, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 36px 36px, 36px 36px;
+    }
+    .map-pin {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 9999px;
+      background: var(--white);
+      box-shadow: var(--shadow-border);
+      font-weight: 600;
+      color: var(--navy);
+    }
+    .map-pin svg { width: 16px; height: 16px; color: var(--tango); }
+
+    /* Dock de anotações do mock */
+    .mock-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: var(--bunting);
+      color: var(--white);
+      font-size: 0.78rem;
+      box-shadow: 0 18px 38px -12px rgba(0, 0, 0, 0.45);
+      max-width: calc(100vw - 24px);
+    }
+    .mock-pill {
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: var(--tango);
+      font-weight: 700;
+      font-size: 0.72rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <img src="./assets/logo-light.png" alt="Kelwim Longo Corretor de Imóveis" />
+      <nav class="header-nav" aria-label="Navegação principal">
+        <a href="#">Início</a>
+        <a href="#">Comprar</a>
+        <a href="#">Alugar</a>
+        <a href="#">Como funciona</a>
+        <a href="#">Anunciar</a>
+        <a href="#">Favoritos</a>
+      </nav>
+      <a href="#contato" class="btn-pill">Fale com a gente</a>
+    </div>
+  </header>
+
+  <main class="container page-body">
+    <div class="top-actions">
+      <a href="#" class="surface-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+        Voltar para a busca
+      </a>
+      <div class="action-group">
+        <button type="button" class="surface-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          Salvar
+        </button>
+        <button type="button" class="surface-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+          Compartilhar
+        </button>
+      </div>
+    </div>
+
+    <!-- Galeria com raios concêntricos -->
+    <section class="gallery-shell" aria-label="Galeria de fotos">
+      <div class="gallery-grid">
+        <div class="gallery-tile main">
+          <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1000&q=80" alt="Sala principal" />
+        </div>
+        <div class="gallery-tile gallery-thumb">
+          <img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=600&q=80" alt="Estar" />
+        </div>
+        <div class="gallery-tile gallery-thumb">
+          <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=600&q=80" alt="Jantar" />
+        </div>
+        <div class="gallery-tile gallery-thumb">
+          <img src="https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=600&q=80" alt="Cozinha" />
+        </div>
+        <div class="gallery-tile gallery-thumb">
+          <img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=600&q=80" alt="Suíte" />
+        </div>
+      </div>
+      <button type="button" class="gallery-more">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+        Mostrar todas as fotos (5)
+      </button>
+    </section>
+
+    <!-- Cabeçalho contextual do imóvel -->
+    <header class="prop-header">
+      <div class="meta-chips">
+        <span class="chip chip-purpose">Venda · Apartamento</span>
+        <span class="chip chip-neutral">Cód. KL-102</span>
+      </div>
+      <h1 class="prop-title">Apartamento com 3 quartos em Balneário Camboriú, no Centro</h1>
+      <p class="prop-subtitle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span>Centro · Balneário Camboriú · SC</span>
+      </p>
+    </header>
+
+    <!-- Layout em 2 colunas: Conteúdo estruturado + Card sticky de Valor/Contato -->
+    <div class="details-layout">
+      <div>
+        <section class="card" aria-label="Características principais">
+          <h2 class="card-title">Ficha do imóvel</h2>
+          <div class="specs-grid">
+            <div class="spec-item">
+              <span class="spec-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg>
+              </span>
+              <div>
+                <div class="spec-val">112 m²</div>
+                <div class="spec-lbl">Área construída</div>
+              </div>
+            </div>
+            <div class="spec-item">
+              <span class="spec-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/></svg>
+              </span>
+              <div>
+                <div class="spec-val">1 Suíte</div>
+                <div class="spec-lbl">Dormitório principal</div>
+              </div>
+            </div>
+            <div class="spec-item">
+              <span class="spec-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/></svg>
+              </span>
+              <div>
+                <div class="spec-val">3 Quartos</div>
+                <div class="spec-lbl">Dormitórios</div>
+              </div>
+            </div>
+            <div class="spec-item">
+              <span class="spec-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>
+              </span>
+              <div>
+                <div class="spec-val">2 Vagas</div>
+                <div class="spec-lbl">Garagem</div>
+              </div>
+            </div>
+            <div class="spec-item">
+              <span class="spec-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4 8 6M17 19v2M7 19v2M2 12h20M7 12v-5a3 3 0 0 1 3-3h0"/><path d="M4 12v3a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4v-3"/></svg>
+              </span>
+              <div>
+                <div class="spec-val">2 Banheiros</div>
+                <div class="spec-lbl">Social + suíte</div>
+              </div>
+            </div>
+            <div class="spec-item">
+              <span class="spec-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3"/><path d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z"/><path d="M5 18v2M19 18v2"/></svg>
+              </span>
+              <div>
+                <div class="spec-val">Mobiliado</div>
+                <div class="spec-lbl">Pronto para morar</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Descrição convertendo bullets "* ..." em lista estruturada -->
+        <section class="card" aria-label="Sobre o imóvel">
+          <h2 class="card-title">Sobre o imóvel</h2>
+          <p class="desc-lead">
+            Apartamento moderno no coração de Balneário Camboriú, a poucas quadras do mar, com sacada integrada e churrasqueira a carvão.
+          </p>
+          <ul class="desc-list">
+            <li>
+              <span class="desc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <span>03 dormitórios sendo 01 suíte</span>
+            </li>
+            <li>
+              <span class="desc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <span>02 vagas de garagem</span>
+            </li>
+            <li>
+              <span class="desc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <span>Área de lazer completa no condomínio</span>
+            </li>
+          </ul>
+          <p class="desc-note">
+            Documentação verificada pela equipe · Agende sua visita diretamente com o corretor.
+          </p>
+        </section>
+      </div>
+
+      <!-- Sidebar sticky de preço e contato -->
+      <aside id="contato" class="price-aside" aria-label="Valor e contato">
+        <div class="price-label">Valor de venda</div>
+        <div class="price-value">R$ 890.000,00</div>
+
+        <div class="price-costs">
+          <span>IPTU (mensal/anual)</span>
+          <strong>R$ 100,00</strong>
+        </div>
+
+        <a href="#" class="cta-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+          Entrar em contato
+        </a>
+        <button type="button" class="cta-secondary">
+          Agendar visita pelo WhatsApp
+        </button>
+
+        <div class="broker-mini">
+          <div>
+            <strong>Kelwim Longo</strong>
+            <span>Atendimento direto · CRECI 63221</span>
+          </div>
+          <span class="broker-badge">Verificado</span>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Localização encapsulada em card concêntrico -->
+    <section class="map-card" aria-label="Localização">
+      <div class="map-head">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <h2 class="card-title" style="margin:0">Localização</h2>
+            <span class="chip chip-purpose">Aproximada</span>
+          </div>
+          <p class="prop-subtitle" style="margin-top:4px;font-size:0.84rem">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>Centro · Balneário Camboriú · SC</span>
+          </p>
+        </div>
+        <a href="#" class="surface-btn">
+          Abrir no Google Maps
+          <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+        </a>
+      </div>
+
+      <div class="map-frame">
+        <span class="map-pin">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          Região aproximada · Centro, Balneário Camboriú
+        </span>
+      </div>
+    </section>
+  </main>
+
+  <aside class="mock-bar" aria-label="Resumo do mock">
+    <span class="mock-pill">Mock de Sugestões (/better-ui)</span>
+    <span>1) Galeria concêntrica · 2) Layout 2 colunas c/ Preço sticky · 3) Ficha + Descrição estruturada · 4) Mapa em card unificado</span>
+  </aside>
+</body>
+</html>

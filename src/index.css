@@ -2,13 +2,13 @@
 
 :root {
   --color-primary: #E95D13;
-  --color-primary-hover: #CF4F0D;
+  --color-primary-hover: #E95D13;
   --color-accent-light: #E95D13;
   --color-bg: #F6F2EA;
-  --color-surface-soft: #E9E1D3;
+  --color-surface-soft: #F6F2EA;
   --color-ink: #1E1E40;
   --color-dark: #131741;
-  --color-footer: #E9E1D3;
+  --color-footer: #FEFEFD;
   --color-rent: #1E1E40;
 }
 

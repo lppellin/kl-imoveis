@@ -28,7 +28,7 @@ function FooterBrandArt() {
       viewBox="0 0 640 420"
       fill="none"
       aria-hidden="true"
-      className="pointer-events-none absolute right-0 bottom-0 h-[190px] w-auto select-none opacity-45 sm:h-[230px] lg:right-6 lg:h-[260px]"
+      className="pointer-events-none absolute right-0 bottom-0 h-[180px] w-auto select-none opacity-45 sm:h-[210px] lg:right-4 lg:h-[210px] xl:right-6 xl:h-[250px]"
     >
       {/* Contorno externo da haste vertical + braço diagonal + telhado direito */}
       <path
@@ -117,9 +117,10 @@ export function Footer({
     }
   }
   return (
-    <footer className="relative overflow-hidden border-t border-[#1E1E40]/12 bg-[#E9E1D3] text-[#1E1E40]/80">
+    <footer className="relative overflow-hidden border-t border-[#1E1E40]/12 bg-[#FEFEFD] text-[#1E1E40]/80">
       <FooterBrandArt />
-      <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-10 sm:grid-cols-2 sm:gap-10 sm:px-6 lg:grid-cols-3">
+      <div className="relative z-10 px-4 py-10 sm:px-6 lg:pr-[360px] xl:pr-[460px]">
+        <div className="mx-auto grid max-w-4xl grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-10 lg:grid-cols-[minmax(0,1.4fr)_auto_auto] lg:justify-between lg:gap-12">
         <div>
           <a
             href="/"
@@ -133,7 +134,7 @@ export function Footer({
             />
           </a>
           <p className="mt-3 text-sm leading-relaxed text-[#1E1E40]/75">
-            Imobiliária de curadoria: imóveis selecionados, documentação
+            Curadoria pessoal de imóveis: opções selecionadas, documentação
             verificada e atendimento direto com o corretor.
           </p>
           <p className="mt-3 flex items-center gap-1.5 text-xs text-[#1E1E40]/70">
@@ -236,10 +237,11 @@ export function Footer({
             </li>
           </ul>
         </div>
+        </div>
       </div>
 
-      <div className="relative z-10 border-t border-[#1E1E40]/12 py-4 text-center text-xs text-[#1E1E40]/60">
-        © 2026 Kelwim Longo Imóveis. Todos os direitos reservados.
+      <div className="relative z-10 py-4 text-center text-xs text-[#1E1E40]/60">
+        © 2026 Kelwim Longo · Corretor de Imóveis. Todos os direitos reservados.
       </div>
     </footer>
   )

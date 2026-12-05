@@ -102,7 +102,7 @@ export function AdminLogin({ onSuccess, onNavigateHome }: AdminLoginProps) {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full cursor-pointer rounded-lg bg-[#E95D13] px-4 py-2.5 text-sm font-medium text-white transition-all duration-200 hover:bg-[#CF4F0D] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full cursor-pointer rounded-lg bg-[#E95D13] px-4 py-2.5 text-sm font-medium text-white transition-all duration-200 hover:bg-[#E95D13]/90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? 'Entrando...' : 'Entrar'}
           </button>
@@ -112,7 +112,7 @@ export function AdminLogin({ onSuccess, onNavigateHome }: AdminLoginProps) {
           <button
             type="button"
             onClick={onNavigateHome}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-neutral-500 transition hover:bg-neutral-50 hover:text-neutral-800"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-neutral-500 transition hover:bg-[#F6F2EA] hover:text-neutral-800"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Voltar para o site

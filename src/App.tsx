@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpDown, ChevronDown } from 'lucide-react'
+import { ArrowRight, ArrowUpDown } from 'lucide-react'
 import * as m from 'motion/react-m'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FeaturedPropertiesCarousel } from './components/FeaturedPropertiesCarousel'
@@ -16,6 +16,7 @@ import {
   PropertyCardSkeletonGrid,
 } from './components/motion/MotionPrimitives'
 import { EDITORIAL_EASE } from './components/motion/motionTokens'
+import { SingleSelect } from './components/search/SearchSelect'
 import { isSupabaseConfigured } from './lib/supabase'
 import {
   FALLBACK_STORAGE_KEY,
@@ -472,7 +473,7 @@ export function App() {
           <button
             type="button"
             onClick={onEmptyAction}
-            className="mt-4 cursor-pointer rounded-xl bg-[#E95D13] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#CF4F0D]"
+            className="mt-4 cursor-pointer rounded-xl bg-[#E95D13] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#E95D13]/90"
           >
             {emptyActionLabel}
           </button>
@@ -535,7 +536,7 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => navigateToListings()}
-                  className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-[#E95D13] transition-colors hover:text-[#CF4F0D]"
+                  className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-[#E95D13] transition-colors hover:text-[#E95D13]/85"
                 >
                   Ver todos
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -583,32 +584,21 @@ export function App() {
                         {filteredProperties.length === 1 ? 'imóvel' : 'imóveis'}
                       </span>
 
-                      <div className="relative inline-flex items-center">
-                        <ArrowUpDown
-                          className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-[#E95D13]"
-                          aria-hidden="true"
-                        />
-                        <select
-                          aria-label="Ordenar imóveis"
-                          value={activeCriteria.sort ?? 'recent'}
-                          onChange={(e) =>
-                            handleSortChange(
-                              e.target.value as PropertySortOption,
-                            )
-                          }
-                          className="min-h-11 cursor-pointer appearance-none rounded-xl border border-[#1E1E40]/15 bg-white py-2 pr-8 pl-8 text-base font-semibold text-[#1E1E40] shadow-xs transition-colors hover:border-[#E95D13]/50 hover:bg-[#F6F2EA] focus:border-[#E95D13] focus:outline-none sm:min-h-0 sm:text-sm"
-                        >
-                          {LISTINGS_SORT_OPTIONS.map((option) => (
-                            <option key={option.value} value={option.value}>
-                              Ordenar: {option.label}
-                            </option>
-                          ))}
-                        </select>
-                        <ChevronDown
-                          className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 text-[#1E1E40]/55"
-                          aria-hidden="true"
-                        />
-                      </div>
+                      <SingleSelect
+                        label="Ordenar imóveis"
+                        prefix="Ordenar:"
+                        value={activeCriteria.sort ?? 'recent'}
+                        options={LISTINGS_SORT_OPTIONS}
+                        onChange={handleSortChange}
+                        icon={
+                          <ArrowUpDown
+                            strokeWidth={2}
+                            absoluteStrokeWidth
+                            className="h-3.5 w-3.5 shrink-0 text-[#E95D13]"
+                            aria-hidden="true"
+                          />
+                        }
+                      />
                     </>
                   )}
                 </div>
@@ -683,7 +673,7 @@ export function App() {
                 <button
                   type="button"
                   onClick={navigateToHome}
-                  className="mt-4 cursor-pointer rounded-xl bg-[#E95D13] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#CF4F0D]"
+                  className="mt-4 cursor-pointer rounded-xl bg-[#E95D13] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#E95D13]/90"
                 >
                   Voltar para a página inicial
                 </button>
@@ -700,7 +690,10 @@ export function App() {
               onSearch={handleSearch}
             />
 
-            <TrustStats />
+            <TrustStats
+              availableCount={visibleProperties.length}
+              isLoading={isLoading}
+            />
 
             <FeaturedPropertiesCarousel
               properties={visibleProperties}

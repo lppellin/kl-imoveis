@@ -1,5 +1,58 @@
 import { Check, ChevronDown } from 'lucide-react'
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+
+const DROPDOWN_PANEL_CLASS =
+  'animate-slide-down absolute top-[calc(100%+0.4rem)] z-50 w-full min-w-[210px] rounded-2xl border border-transparent bg-white p-1.5 shadow-[0_0_0_1px_oklch(0_0_0/0.08),0_20px_40px_-14px_rgba(19,23,65,0.24)]'
+
+function getTriggerClass(isOpen: boolean, extraClass = ''): string {
+  return `flex h-11 cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 text-left text-sm font-medium transition-colors focus:outline-none ${
+    isOpen
+      ? 'border-[#E95D13] bg-white text-[#1E1E40] ring-2 ring-[#E95D13]/15'
+      : 'border-[#1E1E40]/15 bg-white text-[#1E1E40] hover:border-[#E95D13]/40'
+  } ${extraClass}`
+}
+
+function getOptionClass(isSelected: boolean): string {
+  return `flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-left text-sm transition-colors ${
+    isSelected
+      ? 'bg-[#E95D13]/10 font-semibold text-[#E95D13]'
+      : 'font-medium text-[#1E1E40] hover:bg-[#F6F2EA]'
+  }`
+}
+
+function useDropdownDismiss(
+  containerRef: RefObject<HTMLElement | null>,
+  isOpen: boolean,
+  onClose: () => void,
+) {
+  useEffect(() => {
+    if (!isOpen) return
+
+    const handleOutside = (event: Event) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
+        onClose()
+      }
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose()
+      }
+    }
+
+    document.addEventListener('mousedown', handleOutside)
+    document.addEventListener('touchstart', handleOutside, { passive: true })
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handleOutside)
+      document.removeEventListener('touchstart', handleOutside)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [containerRef, isOpen, onClose])
+}
 
 interface SearchSelectProps {
   id: string
@@ -36,34 +89,7 @@ export function SearchSelect({
   icon,
 }: SearchSelectProps) {
   const containerRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!isOpen) return
-
-    const handleOutside = (event: Event) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
-      ) {
-        onClose()
-      }
-    }
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose()
-      }
-    }
-
-    document.addEventListener('mousedown', handleOutside)
-    document.addEventListener('touchstart', handleOutside, { passive: true })
-    document.addEventListener('keydown', handleKeyDown)
-    return () => {
-      document.removeEventListener('mousedown', handleOutside)
-      document.removeEventListener('touchstart', handleOutside)
-      document.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [isOpen, onClose])
+  useDropdownDismiss(containerRef, isOpen, onClose)
 
   const selectedSet = new Set(values)
   const displayLabel = formatSelectionLabel(values, placeholder)
@@ -86,11 +112,7 @@ export function SearchSelect({
         aria-expanded={isOpen}
         title={values.length > 0 ? values.join(', ') : placeholder}
         onClick={onToggle}
-        className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-left text-sm font-medium transition-colors focus:outline-none ${
-          isOpen
-            ? 'border-[#E95D13] bg-white text-[#1E1E40] ring-2 ring-[#E95D13]/15'
-            : 'border-[#1E1E40]/15 bg-white text-[#1E1E40] hover:border-[#E95D13]/40'
-        }`}
+        className={getTriggerClass(isOpen, 'w-full')}
       >
         <span className="flex min-w-0 items-center gap-2">
           {icon}
@@ -101,6 +123,8 @@ export function SearchSelect({
           </span>
         </span>
         <ChevronDown
+          strokeWidth={2}
+          absoluteStrokeWidth
           className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
             isOpen ? 'rotate-180 text-[#E95D13]' : 'text-[#1E1E40]/50'
           }`}
@@ -109,7 +133,7 @@ export function SearchSelect({
       </button>
 
       {isOpen && (
-        <div className="animate-slide-down absolute top-[calc(100%+0.4rem)] left-0 z-50 w-full min-w-[210px] rounded-2xl border border-[#1E1E40]/10 bg-white p-1.5 shadow-2xl shadow-[#131741]/20">
+        <div className={`${DROPDOWN_PANEL_CLASS} left-0`}>
           <div className="mb-1 border-b border-[#1E1E40]/10 pb-1">
             <button
               type="button"
@@ -117,7 +141,7 @@ export function SearchSelect({
               aria-checked={false}
               disabled={values.length === 0}
               onClick={() => onChange([])}
-              className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors ${
+              className={`flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-left text-xs font-semibold transition-colors ${
                 values.length > 0
                   ? 'cursor-pointer text-[#E95D13] hover:bg-[#F6F2EA]'
                   : 'cursor-not-allowed text-[#1E1E40]/40'
@@ -135,7 +159,7 @@ export function SearchSelect({
             role="listbox"
             aria-label={label}
             aria-multiselectable="true"
-            className="max-h-56 overflow-y-auto"
+            className="max-h-56 overflow-y-auto overscroll-contain"
           >
             {options.map((option) => {
               const isSelected = selectedSet.has(option)
@@ -146,11 +170,7 @@ export function SearchSelect({
                     role="option"
                     aria-selected={isSelected}
                     onClick={() => toggleOption(option)}
-                    className={`flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm transition-colors ${
-                      isSelected
-                        ? 'bg-[#E9E1D3]/80 font-semibold text-[#E95D13]'
-                        : 'font-medium text-[#1E1E40] hover:bg-[#F6F2EA]'
-                    }`}
+                    className={getOptionClass(isSelected)}
                   >
                     <span
                       aria-hidden="true"
@@ -161,7 +181,12 @@ export function SearchSelect({
                       }`}
                     >
                       {isSelected && (
-                        <Check className="h-3 w-3" aria-hidden="true" />
+                        <Check
+                          strokeWidth={2.5}
+                          absoluteStrokeWidth
+                          className="h-3 w-3"
+                          aria-hidden="true"
+                        />
                       )}
                     </span>
                     <span className="truncate">{option}</span>
@@ -175,11 +200,111 @@ export function SearchSelect({
             <button
               type="button"
               onClick={onClose}
-              className="flex min-h-10 w-full cursor-pointer items-center justify-center rounded-xl bg-[#F6F2EA] px-3 py-2 text-xs font-semibold text-[#E95D13] transition-colors hover:bg-[#E9E1D3]"
+              className="flex min-h-10 w-full cursor-pointer items-center justify-center rounded-[10px] bg-[#F6F2EA] px-3 py-2 text-xs font-semibold text-[#E95D13] transition-colors hover:bg-[#E95D13]/10"
             >
               Concluir
             </button>
           </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export interface SingleSelectOption<T extends string> {
+  value: T
+  label: string
+}
+
+interface SingleSelectProps<T extends string> {
+  label: string
+  value: T
+  options: Array<SingleSelectOption<T>>
+  onChange: (value: T) => void
+  prefix?: string
+  icon?: ReactNode
+}
+
+/**
+ * Single-select dropdown matching the search bar dropdown design.
+ */
+export function SingleSelect<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+  prefix,
+  icon,
+}: SingleSelectProps<T>) {
+  const [isOpen, setIsOpen] = useState(false)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const close = () => setIsOpen(false)
+  useDropdownDismiss(containerRef, isOpen, close)
+
+  const selectedOption = options.find((opt) => opt.value === value) ?? options[0]
+  const displayLabel = prefix
+    ? `${prefix} ${selectedOption?.label ?? ''}`
+    : (selectedOption?.label ?? '')
+
+  return (
+    <div ref={containerRef} className="relative">
+      <button
+        type="button"
+        aria-label={label}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen((prev) => !prev)}
+        className={getTriggerClass(isOpen, 'font-semibold')}
+      >
+        <span className="flex min-w-0 items-center gap-2">
+          {icon}
+          <span className="truncate text-[#1E1E40]">{displayLabel}</span>
+        </span>
+        <ChevronDown
+          strokeWidth={2}
+          absoluteStrokeWidth
+          className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
+            isOpen ? 'rotate-180 text-[#E95D13]' : 'text-[#1E1E40]/50'
+          }`}
+          aria-hidden="true"
+        />
+      </button>
+
+      {isOpen && (
+        <div className={`${DROPDOWN_PANEL_CLASS} left-0 sm:right-0 sm:left-auto`}>
+          <ul
+            role="listbox"
+            aria-label={label}
+            className="max-h-60 overflow-y-auto overscroll-contain"
+          >
+            {options.map((option) => {
+              const isSelected = option.value === value
+              return (
+                <li key={option.value} role="presentation">
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    onClick={() => {
+                      onChange(option.value)
+                      setIsOpen(false)
+                    }}
+                    className={`${getOptionClass(isSelected)} justify-between`}
+                  >
+                    <span className="truncate">{option.label}</span>
+                    {isSelected && (
+                      <Check
+                        strokeWidth={2.5}
+                        absoluteStrokeWidth
+                        className="h-4 w-4 shrink-0 text-[#E95D13]"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
         </div>
       )}
     </div>

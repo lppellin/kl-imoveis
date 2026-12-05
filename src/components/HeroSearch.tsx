@@ -1,7 +1,14 @@
 import { BadgeCheck, ChevronDown, RotateCcw, SlidersHorizontal } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 import * as m from 'motion/react-m'
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type MouseEvent,
+} from 'react'
 import { HERO_IMAGE_URL } from '../data/properties'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import type {
@@ -56,6 +63,8 @@ export function HeroSearch({
   const [renderedAdvanced, setRenderedAdvanced] = useState(false)
   const searchContainerRef = useRef<HTMLDivElement>(null)
   const overlayRef = useRef<HTMLDivElement>(null)
+  const hasCenteredRef = useRef(false)
+  const ignoreScrollUntilRef = useRef(0)
   const [prevSelectedPurpose, setPrevSelectedPurpose] = useState(selectedPurpose)
   const [prevActiveCriteria, setPrevActiveCriteria] = useState(activeCriteria)
 
@@ -229,6 +238,51 @@ export function HeroSearch({
     onSearch(draft)
   }
 
+  const scrollSearchContainer = (block: 'center' | 'start') => {
+    const container = searchContainerRef.current
+    if (!container || typeof container.scrollIntoView !== 'function') return
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    ignoreScrollUntilRef.current = Date.now() + 700
+    hasCenteredRef.current = true
+    container.scrollIntoView({
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      block,
+    })
+  }
+
+  const handleSearchInteraction = (event: MouseEvent<HTMLDivElement>) => {
+    if (hasCenteredRef.current) return
+    const target = event.target as HTMLElement | null
+    if (
+      !target ||
+      target.closest('button[type="submit"], [data-advanced-toggle="true"]')
+    ) {
+      return
+    }
+    if (
+      !target.closest(
+        'button, input, select, [role="tab"], [role="option"], [role="checkbox"]',
+      )
+    ) {
+      return
+    }
+
+    scrollSearchContainer('center')
+  }
+
+  const handleToggleAdvanced = () => {
+    const next = !showAdvanced
+    setShowAdvanced(next)
+    if (next && !isCompactViewport) {
+      scrollSearchContainer('start')
+    }
+  }
+
   const handleClearAdvanced = () => {
     updateDraft({
       minBedrooms: undefined,
@@ -241,6 +295,16 @@ export function HeroSearch({
       code: '',
     })
   }
+
+  useEffect(() => {
+    const onScroll = () => {
+      if (Date.now() > ignoreScrollUntilRef.current) {
+        hasCenteredRef.current = false
+      }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   useEffect(() => {
     if (isCompactViewport || isAdvancedOpen || !renderedAdvanced) return
@@ -325,7 +389,7 @@ export function HeroSearch({
           transition={{ duration: 0.9, ease: EDITORIAL_EASE }}
           className="h-full w-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#131741]/80 via-[#131741]/55 to-[#131741]/75" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#131741]/78 via-[#131741]/52 to-[#131741]/72" />
       </div>
 
       <div
@@ -375,13 +439,14 @@ export function HeroSearch({
           initial={compact ? false : { opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: compact ? 0 : 0.26, ease: EDITORIAL_EASE }}
-          className={`relative w-full ${compact ? '' : 'mt-8 sm:mt-9'}`}
+          className={`relative w-full scroll-mt-24 ${compact ? '' : 'mt-8 sm:mt-9'}`}
         >
           <div
             data-testid="search-bar-card"
+            onClick={handleSearchInteraction}
             className={`relative z-20 w-full rounded-2xl bg-white p-2.5 text-[#1E1E40] transition-shadow duration-300 ease-out sm:p-3 ${
               renderedAdvanced
-                ? 'shadow-[0_8px_18px_-6px_rgba(26,20,12,0.2)]'
+                ? 'shadow-[0_8px_18px_-6px_rgba(19,23,65,0.2)]'
                 : 'shadow-2xl shadow-[#131741]/35'
             }`}
           >
@@ -449,7 +514,7 @@ export function HeroSearch({
                       <button
                         type="button"
                         onClick={handleClearFilters}
-                        className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-[#E95D13] transition-colors hover:bg-[#F6F2EA] hover:text-[#CF4F0D]"
+                        className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-[#E95D13] transition-colors hover:bg-[#F6F2EA] hover:text-[#E95D13]/85"
                       >
                         <RotateCcw className="h-3 w-3" aria-hidden="true" />
                         Limpar filtros
@@ -473,12 +538,13 @@ export function HeroSearch({
                   compact={compact}
                   showAdvanced={showAdvanced}
                   activeAdvancedCount={activeAdvancedCount}
+                  previewCount={previewCount}
                   onChangeCriteria={updateDraft}
                   onSelectCompactPurpose={handleSelectCompactPurpose}
                   onClearFilters={
                     showMobileFiltersHeader ? undefined : handleClearFilters
                   }
-                  onToggleAdvanced={() => setShowAdvanced((prev) => !prev)}
+                  onToggleAdvanced={handleToggleAdvanced}
                   onEditStep={(targetStep) => {
                     setShowAdvanced(false)
                     setStep(targetStep)

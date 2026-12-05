@@ -10,7 +10,7 @@ const OWNER_BENEFITS = [
 
 export function SellRentCta() {
   return (
-    <section id="anuncie" className="bg-[#E9E1D3]">
+    <section id="anuncie" className="bg-[#F6F2EA]">
       <Reveal
         y={20}
         className="mx-auto flex max-w-6xl flex-col items-center px-4 py-14 text-center sm:px-6 sm:py-20 lg:py-24"
@@ -22,7 +22,7 @@ export function SellRentCta() {
           Tem um imóvel para vender ou alugar?
         </h2>
         <p className="mt-4 max-w-xl leading-relaxed text-[#1E1E40]/75">
-          Anuncie com a Kelwim: avaliação gratuita, fotos profissionais e
+          Anuncie com o Kelwim: avaliação gratuita, fotos profissionais e
           divulgação completa. Você só paga quando fechar.
         </p>
         <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-[#1E1E40]/70">
@@ -37,7 +37,7 @@ export function SellRentCta() {
           href={BROKER_WHATSAPP_URL}
           target="_blank"
           rel="noreferrer"
-          className="mt-8 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#E95D13] px-7 text-sm font-semibold text-white transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#CF4F0D] hover:shadow-md active:scale-[0.98] sm:w-auto"
+          className="mt-8 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#E95D13] px-7 text-sm font-semibold text-white transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#E95D13]/90 hover:shadow-md active:scale-[0.98] sm:w-auto"
         >
           <MessageCircle className="h-4 w-4" aria-hidden="true" />
           Entrar em contato

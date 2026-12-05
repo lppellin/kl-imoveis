@@ -92,7 +92,7 @@ export function SearchWizardCards({
                 onClick={() => onSelectPurpose(value)}
                 className="group flex cursor-pointer items-center gap-4 rounded-2xl border border-[#1E1E40]/10 bg-[#F6F2EA]/70 p-4 text-left transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#E95D13]/50 hover:bg-white hover:shadow-md active:scale-[0.98]"
               >
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#E9E1D3] text-[#E95D13] transition-colors group-hover:bg-[#E95D13] group-hover:text-white">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#E95D13]/12 text-[#E95D13] transition-colors group-hover:bg-[#E95D13] group-hover:text-white">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -156,7 +156,7 @@ export function SearchWizardCards({
               onClick={() => onSelectType(value)}
               className="group flex cursor-pointer flex-col items-start gap-3 rounded-2xl border border-[#1E1E40]/10 bg-white p-3.5 text-left transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#E95D13]/50 hover:bg-[#F6F2EA]/70 hover:shadow-md active:scale-[0.98] sm:p-4"
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E9E1D3] text-[#E95D13] transition-colors group-hover:bg-[#E95D13] group-hover:text-white">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E95D13]/12 text-[#E95D13] transition-colors group-hover:bg-[#E95D13] group-hover:text-white">
                 <Icon className="h-4 w-4" aria-hidden="true" />
               </span>
               <span>

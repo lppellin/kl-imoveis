@@ -21,7 +21,7 @@ describe('Header', () => {
     expect(brandLink).toHaveAttribute('href', '/')
     expect(within(brandLink).getByRole('img')).toHaveAttribute(
       'src',
-      '/logo-kelwim.png',
+      '/logo-kelwim-light.png',
     )
     fireEvent.click(brandLink)
     expect(onNavigateHome).toHaveBeenCalledTimes(1)
@@ -74,7 +74,7 @@ describe('Header', () => {
       screen.queryByRole('navigation', { name: 'Menu mobile' }),
     ).not.toBeInTheDocument()
 
-    const cta = screen.getByRole('link', { name: /Fale com a gente/i })
+    const cta = screen.getByRole('link', { name: /Fale com o corretor/i })
     expect(cta).toHaveAttribute(
       'href',
       expect.stringContaining('wa.me/5547991234561'),

@@ -26,14 +26,14 @@ export function HowItWorks() {
   return (
     <section
       id="como-funciona"
-      className="border-t border-[#1F1810]/10 bg-white"
+      className="border-t border-[#1E1E40]/10 bg-white"
     >
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:py-24">
         <Reveal y={18}>
-          <p className="mb-2 text-center text-xs font-semibold tracking-[0.18em] text-[#7C4A06] uppercase">
+          <p className="mb-2 text-center text-xs font-semibold tracking-[0.18em] text-[#E95D13] uppercase">
             Como funciona
           </p>
-          <h2 className="font-display mb-10 text-center text-3xl font-semibold text-[#1F1810] sm:mb-14 sm:text-4xl">
+          <h2 className="font-display mb-10 text-center text-3xl font-semibold text-[#1E1E40] sm:mb-14 sm:text-4xl">
             Simples do primeiro contato à chave
           </h2>
         </Reveal>
@@ -48,13 +48,13 @@ export function HowItWorks() {
                 y={20}
                 className="text-center"
               >
-                <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#7C4A06]/10 text-[#7C4A06]">
+                <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E95D13]/10 text-[#E95D13]">
                   <Icon className="h-6 w-6" aria-hidden="true" />
                 </div>
-                <h3 className="font-display mb-2 text-lg font-semibold text-[#1F1810]">
+                <h3 className="font-display mb-2 text-lg font-semibold text-[#1E1E40]">
                   {step.title}
                 </h3>
-                <p className="text-sm leading-relaxed text-[#1F1810]/65">
+                <p className="text-sm leading-relaxed text-[#1E1E40]/65">
                   {step.description}
                 </p>
               </Reveal>

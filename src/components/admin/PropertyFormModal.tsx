@@ -76,7 +76,7 @@ interface UploadQueueItem {
 }
 
 const INPUT_CLASS =
-  'w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 outline-none transition focus:border-[#7C4A06] focus:ring-2 focus:ring-[#7C4A06]/20 sm:py-2 sm:text-sm'
+  'w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 outline-none transition focus:border-[#E95D13] focus:ring-2 focus:ring-[#E95D13]/20 sm:py-2 sm:text-sm'
 
 function buildInitialState(property: Property | null): FormState {
   if (!property) {
@@ -836,7 +836,7 @@ export function PropertyFormModal({
                   onDrop={handleDropZoneDrop}
                   className={`rounded-xl border-2 border-dashed p-4 text-center transition ${
                     isDragging
-                      ? 'border-[#7C4A06] bg-[#7C4A06]/5'
+                      ? 'border-[#E95D13] bg-[#E95D13]/5'
                       : 'border-neutral-300 bg-neutral-50 hover:border-neutral-400'
                   }`}
                 >
@@ -853,7 +853,7 @@ export function PropertyFormModal({
                     className="flex cursor-pointer flex-col items-center gap-1.5 text-sm text-neutral-700"
                   >
                     <Upload
-                      className="h-5 w-5 text-[#7C4A06]"
+                      className="h-5 w-5 text-[#E95D13]"
                       aria-hidden="true"
                     />
                     <span className="font-medium text-neutral-900">
@@ -892,7 +892,7 @@ export function PropertyFormModal({
                           />
                         ) : (
                           <Loader2
-                            className="h-4 w-4 shrink-0 animate-spin text-[#7C4A06]"
+                            className="h-4 w-4 shrink-0 animate-spin text-[#E95D13]"
                             aria-hidden="true"
                           />
                         )}
@@ -967,7 +967,7 @@ export function PropertyFormModal({
                       />
                       <div className="min-w-0 flex-1">
                         {index === 0 && (
-                          <span className="mb-0.5 inline-block rounded bg-[#7C4A06]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#7C4A06] uppercase">
+                          <span className="mb-0.5 inline-block rounded bg-[#E95D13]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#E95D13] uppercase">
                             Capa
                           </span>
                         )}
@@ -1019,7 +1019,7 @@ export function PropertyFormModal({
                   type="checkbox"
                   checked={form.isHidden}
                   onChange={(e) => updateField('isHidden', e.target.checked)}
-                  className="h-4 w-4 rounded border-neutral-300 accent-[#7C4A06]"
+                  className="h-4 w-4 rounded border-neutral-300 accent-[#E95D13]"
                 />
                 Ocultar da listagem pública
               </label>
@@ -1038,7 +1038,7 @@ export function PropertyFormModal({
             <button
               type="submit"
               disabled={submitting || isUploading}
-              className="min-h-11 rounded-lg bg-[#7C4A06] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#5E3804] disabled:opacity-60 sm:min-h-0"
+              className="min-h-11 rounded-lg bg-[#E95D13] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#CF4F0D] disabled:opacity-60 sm:min-h-0"
             >
               {submitting ? 'Salvando...' : 'Salvar imóvel'}
             </button>

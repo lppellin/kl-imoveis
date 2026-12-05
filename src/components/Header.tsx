@@ -82,33 +82,33 @@ export function Header({
   }
 
   const navLinkClass =
-    "relative cursor-pointer py-1 transition-colors duration-300 hover:text-[#7C4A06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C4A06] rounded-md after:pointer-events-none after:absolute after:right-0 after:bottom-0 after:left-0 after:h-[1.5px] after:origin-left after:scale-x-0 after:bg-[#7C4A06] after:transition-transform after:duration-300 after:ease-[cubic-bezier(0.22,1,0.36,1)] [@media(hover:hover)]:hover:after:scale-x-100"
-  const activeNavLinkClass = 'font-semibold text-[#7C4A06] after:scale-x-100'
+    "relative cursor-pointer py-1 transition-colors duration-300 hover:text-[#E95D13] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E95D13] rounded-md after:pointer-events-none after:absolute after:right-0 after:bottom-0 after:left-0 after:h-[1.5px] after:origin-left after:scale-x-0 after:bg-[#E95D13] after:transition-transform after:duration-300 after:ease-[cubic-bezier(0.22,1,0.36,1)] [@media(hover:hover)]:hover:after:scale-x-100"
+  const activeNavLinkClass = 'font-semibold text-[#E95D13] after:scale-x-100'
   const mobileLinkClass =
-    'flex min-h-11 w-full cursor-pointer items-center rounded-lg px-2 py-3 text-left transition-colors hover:bg-[#FAF7F1] hover:text-[#7C4A06] active:scale-[0.99]'
+    'flex min-h-11 w-full cursor-pointer items-center rounded-lg px-2 py-3 text-left transition-colors hover:bg-[#F6F2EA] hover:text-[#E95D13] active:scale-[0.99]'
 
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-50 border-b border-[#1F1810]/10 bg-white/90 backdrop-blur"
+      className="sticky top-0 z-50 border-b border-[#1E1E40]/12 bg-white/92 backdrop-blur"
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
+      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
         <a
           href="/"
           onClick={handleHomeClick}
-          className="flex shrink-0 items-baseline gap-1.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C4A06]"
+          aria-label="Kelwim Longo Imóveis — Início"
+          className="flex shrink-0 items-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E95D13]"
         >
-          <span className="font-display text-xl font-bold text-[#7C4A06]">
-            Kelwim
-          </span>
-          <span className="text-sm font-semibold tracking-[0.2em] text-[#1F1810]/70 uppercase">
-            Imóveis
-          </span>
+          <img
+            src="/logo-kelwim.png"
+            alt="Kelwim Longo Corretor de Imóveis — CRECI 63221"
+            className="h-10 w-auto object-contain sm:h-11"
+          />
         </a>
 
         <nav
           aria-label="Navegação principal"
-          className="hidden items-center gap-7 text-sm font-medium text-[#1F1810]/80 lg:flex"
+          className="hidden items-center gap-7 text-sm font-medium text-[#1E1E40]/80 lg:flex"
         >
           <a
             href="/"
@@ -165,7 +165,7 @@ export function Header({
             href={BROKER_WHATSAPP_URL}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#7C4A06] px-4 text-sm font-semibold text-white shadow-sm transition-all duration-300 hover:bg-[#5E3804] hover:shadow-md active:scale-[0.98] sm:px-5"
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#E95D13] px-4 text-sm font-semibold text-white shadow-sm transition-all duration-300 hover:bg-[#CF4F0D] hover:shadow-md active:scale-[0.98] sm:px-5"
           >
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
             <span className="hidden sm:inline">Fale com a gente</span>
@@ -177,7 +177,7 @@ export function Header({
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
             aria-expanded={mobileMenuOpen}
-            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#1F1810]/15 text-[#1F1810] transition-all duration-200 hover:bg-[#F1EBE0] active:scale-95 lg:hidden"
+            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#1E1E40]/15 text-[#1E1E40] transition-all duration-200 hover:bg-[#E9E1D3] active:scale-95 lg:hidden"
           >
             <AnimatePresence mode="wait" initial={false}>
               {mobileMenuOpen ? (
@@ -216,9 +216,9 @@ export function Header({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.28, ease: EDITORIAL_EASE }}
-            className="border-t border-[#1F1810]/10 bg-white/95 px-4 py-3 shadow-lg backdrop-blur-md lg:hidden"
+            className="border-t border-[#1E1E40]/10 bg-white/95 px-4 py-3 shadow-lg backdrop-blur-md lg:hidden"
           >
-            <div className="flex flex-col gap-1 text-base font-medium text-[#1F1810]">
+            <div className="flex flex-col gap-1 text-base font-medium text-[#1E1E40]">
               <m.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -230,7 +230,7 @@ export function Header({
                   aria-current={activeRoute === 'home' ? 'page' : undefined}
                   className={`${mobileLinkClass} ${
                     activeRoute === 'home'
-                      ? 'bg-[#FAF7F1] font-semibold text-[#7C4A06]'
+                      ? 'bg-[#F6F2EA] font-semibold text-[#E95D13]'
                       : ''
                   }`}
                 >
@@ -300,7 +300,7 @@ export function Header({
                   aria-current={activeRoute === 'favorites' ? 'page' : undefined}
                   className={`${mobileLinkClass} ${
                     activeRoute === 'favorites'
-                      ? 'bg-[#FAF7F1] font-semibold text-[#7C4A06]'
+                      ? 'bg-[#F6F2EA] font-semibold text-[#E95D13]'
                       : ''
                   }`}
                 >

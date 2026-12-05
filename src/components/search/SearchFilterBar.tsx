@@ -105,12 +105,12 @@ export function SearchFilterBar({
             <button
               type="button"
               onClick={() => onEditStep(criteria.purpose ? 2 : 1)}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-[#1F1810]/70 transition-colors hover:bg-[#FAF7F1] hover:text-[#1F1810]"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-[#1E1E40]/70 transition-colors hover:bg-[#F6F2EA] hover:text-[#1E1E40]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Voltar
             </button>
-            <span className="text-[11px] font-bold tracking-[0.16em] text-[#7C4A06] uppercase">
+            <span className="text-[11px] font-bold tracking-[0.16em] text-[#E95D13] uppercase">
               Passo 3 de 3 · Localização e faixa de preço
             </span>
           </div>
@@ -119,7 +119,7 @@ export function SearchFilterBar({
 
       <div
         data-testid="filter-top-bar"
-        className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1F1810]/10 px-2 pb-2.5 lg:grid lg:grid-cols-[1.35fr_auto_1fr] lg:items-center"
+        className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E1E40]/10 px-2 pb-2.5 lg:grid lg:grid-cols-[1.35fr_auto_1fr] lg:items-center"
       >
         <div className="order-1 lg:order-none lg:justify-self-start">
           {compact ? (
@@ -139,8 +139,8 @@ export function SearchFilterBar({
                     onClick={() => handlePurposeSelect(tab.value)}
                     className={`cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                       isSelected
-                        ? 'bg-[#F1EBE0] text-[#7C4A06]'
-                        : 'text-[#1F1810]/65 hover:bg-[#FAF7F1] hover:text-[#1F1810]'
+                        ? 'bg-[#E9E1D3] text-[#E95D13]'
+                        : 'text-[#1E1E40]/65 hover:bg-[#F6F2EA] hover:text-[#1E1E40]'
                     }`}
                   >
                     {tab.label}
@@ -153,14 +153,14 @@ export function SearchFilterBar({
               <button
                 type="button"
                 onClick={() => onEditStep(1)}
-                className="cursor-pointer rounded-full bg-[#F1EBE0] px-3 py-1 text-xs font-semibold text-[#7C4A06] transition-colors hover:bg-[#E7DDD0]"
+                className="cursor-pointer rounded-full bg-[#E9E1D3] px-3 py-1 text-xs font-semibold text-[#E95D13] transition-colors hover:bg-[#E7DDD0]"
               >
                 {purposeLabel}
               </button>
               <button
                 type="button"
                 onClick={() => onEditStep(2)}
-                className="cursor-pointer rounded-full bg-[#FAF7F1] px-3 py-1 text-xs font-semibold text-[#1F1810] ring-1 ring-[#1F1810]/10 transition-colors hover:bg-[#F1EBE0]"
+                className="cursor-pointer rounded-full bg-[#F6F2EA] px-3 py-1 text-xs font-semibold text-[#1E1E40] ring-1 ring-[#1E1E40]/10 transition-colors hover:bg-[#E9E1D3]"
               >
                 {typeLabel}
               </button>
@@ -196,8 +196,8 @@ export function SearchFilterBar({
                     }
                     className={`shrink-0 cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
                       isActive
-                        ? 'bg-[#7C4A06] text-white'
-                        : 'bg-[#FAF7F1] text-[#1F1810]/75 hover:bg-[#F1EBE0]'
+                        ? 'bg-[#E95D13] text-white'
+                        : 'bg-[#F6F2EA] text-[#1E1E40]/75 hover:bg-[#E9E1D3]'
                     }`}
                   >
                     {preset.label}
@@ -216,7 +216,7 @@ export function SearchFilterBar({
                 setOpenDropdown(null)
                 onClearFilters?.()
               }}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-[#7C4A06] transition-colors hover:bg-[#FAF7F1] hover:text-[#5E3804]"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-[#E95D13] transition-colors hover:bg-[#F6F2EA] hover:text-[#CF4F0D]"
             >
               <RotateCcw className="h-3 w-3" aria-hidden="true" />
               Limpar filtros
@@ -232,10 +232,10 @@ export function SearchFilterBar({
         }}
         className="grid grid-cols-1 items-center gap-2 pt-2.5 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.15fr_auto] lg:items-end"
       >
-        <div className="relative flex flex-col gap-1 rounded-xl px-2.5 py-2 transition-colors hover:bg-[#FAF7F1]">
+        <div className="relative flex flex-col gap-1 rounded-xl px-2.5 py-2 transition-colors hover:bg-[#F6F2EA]">
           <label
             htmlFor="hero-city"
-            className="text-[11px] font-bold tracking-[0.12em] text-[#1F1810]/60 uppercase"
+            className="text-[11px] font-bold tracking-[0.12em] text-[#1E1E40]/60 uppercase"
           >
             Cidade
           </label>
@@ -253,17 +253,17 @@ export function SearchFilterBar({
             onChange={(nextCities) => onChangeCriteria({ cities: nextCities })}
             icon={
               <MapPin
-                className="h-4 w-4 shrink-0 text-[#7C4A06]"
+                className="h-4 w-4 shrink-0 text-[#E95D13]"
                 aria-hidden="true"
               />
             }
           />
         </div>
 
-        <div className="relative flex flex-col gap-1 rounded-xl px-2.5 py-2 transition-colors hover:bg-[#FAF7F1] lg:border-l lg:border-[#1F1810]/10">
+        <div className="relative flex flex-col gap-1 rounded-xl px-2.5 py-2 transition-colors hover:bg-[#F6F2EA] lg:border-l lg:border-[#1E1E40]/10">
           <label
             htmlFor="hero-neighborhood"
-            className="text-[11px] font-bold tracking-[0.12em] text-[#1F1810]/60 uppercase"
+            className="text-[11px] font-bold tracking-[0.12em] text-[#1E1E40]/60 uppercase"
           >
             Bairro (opcional)
           </label>
@@ -288,9 +288,9 @@ export function SearchFilterBar({
 
         <div
           data-testid="price-range-group"
-          className="flex flex-col gap-1 rounded-xl px-2.5 py-2 transition-colors hover:bg-[#FAF7F1] sm:col-span-2 lg:col-span-1 lg:border-l lg:border-[#1F1810]/10"
+          className="flex flex-col gap-1 rounded-xl px-2.5 py-2 transition-colors hover:bg-[#F6F2EA] sm:col-span-2 lg:col-span-1 lg:border-l lg:border-[#1E1E40]/10"
         >
-          <span className="text-[11px] font-bold tracking-[0.12em] text-[#1F1810]/60 uppercase">
+          <span className="text-[11px] font-bold tracking-[0.12em] text-[#1E1E40]/60 uppercase">
             Faixa de preço (R$)
           </span>
           <div className="grid grid-cols-2 gap-2">
@@ -305,7 +305,7 @@ export function SearchFilterBar({
                   minPrice: parseOptionalNumber(e.target.value),
                 })
               }
-              className="w-full rounded-lg border border-[#1F1810]/15 bg-white px-2.5 py-1.5 text-base font-medium text-[#1F1810] placeholder:font-normal placeholder:text-[#1F1810]/45 focus:border-[#7C4A06] focus:outline-none sm:text-sm"
+              className="w-full rounded-lg border border-[#1E1E40]/15 bg-white px-2.5 py-1.5 text-base font-medium text-[#1E1E40] placeholder:font-normal placeholder:text-[#1E1E40]/45 focus:border-[#E95D13] focus:outline-none sm:text-sm"
             />
             <input
               type="text"
@@ -318,7 +318,7 @@ export function SearchFilterBar({
                   maxPrice: parseOptionalNumber(e.target.value),
                 })
               }
-              className="w-full rounded-lg border border-[#1F1810]/15 bg-white px-2.5 py-1.5 text-base font-medium text-[#1F1810] placeholder:font-normal placeholder:text-[#1F1810]/45 focus:border-[#7C4A06] focus:outline-none sm:text-sm"
+              className="w-full rounded-lg border border-[#1E1E40]/15 bg-white px-2.5 py-1.5 text-base font-medium text-[#1E1E40] placeholder:font-normal placeholder:text-[#1E1E40]/45 focus:border-[#E95D13] focus:outline-none sm:text-sm"
             />
           </div>
         </div>
@@ -336,14 +336,14 @@ export function SearchFilterBar({
             }}
             className={`inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 text-sm font-semibold transition-colors ${
               showAdvanced || activeAdvancedCount > 0
-                ? 'border-[#7C4A06] bg-[#F1EBE0] text-[#7C4A06]'
-                : 'border-[#1F1810]/15 bg-[#FAF7F1] text-[#1F1810] hover:bg-[#F1EBE0]'
+                ? 'border-[#E95D13] bg-[#E9E1D3] text-[#E95D13]'
+                : 'border-[#1E1E40]/15 bg-[#F6F2EA] text-[#1E1E40] hover:bg-[#E9E1D3]'
             }`}
           >
             <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
             <span>Mais filtros</span>
             {activeAdvancedCount > 0 && (
-              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#7C4A06] px-1.5 text-[11px] font-bold text-white">
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#E95D13] px-1.5 text-[11px] font-bold text-white">
                 {activeAdvancedCount}
               </span>
             )}
@@ -351,7 +351,7 @@ export function SearchFilterBar({
 
           <button
             type="submit"
-            className="inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#7C4A06] px-5 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#5E3804] hover:shadow-lg hover:shadow-[#7C4A06]/25 active:scale-[0.98] sm:flex-initial"
+            className="inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#E95D13] px-5 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#CF4F0D] hover:shadow-lg hover:shadow-[#E95D13]/25 active:scale-[0.98] sm:flex-initial"
           >
             <Search className="h-4 w-4" aria-hidden="true" />
             Buscar imóveis

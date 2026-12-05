@@ -88,29 +88,29 @@ export function SearchSelect({
         onClick={onToggle}
         className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-left text-sm font-medium transition-colors focus:outline-none ${
           isOpen
-            ? 'border-[#7C4A06] bg-white text-[#1F1810] ring-2 ring-[#7C4A06]/15'
-            : 'border-[#1F1810]/15 bg-white text-[#1F1810] hover:border-[#7C4A06]/40'
+            ? 'border-[#E95D13] bg-white text-[#1E1E40] ring-2 ring-[#E95D13]/15'
+            : 'border-[#1E1E40]/15 bg-white text-[#1E1E40] hover:border-[#E95D13]/40'
         }`}
       >
         <span className="flex min-w-0 items-center gap-2">
           {icon}
           <span
-            className={`truncate ${values.length > 0 ? 'text-[#1F1810]' : 'text-[#1F1810]/70'}`}
+            className={`truncate ${values.length > 0 ? 'text-[#1E1E40]' : 'text-[#1E1E40]/70'}`}
           >
             {displayLabel}
           </span>
         </span>
         <ChevronDown
           className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
-            isOpen ? 'rotate-180 text-[#7C4A06]' : 'text-[#1F1810]/50'
+            isOpen ? 'rotate-180 text-[#E95D13]' : 'text-[#1E1E40]/50'
           }`}
           aria-hidden="true"
         />
       </button>
 
       {isOpen && (
-        <div className="animate-slide-down absolute top-[calc(100%+0.4rem)] left-0 z-50 w-full min-w-[210px] rounded-2xl border border-[#1F1810]/10 bg-white p-1.5 shadow-2xl shadow-[#1A140C]/20">
-          <div className="mb-1 border-b border-[#1F1810]/10 pb-1">
+        <div className="animate-slide-down absolute top-[calc(100%+0.4rem)] left-0 z-50 w-full min-w-[210px] rounded-2xl border border-[#1E1E40]/10 bg-white p-1.5 shadow-2xl shadow-[#131741]/20">
+          <div className="mb-1 border-b border-[#1E1E40]/10 pb-1">
             <button
               type="button"
               role="checkbox"
@@ -119,13 +119,13 @@ export function SearchSelect({
               onClick={() => onChange([])}
               className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors ${
                 values.length > 0
-                  ? 'cursor-pointer text-[#7C4A06] hover:bg-[#FAF7F1]'
-                  : 'cursor-not-allowed text-[#1F1810]/40'
+                  ? 'cursor-pointer text-[#E95D13] hover:bg-[#F6F2EA]'
+                  : 'cursor-not-allowed text-[#1E1E40]/40'
               }`}
             >
               <span
                 aria-hidden="true"
-                className="flex h-4 w-4 shrink-0 items-center justify-center rounded border border-[#1F1810]/25 bg-white"
+                className="flex h-4 w-4 shrink-0 items-center justify-center rounded border border-[#1E1E40]/25 bg-white"
               />
               <span>Desmarcar todos</span>
             </button>
@@ -148,16 +148,16 @@ export function SearchSelect({
                     onClick={() => toggleOption(option)}
                     className={`flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm transition-colors ${
                       isSelected
-                        ? 'bg-[#F1EBE0]/80 font-semibold text-[#7C4A06]'
-                        : 'font-medium text-[#1F1810] hover:bg-[#FAF7F1]'
+                        ? 'bg-[#E9E1D3]/80 font-semibold text-[#E95D13]'
+                        : 'font-medium text-[#1E1E40] hover:bg-[#F6F2EA]'
                     }`}
                   >
                     <span
                       aria-hidden="true"
                       className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
                         isSelected
-                          ? 'border-[#7C4A06] bg-[#7C4A06] text-white'
-                          : 'border-[#1F1810]/25 bg-white'
+                          ? 'border-[#E95D13] bg-[#E95D13] text-white'
+                          : 'border-[#1E1E40]/25 bg-white'
                       }`}
                     >
                       {isSelected && (
@@ -171,11 +171,11 @@ export function SearchSelect({
             })}
           </ul>
 
-          <div className="mt-1 border-t border-[#1F1810]/10 pt-1 lg:hidden">
+          <div className="mt-1 border-t border-[#1E1E40]/10 pt-1 lg:hidden">
             <button
               type="button"
               onClick={onClose}
-              className="flex min-h-10 w-full cursor-pointer items-center justify-center rounded-xl bg-[#FAF7F1] px-3 py-2 text-xs font-semibold text-[#7C4A06] transition-colors hover:bg-[#F1EBE0]"
+              className="flex min-h-10 w-full cursor-pointer items-center justify-center rounded-xl bg-[#F6F2EA] px-3 py-2 text-xs font-semibold text-[#E95D13] transition-colors hover:bg-[#E9E1D3]"
             >
               Concluir
             </button>

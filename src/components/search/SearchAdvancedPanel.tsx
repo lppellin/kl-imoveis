@@ -33,7 +33,7 @@ function renderChipGroup(
 ) {
   return (
     <div>
-      <span className="mb-1.5 block text-[11px] font-bold tracking-[0.12em] text-[#1F1810]/60 uppercase">
+      <span className="mb-1.5 block text-[11px] font-bold tracking-[0.12em] text-[#1E1E40]/60 uppercase">
         {title}
       </span>
       <div className="flex flex-wrap gap-1.5">
@@ -54,8 +54,8 @@ function renderChipGroup(
               onClick={() => onSelect(val === 0 ? undefined : val)}
               className={`min-h-9 cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
                 isSelected
-                  ? 'bg-[#7C4A06] text-white'
-                  : 'bg-[#FAF7F1] text-[#1F1810] ring-1 ring-[#1F1810]/10 hover:bg-[#F1EBE0]'
+                  ? 'bg-[#E95D13] text-white'
+                  : 'bg-[#F6F2EA] text-[#1E1E40] ring-1 ring-[#1E1E40]/10 hover:bg-[#E9E1D3]'
               }`}
             >
               {label}
@@ -80,7 +80,7 @@ export function SearchAdvancedPanel({
   const fieldsGrid = (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
       <div>
-        <span className="mb-1.5 block text-[11px] font-bold tracking-[0.12em] text-[#1F1810]/60 uppercase">
+        <span className="mb-1.5 block text-[11px] font-bold tracking-[0.12em] text-[#1E1E40]/60 uppercase">
           Tipo de imóvel
         </span>
         <div className="flex flex-wrap gap-1.5">
@@ -94,8 +94,8 @@ export function SearchAdvancedPanel({
                 onClick={() => onChangeCriteria({ type: opt.value })}
                 className={`min-h-9 cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
                   isSelected
-                    ? 'bg-[#7C4A06] text-white'
-                    : 'bg-[#FAF7F1] text-[#1F1810] ring-1 ring-[#1F1810]/10 hover:bg-[#F1EBE0]'
+                    ? 'bg-[#E95D13] text-white'
+                    : 'bg-[#F6F2EA] text-[#1E1E40] ring-1 ring-[#1E1E40]/10 hover:bg-[#E9E1D3]'
                 }`}
               >
                 {opt.label}
@@ -138,7 +138,7 @@ export function SearchAdvancedPanel({
       )}
 
       <div>
-        <span className="mb-1.5 block text-[11px] font-bold tracking-[0.12em] text-[#1F1810]/60 uppercase">
+        <span className="mb-1.5 block text-[11px] font-bold tracking-[0.12em] text-[#1E1E40]/60 uppercase">
           Área (m²)
         </span>
         <div className="grid grid-cols-2 gap-2">
@@ -153,7 +153,7 @@ export function SearchAdvancedPanel({
                 minAreaM2: parseOptionalNumber(e.target.value),
               })
             }
-            className="w-full rounded-lg border border-[#1F1810]/15 bg-[#FAF7F1]/50 px-3 py-1.5 text-base font-medium text-[#1F1810] placeholder:font-normal placeholder:text-[#1F1810]/45 focus:border-[#7C4A06] focus:bg-white focus:outline-none sm:text-sm"
+            className="w-full rounded-lg border border-[#1E1E40]/15 bg-[#F6F2EA]/50 px-3 py-1.5 text-base font-medium text-[#1E1E40] placeholder:font-normal placeholder:text-[#1E1E40]/45 focus:border-[#E95D13] focus:bg-white focus:outline-none sm:text-sm"
           />
           <input
             type="text"
@@ -166,14 +166,14 @@ export function SearchAdvancedPanel({
                 maxAreaM2: parseOptionalNumber(e.target.value),
               })
             }
-            className="w-full rounded-lg border border-[#1F1810]/15 bg-[#FAF7F1]/50 px-3 py-1.5 text-base font-medium text-[#1F1810] placeholder:font-normal placeholder:text-[#1F1810]/45 focus:border-[#7C4A06] focus:bg-white focus:outline-none sm:text-sm"
+            className="w-full rounded-lg border border-[#1E1E40]/15 bg-[#F6F2EA]/50 px-3 py-1.5 text-base font-medium text-[#1E1E40] placeholder:font-normal placeholder:text-[#1E1E40]/45 focus:border-[#E95D13] focus:bg-white focus:outline-none sm:text-sm"
           />
         </div>
       </div>
 
       {furnishedStatuses.length > 0 && (
         <div className="lg:col-span-2">
-          <span className="mb-1.5 block text-[11px] font-bold tracking-[0.12em] text-[#1F1810]/60 uppercase">
+          <span className="mb-1.5 block text-[11px] font-bold tracking-[0.12em] text-[#1E1E40]/60 uppercase">
             Mobília
           </span>
           <div className="flex flex-wrap gap-1.5">
@@ -183,8 +183,8 @@ export function SearchAdvancedPanel({
               onClick={() => onChangeCriteria({ furnishedStatus: '' })}
               className={`min-h-9 cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
                 !criteria.furnishedStatus
-                  ? 'bg-[#7C4A06] text-white'
-                  : 'bg-[#FAF7F1] text-[#1F1810] ring-1 ring-[#1F1810]/10 hover:bg-[#F1EBE0]'
+                  ? 'bg-[#E95D13] text-white'
+                  : 'bg-[#F6F2EA] text-[#1E1E40] ring-1 ring-[#1E1E40]/10 hover:bg-[#E9E1D3]'
               }`}
             >
               Qualquer
@@ -199,8 +199,8 @@ export function SearchAdvancedPanel({
                   onClick={() => onChangeCriteria({ furnishedStatus: status })}
                   className={`min-h-9 cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
                     isSelected
-                      ? 'bg-[#7C4A06] text-white'
-                      : 'bg-[#FAF7F1] text-[#1F1810] ring-1 ring-[#1F1810]/10 hover:bg-[#F1EBE0]'
+                      ? 'bg-[#E95D13] text-white'
+                      : 'bg-[#F6F2EA] text-[#1E1E40] ring-1 ring-[#1E1E40]/10 hover:bg-[#E9E1D3]'
                   }`}
                 >
                   {status}
@@ -214,7 +214,7 @@ export function SearchAdvancedPanel({
       <div>
         <label
           htmlFor="hero-code"
-          className="mb-1.5 block text-[11px] font-bold tracking-[0.12em] text-[#1F1810]/60 uppercase"
+          className="mb-1.5 block text-[11px] font-bold tracking-[0.12em] text-[#1E1E40]/60 uppercase"
         >
           Código do imóvel
         </label>
@@ -225,7 +225,7 @@ export function SearchAdvancedPanel({
           placeholder="Ex.: KL-101"
           value={criteria.code ?? ''}
           onChange={(e) => onChangeCriteria({ code: e.target.value })}
-          className="w-full rounded-lg border border-[#1F1810]/15 bg-[#FAF7F1]/50 px-3 py-1.5 text-base font-medium text-[#1F1810] placeholder:font-normal placeholder:text-[#1F1810]/45 focus:border-[#7C4A06] focus:bg-white focus:outline-none sm:text-sm"
+          className="w-full rounded-lg border border-[#1E1E40]/15 bg-[#F6F2EA]/50 px-3 py-1.5 text-base font-medium text-[#1E1E40] placeholder:font-normal placeholder:text-[#1E1E40]/45 focus:border-[#E95D13] focus:bg-white focus:outline-none sm:text-sm"
         />
       </div>
     </div>
@@ -235,11 +235,11 @@ export function SearchAdvancedPanel({
     <div
       className={
         isMobileSheet
-          ? 'flex flex-wrap items-center justify-between gap-3 border-t border-[#1F1810]/10 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]'
-          : 'mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#1F1810]/10 pt-3'
+          ? 'flex flex-wrap items-center justify-between gap-3 border-t border-[#1E1E40]/10 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]'
+          : 'mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#1E1E40]/10 pt-3'
       }
     >
-      <span className="text-xs font-medium text-[#1F1810]/70">
+      <span className="text-xs font-medium text-[#1E1E40]/70">
         {previewCount}{' '}
         {previewCount === 1 ? 'imóvel encontrado' : 'imóveis encontrados'}
       </span>
@@ -248,14 +248,14 @@ export function SearchAdvancedPanel({
         <button
           type="button"
           onClick={onClearAdvanced}
-          className="min-h-10 cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold text-[#1F1810]/70 transition-colors hover:bg-[#FAF7F1] hover:text-[#1F1810]"
+          className="min-h-10 cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold text-[#1E1E40]/70 transition-colors hover:bg-[#F6F2EA] hover:text-[#1E1E40]"
         >
           Limpar mais filtros
         </button>
         <button
           type="button"
           onClick={onApply}
-          className="min-h-10 cursor-pointer rounded-xl bg-[#7C4A06] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#5E3804]"
+          className="min-h-10 cursor-pointer rounded-xl bg-[#E95D13] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#CF4F0D]"
         >
           Aplicar filtros
         </button>
@@ -269,17 +269,17 @@ export function SearchAdvancedPanel({
         role="dialog"
         aria-modal="true"
         aria-label="Mais filtros"
-        className="flex max-h-[88dvh] w-full flex-col rounded-t-2xl bg-white text-[#1F1810] shadow-2xl"
+        className="flex max-h-[88dvh] w-full flex-col rounded-t-2xl bg-white text-[#1E1E40] shadow-2xl"
       >
-        <div className="flex items-center justify-between border-b border-[#1F1810]/10 px-4 py-3">
-          <h2 className="text-base font-semibold text-[#1F1810]">
+        <div className="flex items-center justify-between border-b border-[#1E1E40]/10 px-4 py-3">
+          <h2 className="text-base font-semibold text-[#1E1E40]">
             Mais filtros
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Fechar mais filtros"
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[#1F1810]/70 transition-colors hover:bg-[#FAF7F1] hover:text-[#1F1810]"
+            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[#1E1E40]/70 transition-colors hover:bg-[#F6F2EA] hover:text-[#1E1E40]"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -293,7 +293,7 @@ export function SearchAdvancedPanel({
   }
 
   return (
-    <div className="max-h-[75vh] overflow-y-auto rounded-b-2xl border border-t-0 border-[#1F1810]/10 bg-white p-4 pt-8 text-[#1F1810] shadow-2xl shadow-[#1A140C]/25">
+    <div className="max-h-[75vh] overflow-y-auto rounded-b-2xl border border-t-0 border-[#1E1E40]/10 bg-white p-4 pt-8 text-[#1E1E40] shadow-2xl shadow-[#131741]/25">
       {fieldsGrid}
       {footerActions}
     </div>

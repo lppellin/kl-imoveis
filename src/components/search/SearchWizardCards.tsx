@@ -77,7 +77,7 @@ export function SearchWizardCards({
     return (
       <div className="p-2 sm:p-3">
         <div className="mb-3 flex items-center justify-between gap-2 px-1">
-          <span className="text-[11px] font-bold tracking-[0.16em] text-[#7C4A06] uppercase">
+          <span className="text-[11px] font-bold tracking-[0.16em] text-[#E95D13] uppercase">
             Passo 1 de 3 · O que você procura?
           </span>
         </div>
@@ -90,24 +90,24 @@ export function SearchWizardCards({
                 key={label}
                 type="button"
                 onClick={() => onSelectPurpose(value)}
-                className="group flex cursor-pointer items-center gap-4 rounded-2xl border border-[#1F1810]/10 bg-[#FAF7F1]/70 p-4 text-left transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#7C4A06]/50 hover:bg-white hover:shadow-md active:scale-[0.98]"
+                className="group flex cursor-pointer items-center gap-4 rounded-2xl border border-[#1E1E40]/10 bg-[#F6F2EA]/70 p-4 text-left transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#E95D13]/50 hover:bg-white hover:shadow-md active:scale-[0.98]"
               >
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#F1EBE0] text-[#7C4A06] transition-colors group-hover:bg-[#7C4A06] group-hover:text-white">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#E9E1D3] text-[#E95D13] transition-colors group-hover:bg-[#E95D13] group-hover:text-white">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-base font-semibold text-[#1F1810]">
+                  <span className="block text-base font-semibold text-[#1E1E40]">
                     {label}
                   </span>
-                  <span className="mt-0.5 block text-xs text-[#1F1810]/65">
+                  <span className="mt-0.5 block text-xs text-[#1E1E40]/65">
                     {subtitle}
                   </span>
-                  <span className="mt-1.5 inline-block text-xs font-semibold text-[#7C4A06]">
+                  <span className="mt-1.5 inline-block text-xs font-semibold text-[#E95D13]">
                     {formatPropertyCount(count)}
                   </span>
                 </span>
                 <ArrowRight
-                  className="h-4 w-4 shrink-0 text-[#1F1810]/35 transition-transform group-hover:translate-x-0.5 group-hover:text-[#7C4A06]"
+                  className="h-4 w-4 shrink-0 text-[#1E1E40]/35 transition-transform group-hover:translate-x-0.5 group-hover:text-[#E95D13]"
                   aria-hidden="true"
                 />
               </button>
@@ -135,12 +135,12 @@ export function SearchWizardCards({
           <button
             type="button"
             onClick={onBackToPurpose}
-            className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-[#1F1810]/70 transition-colors hover:bg-[#FAF7F1] hover:text-[#1F1810]"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-[#1E1E40]/70 transition-colors hover:bg-[#F6F2EA] hover:text-[#1E1E40]"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Voltar
           </button>
-          <span className="text-[11px] font-bold tracking-[0.16em] text-[#7C4A06] uppercase">
+          <span className="text-[11px] font-bold tracking-[0.16em] text-[#E95D13] uppercase">
             Passo 2 de 3 · {purposeTitle} · Tipo de imóvel
           </span>
         </div>
@@ -154,16 +154,16 @@ export function SearchWizardCards({
               key={label}
               type="button"
               onClick={() => onSelectType(value)}
-              className="group flex cursor-pointer flex-col items-start gap-3 rounded-2xl border border-[#1F1810]/10 bg-white p-3.5 text-left transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#7C4A06]/50 hover:bg-[#FAF7F1]/70 hover:shadow-md active:scale-[0.98] sm:p-4"
+              className="group flex cursor-pointer flex-col items-start gap-3 rounded-2xl border border-[#1E1E40]/10 bg-white p-3.5 text-left transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#E95D13]/50 hover:bg-[#F6F2EA]/70 hover:shadow-md active:scale-[0.98] sm:p-4"
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F1EBE0] text-[#7C4A06] transition-colors group-hover:bg-[#7C4A06] group-hover:text-white">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E9E1D3] text-[#E95D13] transition-colors group-hover:bg-[#E95D13] group-hover:text-white">
                 <Icon className="h-4 w-4" aria-hidden="true" />
               </span>
               <span>
-                <span className="block text-[15px] font-semibold text-[#1F1810] sm:text-base">
+                <span className="block text-[15px] font-semibold text-[#1E1E40] sm:text-base">
                   {label}
                 </span>
-                <span className="mt-0.5 block text-xs text-[#1F1810]/60">
+                <span className="mt-0.5 block text-xs text-[#1E1E40]/60">
                   {formatPropertyCount(count)}
                 </span>
               </span>

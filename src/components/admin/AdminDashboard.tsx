@@ -303,11 +303,17 @@ export function AdminDashboard({
   }
 
   return (
-    <div className="min-h-dvh bg-[#FAF7F1]">
-      <header className="sticky top-0 z-30 border-b border-[#1F1810]/10 bg-white/95 backdrop-blur">
+    <div className="min-h-dvh bg-[#F6F2EA]">
+      <header className="sticky top-0 z-30 border-b border-[#1E1E40]/10 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6 sm:py-4">
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-            <h1 className="text-lg font-semibold text-neutral-900 sm:text-xl">
+            <img
+              src="/logo-kelwim.png"
+              alt="Kelwim Longo Corretor de Imóveis — CRECI 63221"
+              className="h-8 w-auto object-contain"
+            />
+            <span className="hidden h-5 w-px bg-[#1E1E40]/15 sm:inline-block" aria-hidden="true" />
+            <h1 className="font-display text-lg font-semibold text-[#1E1E40] sm:text-xl">
               Painel Admin
             </h1>
             <span
@@ -387,7 +393,7 @@ export function AdminDashboard({
                   setCurrentPage(1)
                 }}
                 placeholder="Buscar por código, título, bairro ou cidade..."
-                className="w-full rounded-lg border border-neutral-300 py-2.5 pr-3 pl-9 text-base text-neutral-900 outline-none transition focus:border-[#7C4A06] focus:ring-2 focus:ring-[#7C4A06]/20 sm:py-2 sm:text-sm"
+                className="w-full rounded-lg border border-neutral-300 py-2.5 pr-3 pl-9 text-base text-neutral-900 outline-none transition focus:border-[#E95D13] focus:ring-2 focus:ring-[#E95D13]/20 sm:py-2 sm:text-sm"
               />
             </div>
 
@@ -399,7 +405,7 @@ export function AdminDashboard({
               <button
                 type="button"
                 onClick={() => setModalState({ open: true, property: null })}
-                className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-[#7C4A06] px-4 py-2 text-sm font-medium text-white transition-all duration-200 hover:bg-[#5E3804] active:scale-[0.98]"
+                className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-[#E95D13] px-4 py-2 text-sm font-medium text-white transition-all duration-200 hover:bg-[#CF4F0D] active:scale-[0.98]"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 Novo imóvel
@@ -426,7 +432,7 @@ export function AdminDashboard({
                     }}
                     className={`min-h-9 cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                       isSelected
-                        ? 'bg-[#7C4A06] text-white'
+                        ? 'bg-[#E95D13] text-white'
                         : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
                     }`}
                   >
@@ -441,7 +447,7 @@ export function AdminDashboard({
                 aria-label="Ordenar imóveis"
                 value={mobileSortValue}
                 onChange={(e) => handleMobileSortChange(e.target.value)}
-                className="min-h-10 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-base font-medium text-neutral-800 outline-none focus:border-[#7C4A06] focus:ring-2 focus:ring-[#7C4A06]/20"
+                className="min-h-10 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-base font-medium text-neutral-800 outline-none focus:border-[#E95D13] focus:ring-2 focus:ring-[#E95D13]/20"
               >
                 {MOBILE_SORT_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -554,7 +560,7 @@ export function AdminDashboard({
                           {property.neighborhood} - {property.city}/
                           {property.state}
                         </p>
-                        <p className="mt-1.5 text-base font-semibold text-[#7C4A06]">
+                        <p className="mt-1.5 text-base font-semibold text-[#E95D13]">
                           {formatPrice(property.price)}
                         </p>
                       </div>
@@ -632,13 +638,13 @@ export function AdminDashboard({
                               onClick={() => handleToggleSort(key)}
                               aria-label={`Ordenar por ${label}`}
                               className={`inline-flex items-center gap-1.5 uppercase transition hover:text-neutral-900 ${
-                                isActive ? 'text-[#7C4A06]' : 'text-neutral-600'
+                                isActive ? 'text-[#E95D13]' : 'text-neutral-600'
                               }`}
                             >
                               <span>{label}</span>
                               <SortIcon
                                 className={`h-3.5 w-3.5 ${
-                                  isActive ? 'text-[#7C4A06]' : 'text-neutral-400'
+                                  isActive ? 'text-[#E95D13]' : 'text-neutral-400'
                                 }`}
                                 aria-hidden="true"
                               />
@@ -813,7 +819,7 @@ export function AdminDashboard({
                             onClick={() => setCurrentPage(page)}
                             className={`min-w-8 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
                               page === safePage
-                                ? 'border-[#7C4A06] bg-[#7C4A06] text-white'
+                                ? 'border-[#E95D13] bg-[#E95D13] text-white'
                                 : 'border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-100'
                             }`}
                           >

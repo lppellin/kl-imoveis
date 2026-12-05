@@ -145,7 +145,7 @@ describe('PropertyCard', () => {
     const saleImageChip = saleChips.find((el) =>
       el.className.includes('rounded-full'),
     )
-    expect(saleImageChip).toHaveClass('text-[#7C4A06]')
+    expect(saleImageChip).toHaveClass('text-[#E95D13]')
 
     rerender(
       <PropertyCard property={{ ...mockProperty, purpose: 'Aluguel' }} />,
@@ -155,6 +155,6 @@ describe('PropertyCard', () => {
     const rentImageChip = rentChips.find((el) =>
       el.className.includes('rounded-full'),
     )
-    expect(rentImageChip).toHaveClass('text-[#2E5A4E]')
+    expect(rentImageChip).toHaveClass('text-[#1E1E40]')
   })
 })

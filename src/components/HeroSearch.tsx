@@ -312,7 +312,7 @@ export function HeroSearch({
 
   return (
     <section
-      className={`relative z-30 bg-[#1A140C] ${
+      className={`relative z-30 bg-[#131741] ${
         compact ? '' : 'min-h-[560px] sm:min-h-[640px] lg:min-h-[700px]'
       }`}
     >
@@ -325,7 +325,7 @@ export function HeroSearch({
           transition={{ duration: 0.9, ease: EDITORIAL_EASE }}
           className="h-full w-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#1A140C]/80 via-[#1A140C]/55 to-[#1A140C]/75" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#131741]/80 via-[#131741]/55 to-[#131741]/75" />
       </div>
 
       <div
@@ -342,7 +342,7 @@ export function HeroSearch({
               className="mb-5 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-medium tracking-wide text-white/95 backdrop-blur"
             >
               <BadgeCheck
-                className="h-3.5 w-3.5 text-[#E8C98A]"
+                className="h-3.5 w-3.5 text-[#E95D13]"
                 aria-hidden="true"
               />
               CRECI ativo · Atendimento humano
@@ -356,7 +356,7 @@ export function HeroSearch({
             >
               O imóvel ideal,
               <br />
-              <span className="text-[#E8C98A]">sem complicação.</span>
+              <span className="text-[#E95D13]">sem complicação.</span>
             </m.h1>
             <m.p
               initial={{ opacity: 0, y: 16 }}
@@ -379,10 +379,10 @@ export function HeroSearch({
         >
           <div
             data-testid="search-bar-card"
-            className={`relative z-20 w-full rounded-2xl bg-white p-2.5 text-[#1F1810] transition-shadow duration-300 ease-out sm:p-3 ${
+            className={`relative z-20 w-full rounded-2xl bg-white p-2.5 text-[#1E1E40] transition-shadow duration-300 ease-out sm:p-3 ${
               renderedAdvanced
                 ? 'shadow-[0_8px_18px_-6px_rgba(26,20,12,0.2)]'
-                : 'shadow-2xl shadow-[#1A140C]/35'
+                : 'shadow-2xl shadow-[#131741]/35'
             }`}
           >
             {isMobileCollapsed ? (
@@ -396,22 +396,22 @@ export function HeroSearch({
                   type="button"
                   aria-expanded={false}
                   onClick={() => setMobileSearchOpen(true)}
-                  className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm font-semibold text-[#1F1810] transition-colors hover:bg-[#FAF7F1] active:scale-[0.99]"
+                  className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm font-semibold text-[#1E1E40] transition-colors hover:bg-[#F6F2EA] active:scale-[0.99]"
                 >
                   <span className="flex items-center gap-2">
                     <SlidersHorizontal
-                      className="h-4 w-4 text-[#7C4A06]"
+                      className="h-4 w-4 text-[#E95D13]"
                       aria-hidden="true"
                     />
                     <span>Buscar ou filtrar imóveis</span>
                     {totalActiveFilterCount > 0 && (
-                      <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#7C4A06] px-1.5 text-[11px] font-bold text-white">
+                      <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#E95D13] px-1.5 text-[11px] font-bold text-white">
                         {totalActiveFilterCount}
                       </span>
                     )}
                   </span>
                   <ChevronDown
-                    className="h-4 w-4 shrink-0 text-[#1F1810]/60"
+                    className="h-4 w-4 shrink-0 text-[#1E1E40]/60"
                     aria-hidden="true"
                   />
                 </button>
@@ -449,7 +449,7 @@ export function HeroSearch({
                       <button
                         type="button"
                         onClick={handleClearFilters}
-                        className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-[#7C4A06] transition-colors hover:bg-[#FAF7F1] hover:text-[#5E3804]"
+                        className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-[#E95D13] transition-colors hover:bg-[#F6F2EA] hover:text-[#CF4F0D]"
                       >
                         <RotateCcw className="h-3 w-3" aria-hidden="true" />
                         Limpar filtros
@@ -461,7 +461,7 @@ export function HeroSearch({
                         setShowAdvanced(false)
                         setMobileSearchOpen(false)
                       }}
-                      className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-[#7C4A06] transition-colors hover:bg-[#FAF7F1]"
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-[#E95D13] transition-colors hover:bg-[#F6F2EA]"
                     >
                       Ocultar filtros
                     </button>

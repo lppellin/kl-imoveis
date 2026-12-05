@@ -429,7 +429,7 @@ describe('App Home Page & Navigation', () => {
       screen.getByRole('link', { name: 'Entrar em contato' }),
     ).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('link', { name: /Kelwim\s*Imóveis/i }))
+    fireEvent.click(screen.getByRole('link', { name: /Kelwim Longo Imóveis/i }))
     expect(window.location.pathname).toBe('/')
     expect(
       screen.getByRole('heading', { name: 'Imóveis em destaque' }),

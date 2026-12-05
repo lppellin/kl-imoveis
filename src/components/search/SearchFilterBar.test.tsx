@@ -19,7 +19,7 @@ describe('SearchFilterBar', () => {
 
     render(
       <SearchFilterBar
-        criteria={{ purpose: 'Venda', type: 'Casa' }}
+        criteria={{ purpose: 'Venda', types: ['Casa'] }}
         options={mockOptions}
         compact={false}
         showAdvanced={false}
@@ -78,7 +78,7 @@ describe('SearchFilterBar', () => {
 
     const { rerender } = render(
       <SearchFilterBar
-        criteria={{ purpose: 'Venda', type: 'Casa' }}
+        criteria={{ purpose: 'Venda', types: ['Casa', 'Terreno'] }}
         options={mockOptions}
         compact={false}
         showAdvanced={false}
@@ -96,7 +96,7 @@ describe('SearchFilterBar', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Comprar' }))
     expect(onEditStep).toHaveBeenCalledWith(1)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Casa' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Casas, Terrenos' }))
     expect(onEditStep).toHaveBeenCalledWith(2)
 
     fireEvent.click(screen.getByRole('button', { name: 'Voltar' }))
@@ -120,7 +120,7 @@ describe('SearchFilterBar', () => {
 
     rerender(
       <SearchFilterBar
-        criteria={{ purpose: 'Venda', type: 'Casa', maxPrice: 1000000 }}
+        criteria={{ purpose: 'Venda', types: ['Casa'], maxPrice: 1000000 }}
         options={mockOptions}
         compact={true}
         showAdvanced={false}
@@ -171,7 +171,7 @@ describe('SearchFilterBar', () => {
 
     rerender(
       <SearchFilterBar
-        criteria={{ purpose: '', type: '' }}
+        criteria={{ purpose: '', types: [] }}
         options={mockOptions}
         compact={true}
         showAdvanced={false}
@@ -224,7 +224,7 @@ describe('SearchFilterBar', () => {
     const onEditStep = vi.fn()
     render(
       <SearchFilterBar
-        criteria={{ purpose: '', type: '' }}
+        criteria={{ purpose: '', types: [] }}
         options={mockOptions}
         compact={false}
         showAdvanced={false}
@@ -244,7 +244,7 @@ describe('SearchFilterBar', () => {
     render(
       <div>
         <SearchFilterBar
-          criteria={{ purpose: 'Venda', type: 'Casa' }}
+          criteria={{ purpose: 'Venda', types: ['Casa'] }}
           options={mockOptions}
           compact={true}
           showAdvanced={false}
@@ -418,7 +418,7 @@ describe('SearchAdvancedPanel', () => {
 
     const { rerender } = render(
       <SearchAdvancedPanel
-        criteria={{ purpose: 'Venda', type: 'Casa' }}
+        criteria={{ purpose: 'Venda', types: ['Casa'] }}
         furnishedStatuses={mockOptions.furnishedStatuses}
         previewCount={3}
         onChangeCriteria={onChangeCriteria}
@@ -446,7 +446,15 @@ describe('SearchAdvancedPanel', () => {
     )
 
     fireEvent.click(screen.getByRole('button', { name: 'Cobertura' }))
-    expect(onChangeCriteria).toHaveBeenCalledWith({ type: 'Cobertura' })
+    expect(onChangeCriteria).toHaveBeenCalledWith({
+      types: ['Casa', 'Cobertura'],
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Casa' }))
+    expect(onChangeCriteria).toHaveBeenCalledWith({ types: [] })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Todos' }))
+    expect(onChangeCriteria).toHaveBeenCalledWith({ types: [] })
 
     fireEvent.click(screen.getByRole('button', { name: '3+ quartos' }))
     expect(onChangeCriteria).toHaveBeenCalledWith({ minBedrooms: 3 })
@@ -468,7 +476,7 @@ describe('SearchAdvancedPanel', () => {
       <SearchAdvancedPanel
         criteria={{
           purpose: 'Venda',
-          type: 'Cobertura',
+          types: ['Cobertura'],
           minBedrooms: 3,
           furnishedStatus: 'Mobiliado',
         }}

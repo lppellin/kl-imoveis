@@ -18,8 +18,9 @@ describe('HeroSearch', () => {
     // Step 1: choose Comprar or Alugar
     fireEvent.click(screen.getByRole('button', { name: /Alugar/i }))
 
-    // Step 2: choose Casa, Apartamento, Terreno
+    // Step 2: choose Casa, Apartamento, Terreno and click Avançar
     fireEvent.click(screen.getByRole('button', { name: /Apartamentos/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Avançar/i }))
 
     // Step 3: City, optional Neighborhood, Price, and Mais filtros
     fireEvent.click(screen.getByRole('button', { name: 'Cidade' }))
@@ -48,7 +49,7 @@ describe('HeroSearch', () => {
     expect(onSearch).toHaveBeenLastCalledWith(
       expect.objectContaining({
         purpose: 'Aluguel',
-        type: 'Apartamento',
+        types: ['Apartamento'],
         cities: ['Itapema'],
         neighborhoods: ['Meia Praia'],
         maxPrice: 5000,
@@ -58,12 +59,12 @@ describe('HeroSearch', () => {
     )
   })
 
-  it('skips step 2 when clicking Ver todos in step 1 and advances to step 3 when clicking Ver todos in step 2', () => {
+  it('skips step 2 when clicking Todos in step 1 and advances to step 3 when clicking Todos in step 2', () => {
     const onSearch = vi.fn()
     render(<HeroSearch properties={MOCK_PROPERTIES} onSearch={onSearch} />)
 
-    // Step 1 -> Ver todos skips step 2 and goes directly to step 3
-    fireEvent.click(screen.getByRole('button', { name: /Ver todos/i }))
+    // Step 1 -> Todos skips step 2 and goes directly to step 3
+    fireEvent.click(screen.getByRole('button', { name: /^Todos/i }))
 
     expect(onSearch).not.toHaveBeenCalled()
     expect(screen.getByText(/Passo 3 de 3/i)).toBeInTheDocument()
@@ -79,9 +80,9 @@ describe('HeroSearch', () => {
     fireEvent.click(screen.getByRole('button', { name: /Voltar/i }))
     expect(screen.getByText(/Passo 1 de 3/i)).toBeInTheDocument()
 
-    // Step 1 -> Comprar -> Step 2 -> Ver todos goes to step 3 with Todos os tipos
+    // Step 1 -> Comprar -> Step 2 -> Todos goes to step 3 with Todos os tipos
     fireEvent.click(screen.getByRole('button', { name: /Comprar/i }))
-    fireEvent.click(screen.getByRole('button', { name: /Ver todos/i }))
+    fireEvent.click(screen.getByRole('button', { name: /^Todos/i }))
 
     expect(onSearch).not.toHaveBeenCalled()
     expect(screen.getByRole('button', { name: 'Comprar' })).toBeInTheDocument()
@@ -92,7 +93,45 @@ describe('HeroSearch', () => {
     fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
     expect(onSearch).toHaveBeenCalledWith({
       purpose: 'Venda',
-      type: '',
+      types: [],
+    })
+  })
+
+  it('allows selecting multiple property types in step 2, updates Todos to Avançar, and preserves selection when going back', () => {
+    const onSearch = vi.fn()
+    render(<HeroSearch properties={MOCK_PROPERTIES} onSearch={onSearch} />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Comprar/i }))
+    expect(screen.getByRole('button', { name: /^Todos/i })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /Casas/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Terrenos/i }))
+
+    expect(
+      screen.queryByRole('button', { name: /^Todos/i }),
+    ).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Avançar/i }))
+
+    expect(screen.getByText(/Passo 3 de 3/i)).toBeInTheDocument()
+    const typeChip = screen.getByRole('button', { name: 'Casas, Terrenos' })
+    expect(typeChip).toBeInTheDocument()
+
+    // Returning to step 2 keeps previous multi-type selection
+    fireEvent.click(typeChip)
+    expect(screen.getByRole('button', { name: /Casas/i })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.getByRole('button', { name: /Terrenos/i })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    fireEvent.click(screen.getByRole('button', { name: /Avançar/i }))
+
+    fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
+    expect(onSearch).toHaveBeenCalledWith({
+      purpose: 'Venda',
+      types: ['Casa', 'Terreno'],
     })
   })
 
@@ -213,6 +252,7 @@ describe('HeroSearch', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Alugar/i }))
     fireEvent.click(screen.getByRole('button', { name: /Apartamentos/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Avançar/i }))
     fireEvent.change(screen.getByLabelText('Preço mínimo'), {
       target: { value: '2000' },
     })
@@ -266,6 +306,7 @@ describe('HeroSearch', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Comprar/i }))
     fireEvent.click(screen.getByRole('button', { name: /Casas/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Avançar/i }))
 
     fireEvent.click(screen.getByRole('button', { name: 'Cidade' }))
     fireEvent.click(
@@ -290,6 +331,7 @@ describe('HeroSearch', () => {
     fireEvent.click(screen.getByRole('button', { name: /Mais filtros/i }))
     expect(screen.getByText('1 imóvel encontrado')).toBeInTheDocument()
 
+    fireEvent.click(screen.getByRole('button', { name: 'Casa' }))
     fireEvent.click(screen.getByRole('button', { name: 'Apartamento' }))
 
     expect(screen.getByRole('button', { name: 'Cidade' })).toHaveTextContent(
@@ -304,7 +346,7 @@ describe('HeroSearch', () => {
     expect(onSearch).toHaveBeenLastCalledWith(
       expect.objectContaining({
         purpose: 'Venda',
-        type: 'Apartamento',
+        types: ['Apartamento'],
         cities: [],
         neighborhoods: [],
       }),

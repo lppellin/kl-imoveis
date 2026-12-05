@@ -9,6 +9,7 @@ import {
 import { useState, type FormEvent } from 'react'
 import type { PropertyPurpose, SearchCriteria } from '../../types/property'
 import {
+  PROPERTY_TYPE_PLURAL_LABELS,
   hasAnySearchCriteria,
   parseOptionalNumber,
   type CatalogSearchOptions,
@@ -78,7 +79,13 @@ export function SearchFilterBar({
         ? 'Alugar'
         : 'Comprar ou Alugar'
 
-  const typeLabel = criteria.type || 'Todos os tipos'
+  const selectedTypes = criteria.types ?? []
+  const typeLabel =
+    selectedTypes.length > 0
+      ? selectedTypes
+          .map((type) => PROPERTY_TYPE_PLURAL_LABELS[type])
+          .join(', ')
+      : 'Todos os tipos'
   const presets =
     criteria.purpose === 'Venda'
       ? SALE_PRESETS

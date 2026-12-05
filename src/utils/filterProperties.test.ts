@@ -76,10 +76,15 @@ describe('filterProperties', () => {
     expect(result[0].code).toBe('KL-102')
   })
 
-  it('filters by property type', () => {
-    const result = filterProperties(sampleProperties, { type: 'Casa' })
-    expect(result).toHaveLength(1)
-    expect(result[0].code).toBe('KL-101')
+  it('filters by single or multiple property types', () => {
+    const single = filterProperties(sampleProperties, { types: ['Casa'] })
+    expect(single).toHaveLength(1)
+    expect(single[0].code).toBe('KL-101')
+
+    const multi = filterProperties(sampleProperties, {
+      types: ['Casa', 'Cobertura'],
+    })
+    expect(multi.map((p) => p.code)).toEqual(['KL-101', 'KL-103'])
   })
 
   it('filters by city or neighborhood case-insensitively', () => {
@@ -142,7 +147,7 @@ describe('getCatalogSearchOptions', () => {
     const options = getCatalogSearchOptions(
       sampleProperties,
       'Venda',
-      '',
+      [],
       ['Balneário Camboriú'],
     )
 
@@ -161,10 +166,19 @@ describe('getCatalogSearchOptions', () => {
       'Sem mobília',
     ])
 
+    const multiTypeOptions = getCatalogSearchOptions(
+      sampleProperties,
+      '',
+      ['Casa', 'Apartamento'],
+      [],
+    )
+    expect(multiTypeOptions.cities).toEqual(['Balneário Camboriú', 'Itajaí'])
+    expect(multiTypeOptions.neighborhoods).toEqual(['Centro', 'Praia Brava'])
+
     const multiCityOptions = getCatalogSearchOptions(
       sampleProperties,
       '',
-      '',
+      [],
       ['Balneário Camboriú', 'Itajaí'],
     )
     expect(multiCityOptions.neighborhoods).toEqual([
@@ -178,7 +192,7 @@ describe('getCatalogSearchOptions', () => {
     const options = getCatalogSearchOptions(
       sampleProperties,
       'Aluguel',
-      'Terreno',
+      ['Terreno'],
       [],
     )
     expect(options.cities).toEqual(['Balneário Camboriú', 'Itajaí'])

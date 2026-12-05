@@ -6,6 +6,13 @@ import type {
   SearchCriteria,
 } from '../types/property'
 
+export const PROPERTY_TYPE_PLURAL_LABELS: Record<PropertyType, string> = {
+  Casa: 'Casas',
+  Apartamento: 'Apartamentos',
+  Cobertura: 'Coberturas',
+  Terreno: 'Terrenos',
+}
+
 export interface CatalogSearchOptions {
   purposeCounts: Record<PropertyPurpose, number>
   typeCounts: Record<PropertyType, number>
@@ -57,6 +64,7 @@ export function filterProperties(
     )
   }
 
+  const selectedTypes = new Set(criteria.types ?? [])
   const selectedCities = normalizeList(criteria.cities)
   const selectedNeighborhoods = normalizeList(criteria.neighborhoods)
   const normalizedLocation = criteria.locationQuery?.trim().toLowerCase()
@@ -66,7 +74,7 @@ export function filterProperties(
     if (criteria.purpose && property.purpose !== criteria.purpose) {
       return false
     }
-    if (criteria.type && property.type !== criteria.type) {
+    if (selectedTypes.size > 0 && !selectedTypes.has(property.type)) {
       return false
     }
     if (
@@ -161,7 +169,7 @@ export function filterProperties(
 export function getCatalogSearchOptions(
   properties: Property[],
   purpose?: PropertyPurpose | '',
-  type?: PropertyType | '',
+  types?: PropertyType[],
   cities?: string[],
 ): CatalogSearchOptions {
   const purposeCounts: Record<PropertyPurpose, number> = {
@@ -182,9 +190,10 @@ export function getCatalogSearchOptions(
     }
   }
 
+  const selectedTypes = new Set(types ?? [])
   const scoped = properties.filter((property) => {
     if (purpose && property.purpose !== purpose) return false
-    if (type && property.type !== type) return false
+    if (selectedTypes.size > 0 && !selectedTypes.has(property.type)) return false
     return true
   })
   const locationPool = scoped.length > 0 ? scoped : properties
@@ -242,7 +251,7 @@ export function countActiveAdvancedFilters(criteria: SearchCriteria): number {
 export function hasAnySearchCriteria(criteria: SearchCriteria): boolean {
   return Boolean(
     criteria.purpose ||
-      criteria.type ||
+      (criteria.types && criteria.types.length > 0) ||
       criteria.cities?.some((city) => city.trim()) ||
       criteria.neighborhoods?.some((neighborhood) => neighborhood.trim()) ||
       criteria.locationQuery?.trim() ||

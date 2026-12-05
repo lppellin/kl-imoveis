@@ -132,10 +132,10 @@ export function HeroSearch({
       getCatalogSearchOptions(
         properties,
         draft.purpose,
-        draft.type,
+        draft.types,
         draft.cities,
       ),
-    [properties, draft.purpose, draft.type, draft.cities],
+    [properties, draft.purpose, draft.types, draft.cities],
   )
 
   if (properties.length > 0) {
@@ -180,7 +180,7 @@ export function HeroSearch({
   const totalActiveFilterCount = useMemo(() => {
     let count = activeAdvancedCount
     if (draft.purpose) count += 1
-    if (draft.type) count += 1
+    if (draft.types && draft.types.length > 0) count += 1
     if (draft.cities && draft.cities.length > 0) count += 1
     if (draft.neighborhoods && draft.neighborhoods.length > 0) count += 1
     if (draft.minPrice || draft.maxPrice) count += 1
@@ -205,8 +205,19 @@ export function HeroSearch({
     setStep(purpose ? 2 : 3)
   }
 
-  const handleSelectType = (type: PropertyType | '') => {
-    updateDraft({ type })
+  const handleToggleType = (type: PropertyType) => {
+    setDraft((prev) => {
+      const current = prev.types ?? []
+      const exists = current.includes(type)
+      return {
+        ...prev,
+        types: exists ? current.filter((t) => t !== type) : [...current, type],
+      }
+    })
+  }
+
+  const handleContinueTypes = () => {
+    setDraft((prev) => ({ ...prev, types: prev.types ?? [] }))
     setStep(3)
   }
 
@@ -491,10 +502,12 @@ export function HeroSearch({
                 <SearchWizardCards
                   step={step}
                   selectedPurpose={draft.purpose ?? ''}
+                  selectedTypes={draft.types ?? []}
                   purposeCounts={options.purposeCounts}
                   typeCounts={options.typeCounts}
                   onSelectPurpose={handleSelectPurpose}
-                  onSelectType={handleSelectType}
+                  onToggleType={handleToggleType}
+                  onContinueTypes={handleContinueTypes}
                   onBackToPurpose={() => setStep(1)}
                 />
               </m.div>

@@ -77,6 +77,8 @@ export function SearchAdvancedPanel({
   onClearAdvanced,
   onApply,
 }: SearchAdvancedPanelProps) {
+  const selectedTypes = criteria.types ?? []
+
   const fieldsGrid = (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
       <div>
@@ -85,13 +87,28 @@ export function SearchAdvancedPanel({
         </span>
         <div className="flex flex-wrap gap-1.5">
           {PROPERTY_TYPE_OPTIONS.map((opt) => {
-            const isSelected = (criteria.type ?? '') === opt.value
+            const isSelected =
+              opt.value === ''
+                ? selectedTypes.length === 0
+                : selectedTypes.includes(opt.value)
+            const handleClick = () => {
+              if (opt.value === '') {
+                onChangeCriteria({ types: [] })
+                return
+              }
+              const value = opt.value
+              onChangeCriteria({
+                types: isSelected
+                  ? selectedTypes.filter((t) => t !== value)
+                  : [...selectedTypes, value],
+              })
+            }
             return (
               <button
                 key={opt.label}
                 type="button"
                 aria-pressed={isSelected}
-                onClick={() => onChangeCriteria({ type: opt.value })}
+                onClick={handleClick}
                 className={`min-h-9 cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
                   isSelected
                     ? 'bg-[#E95D13] text-white'

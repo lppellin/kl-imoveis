@@ -76,7 +76,7 @@ interface UploadQueueItem {
 }
 
 const INPUT_CLASS =
-  'w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 outline-none transition focus:border-[#7C4A06] focus:ring-2 focus:ring-[#7C4A06]/20 sm:py-2 sm:text-sm'
+  'w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 outline-none transition focus:border-[#E95D13] focus:ring-2 focus:ring-[#E95D13]/20 sm:py-2 sm:text-sm'
 
 function buildInitialState(property: Property | null): FormState {
   if (!property) {
@@ -438,7 +438,7 @@ export function PropertyFormModal({
             type="button"
             onClick={handleClose}
             aria-label="Fechar modal"
-            className="flex h-10 w-10 items-center justify-center rounded-lg text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-800"
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-neutral-500 transition hover:bg-[#F6F2EA] hover:text-neutral-800"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -836,8 +836,8 @@ export function PropertyFormModal({
                   onDrop={handleDropZoneDrop}
                   className={`rounded-xl border-2 border-dashed p-4 text-center transition ${
                     isDragging
-                      ? 'border-[#7C4A06] bg-[#7C4A06]/5'
-                      : 'border-neutral-300 bg-neutral-50 hover:border-neutral-400'
+                      ? 'border-[#E95D13] bg-[#E95D13]/5'
+                      : 'border-neutral-300 bg-[#F6F2EA] hover:border-neutral-400'
                   }`}
                 >
                   <input
@@ -853,7 +853,7 @@ export function PropertyFormModal({
                     className="flex cursor-pointer flex-col items-center gap-1.5 text-sm text-neutral-700"
                   >
                     <Upload
-                      className="h-5 w-5 text-[#7C4A06]"
+                      className="h-5 w-5 text-[#E95D13]"
                       aria-hidden="true"
                     />
                     <span className="font-medium text-neutral-900">
@@ -881,7 +881,7 @@ export function PropertyFormModal({
                       className={`flex items-center justify-between gap-3 rounded-lg border px-3 py-2 text-xs ${
                         item.status === 'error'
                           ? 'border-red-200 bg-red-50 text-red-700'
-                          : 'border-neutral-200 bg-neutral-50 text-neutral-700'
+                          : 'border-neutral-200 bg-[#F6F2EA] text-neutral-700'
                       }`}
                     >
                       <div className="flex min-w-0 items-center gap-2">
@@ -892,7 +892,7 @@ export function PropertyFormModal({
                           />
                         ) : (
                           <Loader2
-                            className="h-4 w-4 shrink-0 animate-spin text-[#7C4A06]"
+                            className="h-4 w-4 shrink-0 animate-spin text-[#E95D13]"
                             aria-hidden="true"
                           />
                         )}
@@ -942,7 +942,7 @@ export function PropertyFormModal({
                 <button
                   type="button"
                   onClick={handleAddImage}
-                  className="inline-flex min-h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-lg border border-neutral-300 bg-neutral-50 px-3 py-2 text-sm font-medium text-neutral-800 transition hover:bg-neutral-100 sm:w-auto"
+                  className="inline-flex min-h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-lg border border-neutral-300 bg-[#F6F2EA] px-3 py-2 text-sm font-medium text-neutral-800 transition hover:bg-[#F6F2EA] sm:w-auto"
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
                   Adicionar foto
@@ -958,16 +958,16 @@ export function PropertyFormModal({
                   {form.images.map((url, index) => (
                     <li
                       key={`${url}-${index}`}
-                      className="flex items-center gap-2.5 rounded-lg border border-neutral-200 bg-neutral-50 p-2 sm:gap-3"
+                      className="flex items-center gap-2.5 rounded-lg border border-neutral-200 bg-[#F6F2EA] p-2 sm:gap-3"
                     >
                       <img
                         src={url}
                         alt={`Foto ${index + 1}`}
-                        className="h-12 w-16 shrink-0 rounded bg-neutral-200 object-cover"
+                        className="h-12 w-16 shrink-0 rounded bg-[#F6F2EA] object-cover"
                       />
                       <div className="min-w-0 flex-1">
                         {index === 0 && (
-                          <span className="mb-0.5 inline-block rounded bg-[#7C4A06]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#7C4A06] uppercase">
+                          <span className="mb-0.5 inline-block rounded bg-[#E95D13]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#E95D13] uppercase">
                             Capa
                           </span>
                         )}
@@ -981,7 +981,7 @@ export function PropertyFormModal({
                           onClick={() => handleMoveImage(index, -1)}
                           disabled={index === 0}
                           aria-label="Subir foto"
-                          className="flex h-9 w-9 items-center justify-center rounded-lg text-neutral-600 transition hover:bg-neutral-200 disabled:opacity-30"
+                          className="flex h-9 w-9 items-center justify-center rounded-lg text-neutral-600 transition hover:bg-[#F6F2EA] disabled:opacity-30"
                         >
                           <ArrowUp className="h-4 w-4" aria-hidden="true" />
                         </button>
@@ -990,7 +990,7 @@ export function PropertyFormModal({
                           onClick={() => handleMoveImage(index, 1)}
                           disabled={index === form.images.length - 1}
                           aria-label="Descer foto"
-                          className="flex h-9 w-9 items-center justify-center rounded-lg text-neutral-600 transition hover:bg-neutral-200 disabled:opacity-30"
+                          className="flex h-9 w-9 items-center justify-center rounded-lg text-neutral-600 transition hover:bg-[#F6F2EA] disabled:opacity-30"
                         >
                           <ArrowDown className="h-4 w-4" aria-hidden="true" />
                         </button>
@@ -1019,26 +1019,26 @@ export function PropertyFormModal({
                   type="checkbox"
                   checked={form.isHidden}
                   onChange={(e) => updateField('isHidden', e.target.checked)}
-                  className="h-4 w-4 rounded border-neutral-300 accent-[#7C4A06]"
+                  className="h-4 w-4 rounded border-neutral-300 accent-[#E95D13]"
                 />
                 Ocultar da listagem pública
               </label>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5 border-t border-neutral-200 bg-neutral-50 px-4 py-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex sm:items-center sm:justify-end sm:gap-3 sm:px-6 sm:py-4 sm:pb-4">
+          <div className="grid grid-cols-2 gap-2.5 border-t border-neutral-200 bg-[#F6F2EA] px-4 py-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex sm:items-center sm:justify-end sm:gap-3 sm:px-6 sm:py-4 sm:pb-4">
             <button
               type="button"
               onClick={handleClose}
               disabled={submitting}
-              className="min-h-11 rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-700 transition hover:bg-neutral-100 disabled:opacity-50 sm:min-h-0"
+              className="min-h-11 rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-700 transition hover:bg-[#F6F2EA] disabled:opacity-50 sm:min-h-0"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={submitting || isUploading}
-              className="min-h-11 rounded-lg bg-[#7C4A06] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#5E3804] disabled:opacity-60 sm:min-h-0"
+              className="min-h-11 rounded-lg bg-[#E95D13] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#E95D13]/90 disabled:opacity-60 sm:min-h-0"
             >
               {submitting ? 'Salvando...' : 'Salvar imóvel'}
             </button>

@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpDown, ChevronDown } from 'lucide-react'
+import { ArrowRight, ArrowUpDown } from 'lucide-react'
 import * as m from 'motion/react-m'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FeaturedPropertiesCarousel } from './components/FeaturedPropertiesCarousel'
@@ -16,6 +16,7 @@ import {
   PropertyCardSkeletonGrid,
 } from './components/motion/MotionPrimitives'
 import { EDITORIAL_EASE } from './components/motion/motionTokens'
+import { SingleSelect } from './components/search/SearchSelect'
 import { isSupabaseConfigured } from './lib/supabase'
 import {
   FALLBACK_STORAGE_KEY,
@@ -467,12 +468,12 @@ export function App() {
     }
     if (items.length === 0) {
       return (
-        <div className="rounded-2xl border border-[#1F1810]/10 bg-white p-10 text-center shadow-sm">
-          <p className="text-base text-[#1F1810]/75">{emptyMessage}</p>
+        <div className="rounded-2xl border border-[#1E1E40]/10 bg-white p-10 text-center shadow-sm">
+          <p className="text-base text-[#1E1E40]/75">{emptyMessage}</p>
           <button
             type="button"
             onClick={onEmptyAction}
-            className="mt-4 cursor-pointer rounded-xl bg-[#7C4A06] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#5E3804]"
+            className="mt-4 cursor-pointer rounded-xl bg-[#E95D13] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#E95D13]/90"
           >
             {emptyActionLabel}
           </button>
@@ -499,7 +500,7 @@ export function App() {
 
   return (
     <MotionProvider>
-      <div className="flex min-h-dvh flex-col bg-[#FAF7F1] text-[#1F1810]">
+      <div className="flex min-h-dvh flex-col bg-[#F6F2EA] text-[#1E1E40]">
         <Header
           activeRoute={route.view}
           onNavigateHome={navigateToHome}
@@ -519,23 +520,23 @@ export function App() {
           <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:py-16">
             <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="mb-2 text-xs font-semibold tracking-[0.18em] text-[#7C4A06] uppercase">
+                <p className="mb-2 text-xs font-semibold tracking-[0.18em] text-[#E95D13] uppercase">
                   Seus salvos
                 </p>
-                <h1 className="font-display text-3xl font-semibold text-[#1F1810] sm:text-4xl">
+                <h1 className="font-display text-3xl font-semibold text-[#1E1E40] sm:text-4xl">
                   Imóveis favoritos
                 </h1>
               </div>
 
               <div className="flex items-center gap-4">
-                <span className="text-sm font-medium text-[#1F1810]/60">
+                <span className="text-sm font-medium text-[#1E1E40]/60">
                   {favoriteProperties.length}{' '}
                   {favoriteProperties.length === 1 ? 'imóvel' : 'imóveis'}
                 </span>
                 <button
                   type="button"
                   onClick={() => navigateToListings()}
-                  className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-[#7C4A06] transition-colors hover:text-[#5E3804]"
+                  className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-[#E95D13] transition-colors hover:text-[#E95D13]/85"
                 >
                   Ver todos
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -567,10 +568,10 @@ export function App() {
             <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:py-16">
               <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <p className="mb-2 text-xs font-semibold tracking-[0.18em] text-[#7C4A06] uppercase">
+                  <p className="mb-2 text-xs font-semibold tracking-[0.18em] text-[#E95D13] uppercase">
                     Catálogo
                   </p>
-                  <h1 className="font-display text-3xl font-semibold text-[#1F1810] sm:text-4xl">
+                  <h1 className="font-display text-3xl font-semibold text-[#1E1E40] sm:text-4xl">
                     {listingsTitle}
                   </h1>
                 </div>
@@ -578,37 +579,26 @@ export function App() {
                 <div className="flex flex-wrap items-center gap-3 sm:gap-4">
                   {!isLoading && !loadError && (
                     <>
-                      <span className="text-sm font-medium text-[#1F1810]/60">
+                      <span className="text-sm font-medium text-[#1E1E40]/60">
                         {filteredProperties.length}{' '}
                         {filteredProperties.length === 1 ? 'imóvel' : 'imóveis'}
                       </span>
 
-                      <div className="relative inline-flex items-center">
-                        <ArrowUpDown
-                          className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-[#7C4A06]"
-                          aria-hidden="true"
-                        />
-                        <select
-                          aria-label="Ordenar imóveis"
-                          value={activeCriteria.sort ?? 'recent'}
-                          onChange={(e) =>
-                            handleSortChange(
-                              e.target.value as PropertySortOption,
-                            )
-                          }
-                          className="min-h-11 cursor-pointer appearance-none rounded-xl border border-[#1F1810]/15 bg-white py-2 pr-8 pl-8 text-base font-semibold text-[#1F1810] shadow-xs transition-colors hover:border-[#7C4A06]/50 hover:bg-[#FAF7F1] focus:border-[#7C4A06] focus:outline-none sm:min-h-0 sm:text-sm"
-                        >
-                          {LISTINGS_SORT_OPTIONS.map((option) => (
-                            <option key={option.value} value={option.value}>
-                              Ordenar: {option.label}
-                            </option>
-                          ))}
-                        </select>
-                        <ChevronDown
-                          className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 text-[#1F1810]/55"
-                          aria-hidden="true"
-                        />
-                      </div>
+                      <SingleSelect
+                        label="Ordenar imóveis"
+                        prefix="Ordenar:"
+                        value={activeCriteria.sort ?? 'recent'}
+                        options={LISTINGS_SORT_OPTIONS}
+                        onChange={handleSortChange}
+                        icon={
+                          <ArrowUpDown
+                            strokeWidth={2}
+                            absoluteStrokeWidth
+                            className="h-3.5 w-3.5 shrink-0 text-[#E95D13]"
+                            aria-hidden="true"
+                          />
+                        }
+                      />
                     </>
                   )}
                 </div>
@@ -630,14 +620,14 @@ export function App() {
                   ref={loadMoreSentinelRef}
                   className="mt-10 flex flex-col items-center gap-3"
                 >
-                  <span className="text-xs font-medium text-[#1F1810]/55">
+                  <span className="text-xs font-medium text-[#1E1E40]/55">
                     Mostrando {displayedListings.length} de{' '}
                     {filteredProperties.length} imóveis
                   </span>
                   <button
                     type="button"
                     onClick={loadMoreListings}
-                    className="cursor-pointer rounded-xl border border-[#7C4A06]/25 bg-white px-5 py-2.5 text-sm font-semibold text-[#7C4A06] shadow-xs transition-colors hover:border-[#7C4A06] hover:bg-[#7C4A06] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C4A06]"
+                    className="cursor-pointer rounded-xl border border-[#E95D13]/25 bg-white px-5 py-2.5 text-sm font-semibold text-[#E95D13] shadow-xs transition-colors hover:border-[#E95D13] hover:bg-[#E95D13] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E95D13]"
                   >
                     Carregar mais imóveis
                   </button>
@@ -658,7 +648,7 @@ export function App() {
             />
 
             {isLoading ? (
-              <div className="mx-auto max-w-5xl px-4 py-16 text-center text-sm text-[#1F1810]/70 sm:px-6">
+              <div className="mx-auto max-w-5xl px-4 py-16 text-center text-sm text-[#1E1E40]/70 sm:px-6">
                 Carregando imóvel...
               </div>
             ) : selectedProperty ? (
@@ -677,13 +667,13 @@ export function App() {
               />
             ) : (
               <div className="mx-auto max-w-5xl px-4 py-16 text-center sm:px-6">
-                <p className="text-base text-[#1F1810]/75">
+                <p className="text-base text-[#1E1E40]/75">
                   Imóvel não encontrado.
                 </p>
                 <button
                   type="button"
                   onClick={navigateToHome}
-                  className="mt-4 cursor-pointer rounded-xl bg-[#7C4A06] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#5E3804]"
+                  className="mt-4 cursor-pointer rounded-xl bg-[#E95D13] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#E95D13]/90"
                 >
                   Voltar para a página inicial
                 </button>
@@ -700,7 +690,10 @@ export function App() {
               onSearch={handleSearch}
             />
 
-            <TrustStats />
+            <TrustStats
+              availableCount={visibleProperties.length}
+              isLoading={isLoading}
+            />
 
             <FeaturedPropertiesCarousel
               properties={visibleProperties}

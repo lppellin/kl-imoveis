@@ -91,9 +91,7 @@ describe('SearchFilterBar', () => {
       />,
     )
 
-    expect(
-      screen.getByText(/Passo 3 de 3 · Localização e faixa de preço/i),
-    ).toBeInTheDocument()
+    expect(screen.getByText(/Passo 3 de 3/i)).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Comprar' }))
     expect(onEditStep).toHaveBeenCalledWith(1)
@@ -348,7 +346,7 @@ describe('SearchFilterBar', () => {
     expect(onChangeCriteria).toHaveBeenLastCalledWith({ neighborhoods: [] })
   })
 
-  it('renders Limpar filtros in the top bar right slot when filters are active and keeps price presets above price inputs', () => {
+  it('renders Limpar filtros in the top bar right slot, live previewCount on CTA, and dedicated price presets strip below the form', () => {
     const onClearFilters = vi.fn()
     const { rerender } = render(
       <SearchFilterBar
@@ -357,6 +355,7 @@ describe('SearchFilterBar', () => {
         compact={true}
         showAdvanced={false}
         activeAdvancedCount={0}
+        previewCount={7}
         onChangeCriteria={vi.fn()}
         onClearFilters={onClearFilters}
         onToggleAdvanced={vi.fn()}
@@ -366,14 +365,15 @@ describe('SearchFilterBar', () => {
     )
 
     const topBar = screen.getByTestId('filter-top-bar')
-    expect(topBar).toHaveClass('lg:grid', 'lg:grid-cols-[1.35fr_auto_1fr]')
     expect(
       screen.queryByRole('button', { name: 'Limpar filtros' }),
     ).not.toBeInTheDocument()
 
     const actionsGroup = screen.getByTestId('filter-actions-group')
-    expect(actionsGroup).toHaveClass('lg:pb-2')
-    expect(actionsGroup.closest('form')).toHaveClass('lg:items-end')
+    expect(actionsGroup.closest('form')).toHaveClass('items-end')
+    expect(
+      within(actionsGroup).getByRole('button', { name: /Buscar imóveis/i }),
+    ).toHaveTextContent('7')
 
     rerender(
       <SearchFilterBar
@@ -382,6 +382,7 @@ describe('SearchFilterBar', () => {
         compact={true}
         showAdvanced={false}
         activeAdvancedCount={0}
+        previewCount={2}
         onChangeCriteria={vi.fn()}
         onClearFilters={onClearFilters}
         onToggleAdvanced={vi.fn()}
@@ -402,39 +403,10 @@ describe('SearchFilterBar', () => {
     })
     fireEvent.click(clearButton)
     expect(onClearFilters).toHaveBeenCalledTimes(1)
-  })
 
-  it('orders Limpar filtros beside purpose tabs on the first mobile row above price presets', () => {
-    render(
-      <SearchFilterBar
-        criteria={{ purpose: 'Venda', cities: ['Itapema'] }}
-        options={mockOptions}
-        compact={true}
-        showAdvanced={false}
-        activeAdvancedCount={0}
-        onChangeCriteria={vi.fn()}
-        onClearFilters={vi.fn()}
-        onToggleAdvanced={vi.fn()}
-        onEditStep={vi.fn()}
-        onSubmit={vi.fn()}
-      />,
-    )
-
-    const topBar = screen.getByTestId('filter-top-bar')
-    const purposeSlot = within(topBar).getByRole('tablist').parentElement
-    const presetsSlot = screen.getByTestId('price-presets-bar').parentElement
-    const clearSlot = within(topBar).getByRole('button', {
-      name: 'Limpar filtros',
-    }).parentElement
-
-    expect(purposeSlot).toHaveClass('order-1', 'lg:order-none')
-    expect(clearSlot).toHaveClass('order-2', 'lg:order-none')
-    expect(presetsSlot).toHaveClass(
-      'order-3',
-      'basis-full',
-      'lg:order-none',
-      'lg:basis-auto',
-    )
+    const presetsBar = screen.getByTestId('price-presets-bar')
+    expect(within(topBar).queryByTestId('price-presets-bar')).not.toBeInTheDocument()
+    expect(presetsBar).toHaveTextContent('Atalhos de valor:')
   })
 })
 

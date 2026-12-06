@@ -1,5 +1,6 @@
 import {
   ArrowLeft,
+  ChevronDown,
   MapPin,
   RotateCcw,
   Search,
@@ -21,6 +22,7 @@ interface SearchFilterBarProps {
   compact: boolean
   showAdvanced: boolean
   activeAdvancedCount: number
+  previewCount?: number
   onChangeCriteria: (patch: Partial<SearchCriteria>) => void
   onSelectCompactPurpose?: (purpose: PropertyPurpose | '') => void
   onClearFilters?: () => void
@@ -58,6 +60,7 @@ export function SearchFilterBar({
   compact,
   showAdvanced,
   activeAdvancedCount,
+  previewCount,
   onChangeCriteria,
   onSelectCompactPurpose,
   onClearFilters,
@@ -105,30 +108,12 @@ export function SearchFilterBar({
   }
 
   return (
-    <div>
-      {!compact && (
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-2 pt-0.5">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onEditStep(criteria.purpose ? 2 : 1)}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-[#1F1810]/70 transition-colors hover:bg-[#FAF7F1] hover:text-[#1F1810]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              Voltar
-            </button>
-            <span className="text-[11px] font-bold tracking-[0.16em] text-[#7C4A06] uppercase">
-              Passo 3 de 3 · Localização e faixa de preço
-            </span>
-          </div>
-        </div>
-      )}
-
+    <div className="px-1 py-0.5 sm:px-2 sm:py-1">
       <div
         data-testid="filter-top-bar"
-        className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1F1810]/10 px-2 pb-2.5 lg:grid lg:grid-cols-[1.35fr_auto_1fr] lg:items-center"
+        className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E1E40]/10 pb-3"
       >
-        <div className="order-1 lg:order-none lg:justify-self-start">
+        <div className="flex flex-wrap items-center gap-2">
           {compact ? (
             <div
               role="tablist"
@@ -146,8 +131,8 @@ export function SearchFilterBar({
                     onClick={() => handlePurposeSelect(tab.value)}
                     className={`cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                       isSelected
-                        ? 'bg-[#F1EBE0] text-[#7C4A06]'
-                        : 'text-[#1F1810]/65 hover:bg-[#FAF7F1] hover:text-[#1F1810]'
+                        ? 'bg-[#E95D13]/12 text-[#E95D13]'
+                        : 'text-[#1E1E40]/65 hover:bg-[#F6F2EA] hover:text-[#1E1E40]'
                     }`}
                   >
                     {tab.label}
@@ -156,66 +141,54 @@ export function SearchFilterBar({
               })}
             </div>
           ) : (
-            <div className="flex flex-wrap items-center gap-2">
+            <>
+              <button
+                type="button"
+                onClick={() => onEditStep(criteria.purpose ? 2 : 1)}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-lg ps-2 pe-2.5 py-1 text-xs font-semibold text-[#1E1E40]/70 transition-colors hover:bg-[#F6F2EA] hover:text-[#1E1E40]"
+              >
+                <ArrowLeft
+                  strokeWidth={2}
+                  absoluteStrokeWidth
+                  className="h-3.5 w-3.5"
+                  aria-hidden="true"
+                />
+                Voltar
+              </button>
+              <span className="text-[11px] font-bold tracking-[0.14em] text-[#1E1E40]/50 uppercase">
+                Passo 3 de 3
+              </span>
               <button
                 type="button"
                 onClick={() => onEditStep(1)}
-                className="cursor-pointer rounded-full bg-[#F1EBE0] px-3 py-1 text-xs font-semibold text-[#7C4A06] transition-colors hover:bg-[#E7DDD0]"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#E95D13]/12 ps-3 pe-2.5 py-1 text-xs font-semibold text-[#E95D13] transition-shadow hover:shadow-[0_0_0_1px_rgba(233,93,19,0.3)]"
               >
                 {purposeLabel}
+                <ChevronDown
+                  strokeWidth={2}
+                  absoluteStrokeWidth
+                  className="h-3.5 w-3.5"
+                  aria-hidden="true"
+                />
               </button>
               <button
                 type="button"
                 onClick={() => onEditStep(2)}
-                className="cursor-pointer rounded-full bg-[#FAF7F1] px-3 py-1 text-xs font-semibold text-[#1F1810] ring-1 ring-[#1F1810]/10 transition-colors hover:bg-[#F1EBE0]"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#F6F2EA] ps-3 pe-2.5 py-1 text-xs font-semibold text-[#1E1E40] transition-shadow hover:shadow-[0_0_0_1px_rgba(30,30,64,0.2)]"
               >
                 {typeLabel}
+                <ChevronDown
+                  strokeWidth={2}
+                  absoluteStrokeWidth
+                  className="h-3.5 w-3.5 opacity-60"
+                  aria-hidden="true"
+                />
               </button>
-            </div>
+            </>
           )}
         </div>
 
-        <div
-          className={
-            presets.length > 0
-              ? 'order-3 w-full min-w-0 basis-full lg:order-none lg:w-auto lg:basis-auto lg:justify-self-center'
-              : 'hidden lg:block lg:justify-self-center'
-          }
-        >
-          {presets.length > 0 && (
-            <div
-              data-testid="price-presets-bar"
-              className="scrollbar-none flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0"
-            >
-              {presets.map((preset) => {
-                const isActive =
-                  !criteria.minPrice && criteria.maxPrice === preset.maxPrice
-                return (
-                  <button
-                    key={preset.maxPrice}
-                    type="button"
-                    aria-pressed={isActive}
-                    onClick={() =>
-                      onChangeCriteria({
-                        minPrice: undefined,
-                        maxPrice: isActive ? undefined : preset.maxPrice,
-                      })
-                    }
-                    className={`shrink-0 cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
-                      isActive
-                        ? 'bg-[#7C4A06] text-white'
-                        : 'bg-[#FAF7F1] text-[#1F1810]/75 hover:bg-[#F1EBE0]'
-                    }`}
-                  >
-                    {preset.label}
-                  </button>
-                )
-              })}
-            </div>
-          )}
-        </div>
-
-        <div className="order-2 flex items-center justify-end lg:order-none lg:justify-self-end">
+        <div className="flex items-center justify-end">
           {canClearFilters && (
             <button
               type="button"
@@ -223,9 +196,14 @@ export function SearchFilterBar({
                 setOpenDropdown(null)
                 onClearFilters?.()
               }}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-[#7C4A06] transition-colors hover:bg-[#FAF7F1] hover:text-[#5E3804]"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg ps-2.5 pe-3 py-1 text-xs font-semibold text-[#E95D13] transition-colors hover:bg-[#E95D13]/10"
             >
-              <RotateCcw className="h-3 w-3" aria-hidden="true" />
+              <RotateCcw
+                strokeWidth={2}
+                absoluteStrokeWidth
+                className="h-3 w-3"
+                aria-hidden="true"
+              />
               Limpar filtros
             </button>
           )}
@@ -237,12 +215,12 @@ export function SearchFilterBar({
           setOpenDropdown(null)
           onSubmit(event)
         }}
-        className="grid grid-cols-1 items-center gap-2 pt-2.5 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.15fr_auto] lg:items-end"
+        className="grid grid-cols-1 items-end gap-3 pt-3.5 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.25fr_auto]"
       >
-        <div className="relative flex flex-col gap-1 rounded-xl px-2.5 py-2 transition-colors hover:bg-[#FAF7F1]">
+        <div className="relative flex flex-col gap-1.5">
           <label
             htmlFor="hero-city"
-            className="text-[11px] font-bold tracking-[0.12em] text-[#1F1810]/60 uppercase"
+            className="text-[11px] font-bold tracking-[0.12em] text-[#1E1E40]/60 uppercase"
           >
             Cidade
           </label>
@@ -260,17 +238,19 @@ export function SearchFilterBar({
             onChange={(nextCities) => onChangeCriteria({ cities: nextCities })}
             icon={
               <MapPin
-                className="h-4 w-4 shrink-0 text-[#7C4A06]"
+                strokeWidth={2}
+                absoluteStrokeWidth
+                className="h-4 w-4 shrink-0 text-[#E95D13]"
                 aria-hidden="true"
               />
             }
           />
         </div>
 
-        <div className="relative flex flex-col gap-1 rounded-xl px-2.5 py-2 transition-colors hover:bg-[#FAF7F1] lg:border-l lg:border-[#1F1810]/10">
+        <div className="relative flex flex-col gap-1.5">
           <label
             htmlFor="hero-neighborhood"
-            className="text-[11px] font-bold tracking-[0.12em] text-[#1F1810]/60 uppercase"
+            className="text-[11px] font-bold tracking-[0.12em] text-[#1E1E40]/60 uppercase"
           >
             Bairro (opcional)
           </label>
@@ -295,62 +275,84 @@ export function SearchFilterBar({
 
         <div
           data-testid="price-range-group"
-          className="flex flex-col gap-1 rounded-xl px-2.5 py-2 transition-colors hover:bg-[#FAF7F1] sm:col-span-2 lg:col-span-1 lg:border-l lg:border-[#1F1810]/10"
+          className="flex flex-col gap-1.5 sm:col-span-2 lg:col-span-1"
         >
-          <span className="text-[11px] font-bold tracking-[0.12em] text-[#1F1810]/60 uppercase">
-            Faixa de preço (R$)
+          <span className="text-[11px] font-bold tracking-[0.12em] text-[#1E1E40]/60 uppercase">
+            Faixa de preço
           </span>
           <div className="grid grid-cols-2 gap-2">
-            <input
-              type="text"
-              inputMode="numeric"
-              aria-label="Preço mínimo"
-              placeholder="Mínimo"
-              value={criteria.minPrice ? String(criteria.minPrice) : ''}
-              onChange={(e) =>
-                onChangeCriteria({
-                  minPrice: parseOptionalNumber(e.target.value),
-                })
-              }
-              className="w-full rounded-lg border border-[#1F1810]/15 bg-white px-2.5 py-1.5 text-base font-medium text-[#1F1810] placeholder:font-normal placeholder:text-[#1F1810]/45 focus:border-[#7C4A06] focus:outline-none sm:text-sm"
-            />
-            <input
-              type="text"
-              inputMode="numeric"
-              aria-label="Preço máximo"
-              placeholder="Máximo"
-              value={criteria.maxPrice ? String(criteria.maxPrice) : ''}
-              onChange={(e) =>
-                onChangeCriteria({
-                  maxPrice: parseOptionalNumber(e.target.value),
-                })
-              }
-              className="w-full rounded-lg border border-[#1F1810]/15 bg-white px-2.5 py-1.5 text-base font-medium text-[#1F1810] placeholder:font-normal placeholder:text-[#1F1810]/45 focus:border-[#7C4A06] focus:outline-none sm:text-sm"
-            />
+            <div className="flex h-11 items-center gap-1.5 rounded-xl border border-[#1E1E40]/15 bg-white px-3 transition-colors focus-within:border-[#E95D13] focus-within:ring-2 focus-within:ring-[#E95D13]/15">
+              <span
+                aria-hidden="true"
+                className="text-xs font-semibold text-[#1E1E40]/45 select-none"
+              >
+                R$
+              </span>
+              <input
+                type="text"
+                inputMode="numeric"
+                aria-label="Preço mínimo"
+                placeholder="Mínimo"
+                value={criteria.minPrice ? String(criteria.minPrice) : ''}
+                onChange={(e) =>
+                  onChangeCriteria({
+                    minPrice: parseOptionalNumber(e.target.value),
+                  })
+                }
+                className="w-full min-w-0 bg-transparent text-base font-medium text-[#1E1E40] tabular-nums placeholder:font-normal placeholder:text-[#1E1E40]/45 focus:outline-none sm:text-sm"
+              />
+            </div>
+            <div className="flex h-11 items-center gap-1.5 rounded-xl border border-[#1E1E40]/15 bg-white px-3 transition-colors focus-within:border-[#E95D13] focus-within:ring-2 focus-within:ring-[#E95D13]/15">
+              <span
+                aria-hidden="true"
+                className="text-xs font-semibold text-[#1E1E40]/45 select-none"
+              >
+                R$
+              </span>
+              <input
+                type="text"
+                inputMode="numeric"
+                aria-label="Preço máximo"
+                placeholder="Máximo"
+                value={criteria.maxPrice ? String(criteria.maxPrice) : ''}
+                onChange={(e) =>
+                  onChangeCriteria({
+                    maxPrice: parseOptionalNumber(e.target.value),
+                  })
+                }
+                className="w-full min-w-0 bg-transparent text-base font-medium text-[#1E1E40] tabular-nums placeholder:font-normal placeholder:text-[#1E1E40]/45 focus:outline-none sm:text-sm"
+              />
+            </div>
           </div>
         </div>
 
         <div
           data-testid="filter-actions-group"
-          className="grid grid-cols-2 gap-2 sm:col-span-2 sm:flex sm:flex-nowrap lg:col-span-1 lg:pb-2"
+          className="grid grid-cols-2 gap-2 sm:col-span-2 sm:flex sm:flex-nowrap lg:col-span-1"
         >
           <button
             type="button"
+            data-advanced-toggle="true"
             aria-expanded={showAdvanced}
             onClick={() => {
               setOpenDropdown(null)
               onToggleAdvanced()
             }}
-            className={`inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 text-sm font-semibold transition-colors ${
+            className={`inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border px-3.5 text-sm font-semibold whitespace-nowrap transition-all duration-150 ${
               showAdvanced || activeAdvancedCount > 0
-                ? 'border-[#7C4A06] bg-[#F1EBE0] text-[#7C4A06]'
-                : 'border-[#1F1810]/15 bg-[#FAF7F1] text-[#1F1810] hover:bg-[#F1EBE0]'
+                ? 'border-[#E95D13]/45 bg-[#E95D13]/10 text-[#E95D13]'
+                : 'border-transparent bg-white text-[#1E1E40] shadow-[0_0_0_1px_oklch(0_0_0/0.08),0_1px_2px_-1px_oklch(0_0_0/0.06),0_2px_4px_0_oklch(0_0_0/0.04)] hover:text-[#E95D13] hover:shadow-[0_0_0_1px_oklch(0_0_0/0.14),0_2px_6px_-1px_oklch(0_0_0/0.08),0_4px_10px_0_oklch(0_0_0/0.06)]'
             }`}
           >
-            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+            <SlidersHorizontal
+              strokeWidth={2}
+              absoluteStrokeWidth
+              className="h-4 w-4"
+              aria-hidden="true"
+            />
             <span>Mais filtros</span>
             {activeAdvancedCount > 0 && (
-              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#7C4A06] px-1.5 text-[11px] font-bold text-white">
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#E95D13] px-1.5 text-[11px] font-bold text-white tabular-nums">
                 {activeAdvancedCount}
               </span>
             )}
@@ -358,13 +360,58 @@ export function SearchFilterBar({
 
           <button
             type="submit"
-            className="inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#7C4A06] px-5 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#5E3804] hover:shadow-lg hover:shadow-[#7C4A06]/25 active:scale-[0.98] sm:flex-initial"
+            className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#E95D13] ps-4 pe-4.5 text-sm font-semibold text-white whitespace-nowrap transition-all duration-200 hover:bg-[#E95D13]/90 hover:shadow-lg hover:shadow-[#E95D13]/25 active:scale-[0.98] sm:flex-initial"
           >
-            <Search className="h-4 w-4" aria-hidden="true" />
-            Buscar imóveis
+            <Search
+              strokeWidth={2}
+              absoluteStrokeWidth
+              className="h-4 w-4"
+              aria-hidden="true"
+            />
+            <span>Buscar imóveis</span>
+            {previewCount !== undefined && (
+              <span className="rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-bold tabular-nums">
+                {previewCount}
+              </span>
+            )}
           </button>
         </div>
       </form>
+
+      {presets.length > 0 && (
+        <div
+          data-testid="price-presets-bar"
+          className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[#1E1E40]/10 pt-3"
+        >
+          <span className="mr-1 text-[11px] font-semibold text-[#1E1E40]/55">
+            Atalhos de valor:
+          </span>
+          {presets.map((preset) => {
+            const isActive =
+              !criteria.minPrice && criteria.maxPrice === preset.maxPrice
+            return (
+              <button
+                key={preset.maxPrice}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() =>
+                  onChangeCriteria({
+                    minPrice: undefined,
+                    maxPrice: isActive ? undefined : preset.maxPrice,
+                  })
+                }
+                className={`shrink-0 cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
+                  isActive
+                    ? 'bg-[#E95D13] text-white'
+                    : 'bg-[#F6F2EA] text-[#1E1E40]/80 hover:bg-[#E95D13]/12 hover:text-[#E95D13]'
+                }`}
+              >
+                {preset.label}
+              </button>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }

@@ -123,7 +123,9 @@ describe('PropertyDetails', () => {
     expect(
       screen.getByRole('heading', { name: 'Localização' }),
     ).toBeInTheDocument()
-    expect(screen.getByText('Cruzeiro · Rio dos Cedros · SC')).toBeInTheDocument()
+    expect(
+      screen.getAllByText('Cruzeiro · Rio dos Cedros · SC').length,
+    ).toBeGreaterThanOrEqual(1)
 
     const iframe = screen.getByTitle(/Mapa de localização/i)
     expect(iframe.tagName).toBe('IFRAME')
@@ -172,6 +174,7 @@ describe('PropertyDetails', () => {
     })
     expect(savedButton).toHaveAttribute('aria-pressed', 'true')
     expect(savedButton).toHaveTextContent('Salvo')
+    expect(savedButton).toHaveClass('text-[#1E1E40]')
   })
 
   it('closes lightbox on Escape/backdrop and hides navigation arrows for single-image properties', () => {
@@ -218,6 +221,36 @@ describe('PropertyDetails', () => {
     fireEvent.click(screen.getByRole('button', { name: /Compartilhar/i }))
     expect(writeText).toHaveBeenCalledWith(window.location.href)
     expect(await screen.findByText('Link copiado')).toBeInTheDocument()
+  })
+
+  it('renders meta chips and formats bulleted description lines into a structured list', () => {
+    render(
+      <PropertyDetails
+        property={{
+          ...sampleProperty,
+          description:
+            'Apartamento bem localizado.\n\n* 03 dormitórios\n* 02 vagas de garagem\n\nAgende sua visita!',
+        }}
+      />,
+    )
+
+    expect(screen.getByText('Venda · Casa')).toHaveClass('bg-[#1E1E40]')
+    const codeChip = screen.getByText('Cód. KL-101')
+    expect(codeChip).toHaveClass('text-[#E95D13]')
+
+    expect(
+      screen.getByRole('heading', { name: 'Ficha do imóvel' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'Sobre o imóvel' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Apartamento bem localizado.')).toBeInTheDocument()
+    expect(screen.getByText('03 dormitórios')).toBeInTheDocument()
+    expect(screen.getByText('02 vagas de garagem')).toBeInTheDocument()
+    expect(screen.getByText('Agende sua visita!')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: /Agendar visita/i }),
+    ).not.toBeInTheDocument()
   })
 
   it('renders mobile swipe gallery and sticky bottom WhatsApp CTA on mobile viewports', () => {

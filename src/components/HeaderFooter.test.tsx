@@ -17,8 +17,12 @@ describe('Header', () => {
       />,
     )
 
-    const brandLink = screen.getByRole('link', { name: /Kelwim\s*Imóveis/i })
+    const brandLink = screen.getByRole('link', { name: /Kelwim Longo Imóveis/i })
     expect(brandLink).toHaveAttribute('href', '/')
+    expect(within(brandLink).getByRole('img')).toHaveAttribute(
+      'src',
+      '/logo-kelwim-light.png',
+    )
     fireEvent.click(brandLink)
     expect(onNavigateHome).toHaveBeenCalledTimes(1)
 
@@ -70,7 +74,7 @@ describe('Header', () => {
       screen.queryByRole('navigation', { name: 'Menu mobile' }),
     ).not.toBeInTheDocument()
 
-    const cta = screen.getByRole('link', { name: /Fale com a gente/i })
+    const cta = screen.getByRole('link', { name: /Fale com o corretor/i })
     expect(cta).toHaveAttribute(
       'href',
       expect.stringContaining('wa.me/5547991234561'),
@@ -91,8 +95,12 @@ describe('Footer', () => {
       />,
     )
 
+    expect(screen.getByRole('img', { name: /Kelwim Longo/i })).toHaveAttribute(
+      'src',
+      '/logo-kelwim.png',
+    )
     expect(screen.getByText('Balneário Camboriú - SC')).toBeInTheDocument()
-    expect(screen.getByText(/CRECI/i)).toBeInTheDocument()
+    expect(screen.getByText(/CRECI 63221/i)).toBeInTheDocument()
     expect(screen.getByText('(47) 99123-4561')).toBeInTheDocument()
     expect(screen.getByText('@kelwim_longo')).toBeInTheDocument()
 

@@ -590,4 +590,49 @@ describe('HeroSearch', () => {
       window.matchMedia = originalMatchMedia
     }
   })
+
+  it('centers search once on first interaction, scrolls further when opening Mais filtros, and skips submit', () => {
+    const originalScrollIntoView = Element.prototype.scrollIntoView
+    const scrollIntoViewMock = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoViewMock
+
+    try {
+      render(
+        <HeroSearch
+          properties={MOCK_PROPERTIES}
+          onSearch={vi.fn()}
+          compact
+        />,
+      )
+
+      fireEvent.click(screen.getByRole('button', { name: 'Cidade' }))
+      expect(scrollIntoViewMock).toHaveBeenCalledTimes(1)
+      expect(scrollIntoViewMock).toHaveBeenLastCalledWith({
+        behavior: 'smooth',
+        block: 'center',
+      })
+
+      // Subsequent interactions inside the bar do not re-scroll
+      fireEvent.click(screen.getByRole('button', { name: 'Bairro (opcional)' }))
+      expect(scrollIntoViewMock).toHaveBeenCalledTimes(1)
+
+      // Opening Mais filtros scrolls further so the taller panel fits
+      fireEvent.click(screen.getByRole('button', { name: /Mais filtros/i }))
+      expect(scrollIntoViewMock).toHaveBeenCalledTimes(2)
+      expect(scrollIntoViewMock).toHaveBeenLastCalledWith({
+        behavior: 'smooth',
+        block: 'start',
+      })
+
+      // Closing Mais filtros does not scroll
+      fireEvent.click(screen.getByRole('button', { name: /^Mais filtros/i }))
+      expect(scrollIntoViewMock).toHaveBeenCalledTimes(2)
+
+      scrollIntoViewMock.mockClear()
+      fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
+      expect(scrollIntoViewMock).not.toHaveBeenCalled()
+    } finally {
+      Element.prototype.scrollIntoView = originalScrollIntoView
+    }
+  })
 })

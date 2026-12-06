@@ -1,7 +1,14 @@
 import { BadgeCheck, ChevronDown, RotateCcw, SlidersHorizontal } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 import * as m from 'motion/react-m'
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type MouseEvent,
+} from 'react'
 import { HERO_IMAGE_URL } from '../data/properties'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import type {
@@ -56,6 +63,8 @@ export function HeroSearch({
   const [renderedAdvanced, setRenderedAdvanced] = useState(false)
   const searchContainerRef = useRef<HTMLDivElement>(null)
   const overlayRef = useRef<HTMLDivElement>(null)
+  const hasCenteredRef = useRef(false)
+  const ignoreScrollUntilRef = useRef(0)
   const [prevSelectedPurpose, setPrevSelectedPurpose] = useState(selectedPurpose)
   const [prevActiveCriteria, setPrevActiveCriteria] = useState(activeCriteria)
 
@@ -240,6 +249,51 @@ export function HeroSearch({
     onSearch(draft)
   }
 
+  const scrollSearchContainer = (block: 'center' | 'start') => {
+    const container = searchContainerRef.current
+    if (!container || typeof container.scrollIntoView !== 'function') return
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    ignoreScrollUntilRef.current = Date.now() + 700
+    hasCenteredRef.current = true
+    container.scrollIntoView({
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      block,
+    })
+  }
+
+  const handleSearchInteraction = (event: MouseEvent<HTMLDivElement>) => {
+    if (hasCenteredRef.current) return
+    const target = event.target as HTMLElement | null
+    if (
+      !target ||
+      target.closest('button[type="submit"], [data-advanced-toggle="true"]')
+    ) {
+      return
+    }
+    if (
+      !target.closest(
+        'button, input, select, [role="tab"], [role="option"], [role="checkbox"]',
+      )
+    ) {
+      return
+    }
+
+    scrollSearchContainer('center')
+  }
+
+  const handleToggleAdvanced = () => {
+    const next = !showAdvanced
+    setShowAdvanced(next)
+    if (next && !isCompactViewport) {
+      scrollSearchContainer('start')
+    }
+  }
+
   const handleClearAdvanced = () => {
     updateDraft({
       minBedrooms: undefined,
@@ -252,6 +306,16 @@ export function HeroSearch({
       code: '',
     })
   }
+
+  useEffect(() => {
+    const onScroll = () => {
+      if (Date.now() > ignoreScrollUntilRef.current) {
+        hasCenteredRef.current = false
+      }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   useEffect(() => {
     if (isCompactViewport || isAdvancedOpen || !renderedAdvanced) return
@@ -323,7 +387,7 @@ export function HeroSearch({
 
   return (
     <section
-      className={`relative z-30 bg-[#1A140C] ${
+      className={`relative z-30 bg-[#131741] ${
         compact ? '' : 'min-h-[560px] sm:min-h-[640px] lg:min-h-[700px]'
       }`}
     >
@@ -336,7 +400,7 @@ export function HeroSearch({
           transition={{ duration: 0.9, ease: EDITORIAL_EASE }}
           className="h-full w-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#1A140C]/80 via-[#1A140C]/55 to-[#1A140C]/75" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#131741]/78 via-[#131741]/52 to-[#131741]/72" />
       </div>
 
       <div
@@ -353,7 +417,7 @@ export function HeroSearch({
               className="mb-5 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-medium tracking-wide text-white/95 backdrop-blur"
             >
               <BadgeCheck
-                className="h-3.5 w-3.5 text-[#E8C98A]"
+                className="h-3.5 w-3.5 text-[#E95D13]"
                 aria-hidden="true"
               />
               CRECI ativo · Atendimento humano
@@ -367,7 +431,7 @@ export function HeroSearch({
             >
               O imóvel ideal,
               <br />
-              <span className="text-[#E8C98A]">sem complicação.</span>
+              <span className="text-[#E95D13]">sem complicação.</span>
             </m.h1>
             <m.p
               initial={{ opacity: 0, y: 16 }}
@@ -386,14 +450,15 @@ export function HeroSearch({
           initial={compact ? false : { opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: compact ? 0 : 0.26, ease: EDITORIAL_EASE }}
-          className={`relative w-full ${compact ? '' : 'mt-8 sm:mt-9'}`}
+          className={`relative w-full scroll-mt-24 ${compact ? '' : 'mt-8 sm:mt-9'}`}
         >
           <div
             data-testid="search-bar-card"
-            className={`relative z-20 w-full rounded-2xl bg-white p-2.5 text-[#1F1810] transition-shadow duration-300 ease-out sm:p-3 ${
+            onClick={handleSearchInteraction}
+            className={`relative z-20 w-full rounded-2xl bg-white p-2.5 text-[#1E1E40] transition-shadow duration-300 ease-out sm:p-3 ${
               renderedAdvanced
-                ? 'shadow-[0_8px_18px_-6px_rgba(26,20,12,0.2)]'
-                : 'shadow-2xl shadow-[#1A140C]/35'
+                ? 'shadow-[0_8px_18px_-6px_rgba(19,23,65,0.2)]'
+                : 'shadow-2xl shadow-[#131741]/35'
             }`}
           >
             {isMobileCollapsed ? (
@@ -407,22 +472,22 @@ export function HeroSearch({
                   type="button"
                   aria-expanded={false}
                   onClick={() => setMobileSearchOpen(true)}
-                  className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm font-semibold text-[#1F1810] transition-colors hover:bg-[#FAF7F1] active:scale-[0.99]"
+                  className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm font-semibold text-[#1E1E40] transition-colors hover:bg-[#F6F2EA] active:scale-[0.99]"
                 >
                   <span className="flex items-center gap-2">
                     <SlidersHorizontal
-                      className="h-4 w-4 text-[#7C4A06]"
+                      className="h-4 w-4 text-[#E95D13]"
                       aria-hidden="true"
                     />
                     <span>Buscar ou filtrar imóveis</span>
                     {totalActiveFilterCount > 0 && (
-                      <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#7C4A06] px-1.5 text-[11px] font-bold text-white">
+                      <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#E95D13] px-1.5 text-[11px] font-bold text-white">
                         {totalActiveFilterCount}
                       </span>
                     )}
                   </span>
                   <ChevronDown
-                    className="h-4 w-4 shrink-0 text-[#1F1810]/60"
+                    className="h-4 w-4 shrink-0 text-[#1E1E40]/60"
                     aria-hidden="true"
                   />
                 </button>
@@ -462,7 +527,7 @@ export function HeroSearch({
                       <button
                         type="button"
                         onClick={handleClearFilters}
-                        className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-[#7C4A06] transition-colors hover:bg-[#FAF7F1] hover:text-[#5E3804]"
+                        className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-[#E95D13] transition-colors hover:bg-[#F6F2EA] hover:text-[#E95D13]/85"
                       >
                         <RotateCcw className="h-3 w-3" aria-hidden="true" />
                         Limpar filtros
@@ -474,7 +539,7 @@ export function HeroSearch({
                         setShowAdvanced(false)
                         setMobileSearchOpen(false)
                       }}
-                      className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-[#7C4A06] transition-colors hover:bg-[#FAF7F1]"
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-[#E95D13] transition-colors hover:bg-[#F6F2EA]"
                     >
                       Ocultar filtros
                     </button>
@@ -486,12 +551,13 @@ export function HeroSearch({
                   compact={compact}
                   showAdvanced={showAdvanced}
                   activeAdvancedCount={activeAdvancedCount}
+                  previewCount={previewCount}
                   onChangeCriteria={updateDraft}
                   onSelectCompactPurpose={handleSelectCompactPurpose}
                   onClearFilters={
                     showMobileFiltersHeader ? undefined : handleClearFilters
                   }
-                  onToggleAdvanced={() => setShowAdvanced((prev) => !prev)}
+                  onToggleAdvanced={handleToggleAdvanced}
                   onEditStep={(targetStep) => {
                     setShowAdvanced(false)
                     setStep(targetStep)

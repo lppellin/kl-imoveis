@@ -60,22 +60,22 @@ export function PropertyCardSkeletonGrid({
           key={idx}
           data-testid="property-card-skeleton"
           aria-hidden="true"
-          className="flex flex-col overflow-hidden rounded-2xl border border-[#1F1810]/10 bg-white shadow-sm"
+          className="flex flex-col overflow-hidden rounded-2xl border border-[#1E1E40]/10 bg-white shadow-sm"
         >
-          <div className="h-56 w-full animate-pulse bg-[#F1EBE0]" />
+          <div className="h-56 w-full animate-pulse bg-[#F6F2EA]" />
           <div className="flex flex-1 flex-col gap-3 p-5">
             <div className="flex items-center justify-between gap-2">
-              <div className="h-6 w-36 animate-pulse rounded-md bg-[#F1EBE0]" />
-              <div className="h-3.5 w-14 animate-pulse rounded-md bg-[#F1EBE0]" />
+              <div className="h-6 w-36 animate-pulse rounded-md bg-[#F6F2EA]" />
+              <div className="h-3.5 w-14 animate-pulse rounded-md bg-[#F6F2EA]" />
             </div>
-            <div className="h-4 w-5/6 animate-pulse rounded-md bg-[#F1EBE0]/85" />
-            <div className="h-3.5 w-2/3 animate-pulse rounded-md bg-[#F1EBE0]/75" />
-            <div className="mt-2 flex gap-3 border-t border-[#1F1810]/10 pt-3">
-              <div className="h-3.5 w-14 animate-pulse rounded bg-[#F1EBE0]" />
-              <div className="h-3.5 w-16 animate-pulse rounded bg-[#F1EBE0]" />
-              <div className="h-3.5 w-14 animate-pulse rounded bg-[#F1EBE0]" />
+            <div className="h-4 w-5/6 animate-pulse rounded-md bg-[#F6F2EA]/85" />
+            <div className="h-3.5 w-2/3 animate-pulse rounded-md bg-[#F6F2EA]/75" />
+            <div className="mt-2 flex gap-3 border-t border-[#1E1E40]/10 pt-3">
+              <div className="h-3.5 w-14 animate-pulse rounded bg-[#F6F2EA]" />
+              <div className="h-3.5 w-16 animate-pulse rounded bg-[#F6F2EA]" />
+              <div className="h-3.5 w-14 animate-pulse rounded bg-[#F6F2EA]" />
             </div>
-            <div className="mt-1 h-9 w-full animate-pulse rounded-xl bg-[#F1EBE0]/80" />
+            <div className="mt-1 h-9 w-full animate-pulse rounded-xl bg-[#F6F2EA]/80" />
           </div>
         </div>
       ))}

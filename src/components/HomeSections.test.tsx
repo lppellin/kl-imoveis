@@ -5,17 +5,27 @@ import { SellRentCta } from './SellRentCta'
 import { TrustStats } from './TrustStats'
 
 describe('Home Sections', () => {
-  it('renders TrustStats with 4 metrics', () => {
-    render(<TrustStats />)
+  it('renders TrustStats with 4 metrics and dynamic available count', () => {
+    const { rerender } = render(<TrustStats availableCount={18} />)
 
     expect(screen.getByText('100%')).toBeInTheDocument()
     expect(screen.getByText('Anúncios verificados')).toBeInTheDocument()
-    expect(screen.getByText('120+')).toBeInTheDocument()
+    expect(screen.getByText('18+')).toBeInTheDocument()
     expect(screen.getByText('Imóveis disponíveis')).toBeInTheDocument()
     expect(screen.getByText('24h')).toBeInTheDocument()
     expect(screen.getByText('Resposta do corretor')).toBeInTheDocument()
     expect(screen.getByText(/4,9/)).toBeInTheDocument()
     expect(screen.getByText('Avaliação dos clientes')).toBeInTheDocument()
+
+    rerender(<TrustStats availableCount={1} />)
+    expect(screen.getByText('1+')).toBeInTheDocument()
+    expect(screen.getByText('Imóvel disponível')).toBeInTheDocument()
+
+    rerender(<TrustStats availableCount={0} />)
+    expect(screen.getByText('0')).toBeInTheDocument()
+
+    rerender(<TrustStats availableCount={0} isLoading />)
+    expect(screen.getByText('...')).toBeInTheDocument()
   })
 
   it('renders HowItWorks with section heading and 3 steps', () => {

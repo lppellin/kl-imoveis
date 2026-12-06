@@ -72,10 +72,10 @@ export function FeaturedPropertiesCarousel({
         className="mb-8 flex items-end justify-between gap-4"
       >
         <div>
-          <p className="mb-2 text-xs font-semibold tracking-[0.18em] text-[#7C4A06] uppercase">
+          <p className="mb-2 text-xs font-semibold tracking-[0.18em] text-[#E95D13] uppercase">
             Últimas novidades
           </p>
-          <h2 className="font-display text-2xl font-semibold text-[#1F1810] sm:text-4xl">
+          <h2 className="font-display text-2xl font-semibold text-[#1E1E40] sm:text-4xl">
             Imóveis em destaque
           </h2>
         </div>
@@ -83,7 +83,7 @@ export function FeaturedPropertiesCarousel({
         <button
           type="button"
           onClick={onViewAll}
-          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#7C4A06]/25 bg-white px-4 py-2 text-sm font-semibold text-[#7C4A06] shadow-xs transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#7C4A06] hover:bg-[#7C4A06] hover:text-white active:scale-[0.98]"
+          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#E95D13]/25 bg-white px-4 py-2 text-sm font-semibold text-[#E95D13] shadow-xs transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#E95D13] hover:bg-[#E95D13] hover:text-white active:scale-[0.98]"
         >
           Ver mais
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -100,8 +100,8 @@ export function FeaturedPropertiesCarousel({
           {loadError}
         </div>
       ) : featured.length === 0 ? (
-        <div className="rounded-2xl border border-[#1F1810]/10 bg-white p-10 text-center shadow-sm">
-          <p className="text-base text-[#1F1810]/75">
+        <div className="rounded-2xl border border-[#1E1E40]/10 bg-white p-10 text-center shadow-sm">
+          <p className="text-base text-[#1E1E40]/75">
             Nenhum imóvel disponível no momento.
           </p>
         </div>
@@ -112,7 +112,7 @@ export function FeaturedPropertiesCarousel({
             aria-label="Imóveis anteriores"
             disabled={!canScrollPrev}
             onClick={() => scrollPage(-1)}
-            className="absolute top-1/2 left-2 z-10 hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#1F1810]/15 bg-white/95 text-[#1F1810] shadow-lg backdrop-blur transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 hover:bg-[#7C4A06] hover:text-white active:scale-95 disabled:pointer-events-none disabled:opacity-0 sm:inline-flex lg:-left-3"
+            className="absolute top-1/2 left-2 z-10 hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#1E1E40]/15 bg-white/95 text-[#1E1E40] shadow-lg backdrop-blur transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 hover:bg-[#E95D13] hover:text-white active:scale-95 disabled:pointer-events-none disabled:opacity-0 sm:inline-flex lg:-left-3"
           >
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -143,7 +143,7 @@ export function FeaturedPropertiesCarousel({
             aria-label="Próximos imóveis"
             disabled={!canScrollNext}
             onClick={() => scrollPage(1)}
-            className="absolute top-1/2 right-2 z-10 hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#1F1810]/15 bg-white/95 text-[#1F1810] shadow-lg backdrop-blur transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 hover:bg-[#7C4A06] hover:text-white active:scale-95 disabled:pointer-events-none disabled:opacity-0 sm:inline-flex lg:-right-3"
+            className="absolute top-1/2 right-2 z-10 hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#1E1E40]/15 bg-white/95 text-[#1E1E40] shadow-lg backdrop-blur transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 hover:bg-[#E95D13] hover:text-white active:scale-95 disabled:pointer-events-none disabled:opacity-0 sm:inline-flex lg:-right-3"
           >
             <ChevronRight className="h-5 w-5" aria-hidden="true" />
           </button>

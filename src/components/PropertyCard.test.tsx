@@ -80,23 +80,46 @@ describe('PropertyCard', () => {
     const onSelect = vi.fn()
     render(<PropertyCard property={mockProperty} onSelect={onSelect} />)
 
-    const img = screen.getByRole('img', {
-      name: /Casa com quintal e área gourmet no Ariribá/i,
-    })
-    expect(img).toHaveAttribute('src', 'https://example.com/foto-1.jpg')
+    const getActiveImage = () =>
+      screen
+        .getAllByRole('img', {
+          name: /Casa com quintal e área gourmet no Ariribá/i,
+        })
+        .at(-1)
+
+    expect(getActiveImage()).toHaveAttribute(
+      'src',
+      'https://example.com/foto-1.jpg',
+    )
 
     fireEvent.click(screen.getByRole('button', { name: 'Próxima foto' }))
-    expect(img).toHaveAttribute('src', 'https://example.com/foto-2.jpg')
+    expect(getActiveImage()).toHaveAttribute(
+      'src',
+      'https://example.com/foto-2.jpg',
+    )
 
     fireEvent.click(screen.getByRole('button', { name: 'Foto anterior' }))
-    expect(img).toHaveAttribute('src', 'https://example.com/foto-1.jpg')
+    expect(getActiveImage()).toHaveAttribute(
+      'src',
+      'https://example.com/foto-1.jpg',
+    )
 
     fireEvent.click(screen.getByRole('button', { name: 'Foto anterior' }))
-    expect(img).toHaveAttribute('src', 'https://example.com/foto-3.jpg')
+    expect(getActiveImage()).toHaveAttribute(
+      'src',
+      'https://example.com/foto-3.jpg',
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ir para foto 2' }))
+    expect(getActiveImage()).toHaveAttribute(
+      'src',
+      'https://example.com/foto-2.jpg',
+    )
 
     const favBtn = screen.getByRole('button', { name: 'Salvar imóvel' })
     fireEvent.click(favBtn)
     expect(favBtn).toHaveAttribute('aria-pressed', 'true')
+    expect(favBtn).toHaveClass('text-[#1E1E40]')
     expect(onSelect).not.toHaveBeenCalled()
   })
 
@@ -145,7 +168,7 @@ describe('PropertyCard', () => {
     const saleImageChip = saleChips.find((el) =>
       el.className.includes('rounded-full'),
     )
-    expect(saleImageChip).toHaveClass('text-[#7C4A06]')
+    expect(saleImageChip).toHaveClass('text-[#E95D13]')
 
     rerender(
       <PropertyCard property={{ ...mockProperty, purpose: 'Aluguel' }} />,
@@ -155,6 +178,6 @@ describe('PropertyCard', () => {
     const rentImageChip = rentChips.find((el) =>
       el.className.includes('rounded-full'),
     )
-    expect(rentImageChip).toHaveClass('text-[#2E5A4E]')
+    expect(rentImageChip).toHaveClass('text-[#1E1E40]')
   })
 })

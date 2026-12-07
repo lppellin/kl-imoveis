@@ -1,3 +1,12 @@
+import {
+  handleCreateProperty,
+  handleDeleteProperty,
+  handleListAdminProperties,
+  handleListPublicProperties,
+  handleUpdateProperty,
+  type D1DatabaseLike,
+} from './properties'
+
 export interface R2PutOptions {
   httpMetadata?: {
     contentType?: string
@@ -12,6 +21,7 @@ export interface R2BucketLike {
 
 export interface WorkerEnv {
   BUCKET: R2BucketLike
+  DB: D1DatabaseLike
   ADMIN_USER: string
   ADMIN_PASS: string
   AUTH_SECRET: string
@@ -127,7 +137,7 @@ function buildCorsHeaders(request: Request, env: WorkerEnv): Headers {
 
   if (allowed.includes(origin)) {
     headers.set('Access-Control-Allow-Origin', origin)
-    headers.set('Access-Control-Allow-Methods', 'POST, DELETE, OPTIONS')
+    headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
     headers.set('Access-Control-Allow-Headers', 'Authorization, Content-Type')
     headers.set('Access-Control-Max-Age', '86400')
     headers.set('Vary', 'Origin')
@@ -272,6 +282,36 @@ export default {
         await env.BUCKET.delete(keys)
       }
       return jsonResponse({ deleted: keys.length }, 200, corsHeaders)
+    }
+
+    if (url.pathname === '/properties' && request.method === 'GET') {
+      return handleListPublicProperties(url, env.DB, corsHeaders)
+    }
+
+    if (url.pathname === '/admin/properties' && request.method === 'GET') {
+      if (!(await isAuthorized(request, env))) {
+        return jsonResponse({ error: 'Sessão expirada ou não autorizada.' }, 401, corsHeaders)
+      }
+      return handleListAdminProperties(env.DB, corsHeaders)
+    }
+
+    if (url.pathname === '/properties' && request.method === 'POST') {
+      if (!(await isAuthorized(request, env))) {
+        return jsonResponse({ error: 'Sessão expirada ou não autorizada.' }, 401, corsHeaders)
+      }
+      return handleCreateProperty(request, url, env.DB, corsHeaders)
+    }
+
+    const propertyIdMatch = /^\/properties\/([^/]+)$/.exec(url.pathname)
+    if (propertyIdMatch && (request.method === 'PUT' || request.method === 'DELETE')) {
+      if (!(await isAuthorized(request, env))) {
+        return jsonResponse({ error: 'Sessão expirada ou não autorizada.' }, 401, corsHeaders)
+      }
+      const id = decodeURIComponent(propertyIdMatch[1])
+      if (request.method === 'PUT') {
+        return handleUpdateProperty(id, request, url, env.DB, corsHeaders)
+      }
+      return handleDeleteProperty(id, url, env.DB, corsHeaders)
     }
 
     return jsonResponse({ error: 'Rota não encontrada.' }, 404, corsHeaders)

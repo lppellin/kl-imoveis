@@ -1,12 +1,285 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import worker, { TOKEN_TTL_SECONDS, type WorkerEnv } from './index'
+import type { D1DatabaseLike, PropertyRow } from './properties'
 
-function createMockEnv(overrides: Partial<WorkerEnv> = {}) {
+function createMockD1(initialRows: PropertyRow[] = []) {
+  const rows = new Map<string, PropertyRow>()
+  for (const row of initialRows) {
+    rows.set(row.id, { ...row })
+  }
+
+  const db: D1DatabaseLike = {
+    prepare(sql: string) {
+      let bindings: unknown[] = []
+      const normalized = sql.replace(/\s+/g, ' ').trim().toUpperCase()
+
+      const statement = {
+        bind(...values: unknown[]) {
+          bindings = values
+          return statement
+        },
+        async all<T = unknown>() {
+          const list = Array.from(rows.values()).sort((a, b) =>
+            b.created_at.localeCompare(a.created_at),
+          )
+          if (normalized.includes('WHERE IS_HIDDEN = 0')) {
+            return { results: list.filter((r) => r.is_hidden === 0) as T[] }
+          }
+          return { results: list as T[] }
+        },
+        async first<T = unknown>() {
+          if (normalized.startsWith('SELECT') && normalized.includes('WHERE ID = ?')) {
+            const id = String(bindings[0])
+            const found = rows.get(id)
+            return (found ? { ...found } : null) as T | null
+          }
+          return null
+        },
+        async run() {
+          if (normalized.startsWith('INSERT INTO PROPERTIES')) {
+            const [
+              id,
+              code,
+              title,
+              headline,
+              type,
+              purpose,
+              neighborhood,
+              city,
+              state,
+              area_m2,
+              built_area_m2,
+              land_area_m2,
+              suites,
+              bedrooms,
+              bathrooms,
+              parking_spaces,
+              furnished_status,
+              iptu,
+              price,
+              images,
+              description,
+              latitude,
+              longitude,
+              is_hidden,
+              created_at,
+              updated_at,
+            ] = bindings as [
+              string,
+              string,
+              string,
+              string | null,
+              PropertyRow['type'],
+              PropertyRow['purpose'],
+              string,
+              string,
+              string,
+              number,
+              number | null,
+              number | null,
+              number | null,
+              number,
+              number,
+              number,
+              string | null,
+              number | null,
+              number,
+              string,
+              string | null,
+              number | null,
+              number | null,
+              number,
+              string,
+              string,
+            ]
+
+            for (const existing of rows.values()) {
+              if (existing.code === code) {
+                throw new Error('D1_ERROR: UNIQUE constraint failed: properties.code')
+              }
+            }
+
+            rows.set(id, {
+              id,
+              code,
+              title,
+              headline,
+              type,
+              purpose,
+              neighborhood,
+              city,
+              state,
+              area_m2,
+              built_area_m2,
+              land_area_m2,
+              suites,
+              bedrooms,
+              bathrooms,
+              parking_spaces,
+              furnished_status,
+              iptu,
+              price,
+              images,
+              description,
+              latitude,
+              longitude,
+              is_hidden,
+              created_at,
+              updated_at,
+            })
+            return { success: true, meta: { changes: 1 } }
+          }
+
+          if (normalized.startsWith('UPDATE PROPERTIES SET')) {
+            const [
+              code,
+              title,
+              headline,
+              type,
+              purpose,
+              neighborhood,
+              city,
+              state,
+              area_m2,
+              built_area_m2,
+              land_area_m2,
+              suites,
+              bedrooms,
+              bathrooms,
+              parking_spaces,
+              furnished_status,
+              iptu,
+              price,
+              images,
+              description,
+              latitude,
+              longitude,
+              is_hidden,
+              updated_at,
+              id,
+            ] = bindings as [
+              string,
+              string,
+              string | null,
+              PropertyRow['type'],
+              PropertyRow['purpose'],
+              string,
+              string,
+              string,
+              number,
+              number | null,
+              number | null,
+              number | null,
+              number,
+              number,
+              number,
+              string | null,
+              number | null,
+              number,
+              string,
+              string | null,
+              number | null,
+              number | null,
+              number,
+              string,
+              string,
+            ]
+
+            const current = rows.get(id)
+            if (!current) {
+              return { success: true, meta: { changes: 0 } }
+            }
+
+            for (const existing of rows.values()) {
+              if (existing.id !== id && existing.code === code) {
+                throw new Error('D1_ERROR: UNIQUE constraint failed: properties.code')
+              }
+            }
+
+            rows.set(id, {
+              ...current,
+              code,
+              title,
+              headline,
+              type,
+              purpose,
+              neighborhood,
+              city,
+              state,
+              area_m2,
+              built_area_m2,
+              land_area_m2,
+              suites,
+              bedrooms,
+              bathrooms,
+              parking_spaces,
+              furnished_status,
+              iptu,
+              price,
+              images,
+              description,
+              latitude,
+              longitude,
+              is_hidden,
+              updated_at,
+            })
+            return { success: true, meta: { changes: 1 } }
+          }
+
+          if (normalized.startsWith('DELETE FROM PROPERTIES WHERE ID = ?')) {
+            const id = String(bindings[0])
+            const deleted = rows.delete(id)
+            return { success: true, meta: { changes: deleted ? 1 : 0 } }
+          }
+
+          throw new Error(`Unexpected SQL in mock D1: ${sql}`)
+        },
+      }
+
+      return statement
+    },
+  }
+
+  return { db, rows }
+}
+
+const SAMPLE_PROPERTY_PAYLOAD = {
+  code: 'KL-500',
+  title: 'Casa moderna',
+  headline: 'Casa moderna no Centro',
+  type: 'Casa' as const,
+  purpose: 'Venda' as const,
+  neighborhood: 'Centro',
+  city: 'Balneário Camboriú',
+  state: 'sc',
+  areaM2: 200,
+  builtAreaM2: 180,
+  landAreaM2: 320,
+  suites: 1,
+  bedrooms: 3,
+  bathrooms: 2,
+  parkingSpaces: 2,
+  furnishedStatus: 'Mobiliado',
+  iptu: 150,
+  price: 980000,
+  images: ['https://cdn.kelwim.com.br/properties/2026/12/a.webp'],
+  description: 'Casa ampla com quintal.',
+  latitude: -26.9906,
+  longitude: -48.6348,
+  isHidden: false,
+}
+
+function createMockEnv(
+  overrides: Partial<WorkerEnv> = {},
+  initialRows: PropertyRow[] = [],
+) {
   const put = vi.fn().mockResolvedValue(undefined)
   const del = vi.fn().mockResolvedValue(undefined)
+  const { db, rows } = createMockD1(initialRows)
   const env: WorkerEnv = {
     BUCKET: { put, delete: del },
+    DB: db,
     ADMIN_USER: 'admin',
     ADMIN_PASS: 'super-secret-pass',
     AUTH_SECRET: '0123456789abcdef0123456789abcdef',
@@ -14,7 +287,7 @@ function createMockEnv(overrides: Partial<WorkerEnv> = {}) {
     ALLOWED_ORIGINS: 'http://localhost:5173,https://kelwim.com.br',
     ...overrides,
   }
-  return { env, put, del }
+  return { env, put, del, rows }
 }
 
 async function loginAndGetToken(env: WorkerEnv): Promise<{ token: string; expiresAt: number }> {
@@ -35,12 +308,12 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-describe('r2-upload worker', () => {
-  it('handles CORS preflight for allowed origins and omits header for disallowed origins', async () => {
+describe('kelwim-imoveis worker', () => {
+  it('handles CORS preflight for allowed origins with full CRUD methods and omits header for disallowed origins', async () => {
     const { env } = createMockEnv()
 
     const allowedRes = await worker.fetch(
-      new Request('https://worker.test/images', {
+      new Request('https://worker.test/properties', {
         method: 'OPTIONS',
         headers: { Origin: 'https://kelwim.com.br' },
       }),
@@ -48,6 +321,9 @@ describe('r2-upload worker', () => {
     )
     expect(allowedRes.status).toBe(204)
     expect(allowedRes.headers.get('Access-Control-Allow-Origin')).toBe('https://kelwim.com.br')
+    expect(allowedRes.headers.get('Access-Control-Allow-Methods')).toBe(
+      'GET, POST, PUT, DELETE, OPTIONS',
+    )
 
     const blockedRes = await worker.fetch(
       new Request('https://worker.test/images', {
@@ -204,5 +480,245 @@ describe('r2-upload worker', () => {
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual({ deleted: 1 })
     expect(del).toHaveBeenCalledWith(['properties/2026/11/abc.webp'])
+  })
+
+  it('lists only visible properties publicly with cache headers, and all properties on authenticated admin route', async () => {
+    const { env } = createMockEnv({}, [
+      {
+        id: 'id-visible',
+        code: 'KL-101',
+        title: 'Casa Visível',
+        headline: null,
+        type: 'Casa',
+        purpose: 'Venda',
+        neighborhood: 'Centro',
+        city: 'Itajaí',
+        state: 'SC',
+        area_m2: 150,
+        built_area_m2: 120,
+        land_area_m2: 300,
+        suites: 1,
+        bedrooms: 3,
+        bathrooms: 2,
+        parking_spaces: 2,
+        furnished_status: null,
+        iptu: null,
+        price: 750000,
+        images: '["https://cdn.kelwim.com.br/a.webp"]',
+        description: null,
+        latitude: -26.9,
+        longitude: -48.6,
+        is_hidden: 0,
+        created_at: '2026-12-01T10:00:00.000Z',
+        updated_at: '2026-12-01T10:00:00.000Z',
+      },
+      {
+        id: 'id-hidden',
+        code: 'KL-102',
+        title: 'Casa Oculta',
+        headline: null,
+        type: 'Casa',
+        purpose: 'Venda',
+        neighborhood: 'Fazenda',
+        city: 'Itajaí',
+        state: 'SC',
+        area_m2: 200,
+        built_area_m2: null,
+        land_area_m2: null,
+        suites: null,
+        bedrooms: 3,
+        bathrooms: 2,
+        parking_spaces: 1,
+        furnished_status: null,
+        iptu: null,
+        price: 820000,
+        images: '[]',
+        description: null,
+        latitude: null,
+        longitude: null,
+        is_hidden: 1,
+        created_at: '2026-12-02T10:00:00.000Z',
+        updated_at: '2026-12-02T10:00:00.000Z',
+      },
+    ])
+
+    const publicRes = await worker.fetch(
+      new Request('https://worker.test/properties', {
+        method: 'GET',
+        headers: { Origin: 'https://kelwim.com.br' },
+      }),
+      env,
+    )
+    expect(publicRes.status).toBe(200)
+    expect(publicRes.headers.get('Cache-Control')).toBe('public, max-age=60, s-maxage=300')
+    expect(publicRes.headers.get('Access-Control-Allow-Origin')).toBe('https://kelwim.com.br')
+    const publicList = (await publicRes.json()) as Array<{
+      id: string
+      code: string
+      images: string[]
+      isHidden: boolean
+      latitude?: number
+      longitude?: number
+    }>
+    expect(publicList).toHaveLength(1)
+    expect(publicList[0]).toMatchObject({
+      id: 'id-visible',
+      code: 'KL-101',
+      images: ['https://cdn.kelwim.com.br/a.webp'],
+      isHidden: false,
+      latitude: -26.9,
+      longitude: -48.6,
+    })
+
+    const unauthAdminRes = await worker.fetch(
+      new Request('https://worker.test/admin/properties', { method: 'GET' }),
+      env,
+    )
+    expect(unauthAdminRes.status).toBe(401)
+
+    const { token } = await loginAndGetToken(env)
+    const adminRes = await worker.fetch(
+      new Request('https://worker.test/admin/properties', {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${token}` },
+      }),
+      env,
+    )
+    expect(adminRes.status).toBe(200)
+    expect(adminRes.headers.get('Cache-Control')).toBe('no-store')
+    const adminList = (await adminRes.json()) as Array<{ id: string; isHidden: boolean }>
+    expect(adminList).toHaveLength(2)
+    expect(adminList[0]).toMatchObject({ id: 'id-hidden', isHidden: true })
+    expect(adminList[1]).toMatchObject({ id: 'id-visible', isHidden: false })
+  })
+
+  it('supports authenticated D1 CRUD (POST, PUT, DELETE) with validation, 409 duplicate code, and 404', async () => {
+    const { env } = createMockEnv()
+    const { token } = await loginAndGetToken(env)
+
+    // Unauthenticated POST rejected
+    const unauthPost = await worker.fetch(
+      new Request('https://worker.test/properties', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(SAMPLE_PROPERTY_PAYLOAD),
+      }),
+      env,
+    )
+    expect(unauthPost.status).toBe(401)
+
+    // Invalid payload rejected with 400
+    const badPost = await worker.fetch(
+      new Request('https://worker.test/properties', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ ...SAMPLE_PROPERTY_PAYLOAD, price: -10 }),
+      }),
+      env,
+    )
+    expect(badPost.status).toBe(400)
+
+    // Create valid property
+    const createRes = await worker.fetch(
+      new Request('https://worker.test/properties', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(SAMPLE_PROPERTY_PAYLOAD),
+      }),
+      env,
+    )
+    expect(createRes.status).toBe(201)
+    const created = (await createRes.json()) as {
+      id: string
+      code: string
+      state: string
+      price: number
+    }
+    expect(created.id).toBeTruthy()
+    expect(created.code).toBe('KL-500')
+    expect(created.state).toBe('SC')
+
+    // Duplicate code -> 409
+    const dupRes = await worker.fetch(
+      new Request('https://worker.test/properties', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(SAMPLE_PROPERTY_PAYLOAD),
+      }),
+      env,
+    )
+    expect(dupRes.status).toBe(409)
+    expect(await dupRes.json()).toEqual({
+      error: 'Já existe um imóvel cadastrado com este código.',
+    })
+
+    // Update property
+    const updateRes = await worker.fetch(
+      new Request(`https://worker.test/properties/${created.id}`, {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ...SAMPLE_PROPERTY_PAYLOAD,
+          title: 'Casa Atualizada',
+          price: 1050000,
+          isHidden: true,
+        }),
+      }),
+      env,
+    )
+    expect(updateRes.status).toBe(200)
+    expect(await updateRes.json()).toMatchObject({
+      id: created.id,
+      title: 'Casa Atualizada',
+      price: 1050000,
+      isHidden: true,
+    })
+
+    // Update non-existent -> 404
+    const missingPut = await worker.fetch(
+      new Request('https://worker.test/properties/non-existent-id', {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(SAMPLE_PROPERTY_PAYLOAD),
+      }),
+      env,
+    )
+    expect(missingPut.status).toBe(404)
+
+    // Delete property
+    const deleteRes = await worker.fetch(
+      new Request(`https://worker.test/properties/${created.id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      }),
+      env,
+    )
+    expect(deleteRes.status).toBe(200)
+    expect(await deleteRes.json()).toEqual({ deleted: true })
+
+    // Delete again -> 404
+    const missingDelete = await worker.fetch(
+      new Request(`https://worker.test/properties/${created.id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      }),
+      env,
+    )
+    expect(missingDelete.status).toBe(404)
   })
 })

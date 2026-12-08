@@ -1,4 +1,4 @@
-name = "kelwim-imoveis-r2-upload"
+name = "kelwim-imoveis-worker"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 

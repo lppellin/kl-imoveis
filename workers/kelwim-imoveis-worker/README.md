@@ -8,7 +8,7 @@ Este Worker centraliza:
 ## 1. Pré-requisitos
 
 ```bash
-cd workers/r2-upload
+cd workers/kelwim-imoveis-worker
 npm install
 npx wrangler login
 ```
@@ -19,7 +19,7 @@ npx wrangler login
 npx wrangler d1 create kelwim-imoveis-db
 ```
 
-Copie o `database_id` retornado e cole em `workers/r2-upload/wrangler.toml` dentro de `[[d1_databases]]`.
+Copie o `database_id` retornado e cole em `workers/kelwim-imoveis-worker/wrangler.toml` dentro de `[[d1_databases]]`.
 
 Aplique as migrations (schema + índices + seed inicial idempotente):
 
@@ -39,7 +39,7 @@ npx wrangler r2 bucket create kelwim-imoveis-media
 
 No painel da Cloudflare → **R2** → `kelwim-imoveis-media` → **Settings**:
 - Conecte um domínio customizado (ex.: `https://midia.seudominio.com.br`) **ou** ative o acesso público `r2.dev`.
-- Atualize `PUBLIC_BASE_URL` e `ALLOWED_ORIGINS` em `workers/r2-upload/wrangler.toml` (inclua o domínio de produção do Cloudflare Pages e `http://localhost:5173` para dev).
+- Atualize `PUBLIC_BASE_URL` e `ALLOWED_ORIGINS` em `workers/kelwim-imoveis-worker/wrangler.toml` (inclua o domínio de produção do Cloudflare Pages e `http://localhost:5173` para dev).
 
 ## 4. Configurar os secrets do Worker
 
@@ -57,7 +57,7 @@ npx wrangler secret put AUTH_SECRET
 npm run deploy
 ```
 
-Copie a URL publicada (ex.: `https://kelwim-imoveis-r2-upload.<sua-conta>.workers.dev`) e defina `VITE_API_URL` no `.env` local e nas variáveis de ambiente do **Cloudflare Pages** (o frontend também mantém compatibilidade com `VITE_UPLOAD_WORKER_URL`).
+Copie a URL publicada (ex.: `https://kelwim-imoveis-worker.<sua-conta>.workers.dev`) e defina `VITE_API_URL` no `.env` local e nas variáveis de ambiente do **Cloudflare Pages** (o frontend também mantém compatibilidade com `VITE_UPLOAD_WORKER_URL`).
 
 ## 6. Deploy do frontend no Cloudflare Pages
 

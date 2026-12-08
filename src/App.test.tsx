@@ -202,7 +202,7 @@ describe('App Home Page & Navigation', () => {
     const mainNav = screen.getByRole('navigation', {
       name: 'Navegação principal',
     })
-    fireEvent.click(within(mainNav).getByRole('button', { name: 'Comprar' }))
+    fireEvent.click(within(mainNav).getByRole('link', { name: 'Comprar' }))
 
     expect(window.location.pathname).toBe('/imoveis')
     expect(window.location.search).toBe('?finalidade=Venda')
@@ -222,7 +222,7 @@ describe('App Home Page & Navigation', () => {
     expect(screen.getByLabelText('Preço máximo')).toHaveValue('')
 
     const footer = screen.getByRole('contentinfo')
-    fireEvent.click(within(footer).getByRole('button', { name: 'Alugar' }))
+    fireEvent.click(within(footer).getByRole('link', { name: 'Alugar' }))
 
     expect(window.location.pathname).toBe('/imoveis')
     expect(window.location.search).toBe('?finalidade=Aluguel')

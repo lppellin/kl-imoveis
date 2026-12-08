@@ -1,4 +1,5 @@
 import { Check, MessageCircle } from 'lucide-react'
+import { trackWhatsAppClick } from '../lib/analytics'
 import { BROKER_WHATSAPP_URL } from './BrokerContact'
 import { Reveal } from './motion/MotionPrimitives'
 
@@ -37,6 +38,7 @@ export function SellRentCta() {
           href={BROKER_WHATSAPP_URL}
           target="_blank"
           rel="noreferrer"
+          onClick={() => trackWhatsAppClick('sell_rent_cta')}
           className="mt-8 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#E95D13] px-7 text-sm font-semibold text-white transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#E95D13]/90 hover:shadow-md active:scale-[0.98] sm:w-auto"
         >
           <MessageCircle className="h-4 w-4" aria-hidden="true" />

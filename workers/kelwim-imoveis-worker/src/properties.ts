@@ -82,6 +82,8 @@ const VALID_TYPES = new Set<PropertyType>(['Casa', 'Apartamento', 'Cobertura', '
 const VALID_PURPOSES = new Set<PropertyPurpose>(['Venda', 'Aluguel'])
 const PUBLIC_CACHE_CONTROL = 'public, max-age=60, s-maxage=300'
 const DUPLICATE_CODE_MESSAGE = 'Já existe um imóvel cadastrado com este código.'
+const MAX_IMAGES_PER_PROPERTY = 50
+const MAX_IMAGE_URL_LENGTH = 2048
 
 function getDefaultEdgeCache(): Cache | null {
   const cacheStorage = (globalThis as { caches?: { default?: Cache } }).caches
@@ -110,6 +112,7 @@ function buildJsonResponse(
 ): Response {
   const headers = new Headers(corsHeaders)
   headers.set('Content-Type', 'application/json')
+  headers.set('X-Content-Type-Options', 'nosniff')
   if (cacheControl) {
     headers.set('Cache-Control', cacheControl)
   }
@@ -165,17 +168,46 @@ export function mapRowToProperty(row: PropertyRow): PropertyResponse {
   }
 }
 
-function parseRequiredString(value: unknown, field: string): { ok: true; value: string } | { ok: false; error: string } {
+function parseRequiredString(
+  value: unknown,
+  field: string,
+  maxLength: number,
+): { ok: true; value: string } | { ok: false; error: string } {
   if (typeof value !== 'string' || value.trim().length === 0) {
     return { ok: false, error: `Campo "${field}" é obrigatório.` }
   }
-  return { ok: true, value: value.trim() }
+  const trimmed = value.trim()
+  if (trimmed.length > maxLength) {
+    return { ok: false, error: `Campo "${field}" excede o limite de ${maxLength} caracteres.` }
+  }
+  return { ok: true, value: trimmed }
 }
 
-function parseOptionalString(value: unknown): string | undefined {
-  if (typeof value !== 'string') return undefined
+function parseOptionalString(
+  value: unknown,
+  field: string,
+  maxLength: number,
+): { ok: true; value: string | undefined } | { ok: false; error: string } {
+  if (value === undefined || value === null) return { ok: true, value: undefined }
+  if (typeof value !== 'string') {
+    return { ok: false, error: `Campo "${field}" deve ser texto.` }
+  }
   const trimmed = value.trim()
-  return trimmed.length > 0 ? trimmed : undefined
+  if (trimmed.length === 0) return { ok: true, value: undefined }
+  if (trimmed.length > maxLength) {
+    return { ok: false, error: `Campo "${field}" excede o limite de ${maxLength} caracteres.` }
+  }
+  return { ok: true, value: trimmed }
+}
+
+function isAllowedImageUrl(value: string): boolean {
+  if (value.length > MAX_IMAGE_URL_LENGTH) return false
+  try {
+    const parsed = new URL(value)
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:'
+  } catch {
+    return false
+  }
 }
 
 function parsePositiveNumber(value: unknown, field: string): { ok: true; value: number } | { ok: false; error: string } {
@@ -220,16 +252,22 @@ export function validatePropertyPayload(
   }
   const obj = raw as Record<string, unknown>
 
-  const code = parseRequiredString(obj.code, 'code')
+  const code = parseRequiredString(obj.code, 'code', 50)
   if (!code.ok) return code
-  const title = parseRequiredString(obj.title, 'title')
+  const title = parseRequiredString(obj.title, 'title', 200)
   if (!title.ok) return title
-  const neighborhood = parseRequiredString(obj.neighborhood, 'neighborhood')
+  const neighborhood = parseRequiredString(obj.neighborhood, 'neighborhood', 120)
   if (!neighborhood.ok) return neighborhood
-  const city = parseRequiredString(obj.city, 'city')
+  const city = parseRequiredString(obj.city, 'city', 120)
   if (!city.ok) return city
-  const state = parseRequiredString(obj.state, 'state')
+  const state = parseRequiredString(obj.state, 'state', 10)
   if (!state.ok) return state
+  const headline = parseOptionalString(obj.headline, 'headline', 300)
+  if (!headline.ok) return headline
+  const furnishedStatus = parseOptionalString(obj.furnishedStatus, 'furnishedStatus', 80)
+  if (!furnishedStatus.ok) return furnishedStatus
+  const description = parseOptionalString(obj.description, 'description', 10_000)
+  if (!description.ok) return description
 
   if (typeof obj.type !== 'string' || !VALID_TYPES.has(obj.type as PropertyType)) {
     return { ok: false, error: 'Campo "type" inválido.' }
@@ -266,17 +304,32 @@ export function validatePropertyPayload(
   if (obj.images !== undefined && !Array.isArray(obj.images)) {
     return { ok: false, error: 'Campo "images" deve ser um array de URLs.' }
   }
-  const images = (Array.isArray(obj.images) ? obj.images : [])
-    .filter((item): item is string => typeof item === 'string')
-    .map((item) => item.trim())
-    .filter(Boolean)
+  const rawImages = Array.isArray(obj.images) ? obj.images : []
+  if (rawImages.length > MAX_IMAGES_PER_PROPERTY) {
+    return {
+      ok: false,
+      error: `Limite máximo de ${MAX_IMAGES_PER_PROPERTY} imagens por imóvel.`,
+    }
+  }
+  const images: string[] = []
+  for (const item of rawImages) {
+    if (typeof item !== 'string') {
+      return { ok: false, error: 'Todas as URLs em "images" devem ser strings válidas.' }
+    }
+    const trimmed = item.trim()
+    if (!trimmed) continue
+    if (!isAllowedImageUrl(trimmed)) {
+      return { ok: false, error: 'URLs de imagem devem usar protocolo http:// ou https://.' }
+    }
+    images.push(trimmed)
+  }
 
   return {
     ok: true,
     data: {
       code: code.value,
       title: title.value,
-      headline: parseOptionalString(obj.headline),
+      headline: headline.value,
       type: obj.type as PropertyType,
       purpose: obj.purpose as PropertyPurpose,
       neighborhood: neighborhood.value,
@@ -289,11 +342,11 @@ export function validatePropertyPayload(
       bedrooms: bedrooms.value,
       bathrooms: bathrooms.value,
       parkingSpaces: parkingSpaces.value,
-      furnishedStatus: parseOptionalString(obj.furnishedStatus),
+      furnishedStatus: furnishedStatus.value,
       iptu: iptu.value,
       price: price.value,
       images,
-      description: parseOptionalString(obj.description),
+      description: description.value,
       latitude: latitude.value,
       longitude: longitude.value,
       isHidden: Boolean(obj.isHidden),
@@ -335,6 +388,7 @@ export async function handleListPublicProperties(
       headers: {
         'Content-Type': 'application/json',
         'Cache-Control': PUBLIC_CACHE_CONTROL,
+        'X-Content-Type-Options': 'nosniff',
       },
     })
     await cache.put(cacheKey, cacheable)
@@ -343,6 +397,7 @@ export async function handleListPublicProperties(
   const headers = new Headers(corsHeaders)
   headers.set('Content-Type', 'application/json')
   headers.set('Cache-Control', PUBLIC_CACHE_CONTROL)
+  headers.set('X-Content-Type-Options', 'nosniff')
   return new Response(payload, { status: 200, headers })
 }
 

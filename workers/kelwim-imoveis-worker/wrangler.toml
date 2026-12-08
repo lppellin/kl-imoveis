@@ -12,6 +12,11 @@ database_name = "kelwim-imoveis-db"
 database_id = "c5a258d1-1438-414f-9ea1-4aaad6100070"
 migrations_dir = "migrations"
 
+[[ratelimits]]
+name = "LOGIN_RATE_LIMITER"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
+
 [vars]
 PUBLIC_BASE_URL = "https://pub-4d817e1df8a94f4caa20deb01855daae.r2.dev"
 ALLOWED_ORIGINS = "http://localhost:5173"

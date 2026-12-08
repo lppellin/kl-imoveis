@@ -360,8 +360,11 @@ describe('kelwim-imoveis worker', () => {
     const { env, put } = createMockEnv()
     const { token } = await loginAndGetToken(env)
 
+    const webpHeader = new Uint8Array([
+      0x52, 0x49, 0x46, 0x46, 0x10, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50,
+    ])
     const formData = new FormData()
-    formData.append('file', new File([new Uint8Array([1, 2, 3, 4])], 'sala.webp', { type: 'image/webp' }))
+    formData.append('file', new File([webpHeader], 'sala.webp', { type: 'image/webp' }))
 
     const res = await worker.fetch(
       new Request('https://worker.test/images', {
@@ -720,5 +723,135 @@ describe('kelwim-imoveis worker', () => {
       env,
     )
     expect(missingDelete.status).toBe(404)
+  })
+
+  it('rate limits POST /auth/login via LOGIN_RATE_LIMITER and sets no-store + nosniff headers', async () => {
+    const limit = vi
+      .fn()
+      .mockResolvedValueOnce({ success: true })
+      .mockResolvedValueOnce({ success: false })
+    const { env } = createMockEnv({ LOGIN_RATE_LIMITER: { limit } })
+
+    const okRes = await worker.fetch(
+      new Request('https://worker.test/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'CF-Connecting-IP': '203.0.113.10',
+        },
+        body: JSON.stringify({ username: 'admin', password: 'super-secret-pass' }),
+      }),
+      env,
+    )
+    expect(okRes.status).toBe(200)
+    expect(okRes.headers.get('Cache-Control')).toBe('no-store')
+    expect(okRes.headers.get('X-Content-Type-Options')).toBe('nosniff')
+    expect(limit).toHaveBeenCalledWith({ key: 'login:203.0.113.10' })
+
+    const blockedRes = await worker.fetch(
+      new Request('https://worker.test/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'CF-Connecting-IP': '203.0.113.10',
+        },
+        body: JSON.stringify({ username: 'admin', password: 'super-secret-pass' }),
+      }),
+      env,
+    )
+    expect(blockedRes.status).toBe(429)
+    expect(blockedRes.headers.get('Cache-Control')).toBe('no-store')
+    expect(blockedRes.headers.get('X-Content-Type-Options')).toBe('nosniff')
+  })
+
+  it('rejects spoofed image uploads whose magic bytes do not match declared MIME', async () => {
+    const { env, put } = createMockEnv()
+    const { token } = await loginAndGetToken(env)
+
+    const spoofedForm = new FormData()
+    spoofedForm.append(
+      'file',
+      new File(['<svg onload=alert(1)></svg>'], 'evil.webp', { type: 'image/webp' }),
+    )
+
+    const res = await worker.fetch(
+      new Request('https://worker.test/images', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: spoofedForm,
+      }),
+      env,
+    )
+    expect(res.status).toBe(415)
+    expect(put).not.toHaveBeenCalled()
+  })
+
+  it('rejects unsafe image URLs and oversized property fields, and safely handles malformed IDs and D1 failures', async () => {
+    const { env } = createMockEnv()
+    const { token } = await loginAndGetToken(env)
+
+    const badUrlRes = await worker.fetch(
+      new Request('https://worker.test/properties', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ...SAMPLE_PROPERTY_PAYLOAD,
+          images: ['javascript:alert(1)'],
+        }),
+      }),
+      env,
+    )
+    expect(badUrlRes.status).toBe(400)
+
+    const dataUrlRes = await worker.fetch(
+      new Request('https://worker.test/properties', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ...SAMPLE_PROPERTY_PAYLOAD,
+          images: ['data:image/png;base64,AAAA'],
+        }),
+      }),
+      env,
+    )
+    expect(dataUrlRes.status).toBe(400)
+
+    const malformedIdRes = await worker.fetch(
+      new Request('https://worker.test/properties/%E0%A4%A', {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Origin: 'http://localhost:5173',
+        },
+      }),
+      env,
+    )
+    expect(malformedIdRes.status).toBe(400)
+    expect(malformedIdRes.headers.get('Access-Control-Allow-Origin')).toBe('http://localhost:5173')
+    expect(malformedIdRes.headers.get('X-Content-Type-Options')).toBe('nosniff')
+
+    const failingDb: D1DatabaseLike = {
+      prepare() {
+        throw new Error('SQLITE_INTERNAL_SECRET_DETAIL')
+      },
+    }
+    const { env: failingEnv } = createMockEnv({ DB: failingDb })
+    const errRes = await worker.fetch(
+      new Request('https://worker.test/properties', {
+        method: 'GET',
+        headers: { Origin: 'http://localhost:5173' },
+      }),
+      failingEnv,
+    )
+    expect(errRes.status).toBe(500)
+    expect(errRes.headers.get('Access-Control-Allow-Origin')).toBe('http://localhost:5173')
+    expect(errRes.headers.get('X-Content-Type-Options')).toBe('nosniff')
+    expect(await errRes.json()).toEqual({ error: 'Erro interno do servidor.' })
   })
 })

@@ -113,9 +113,29 @@ describe('adminAuth', () => {
     expect(getUploadWorkerUrl()).toBe('https://api.kelwim.com.br')
   })
 
-  it('treats VITE_API_URL="/" as configured same-origin with empty base URL', () => {
+  it('treats VITE_API_URL="/" as configured same-origin with empty base URL and fetches /auth/login', async () => {
     vi.stubEnv('VITE_API_URL', '/')
     expect(isApiConfigured()).toBe(true)
     expect(getApiBaseUrl()).toBe('')
+    expect(isAdminAuthenticated()).toBe(false)
+
+    const futureExp = Date.now() + 86_400_000
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify({ token: 'same.origin.token', expiresAt: futureExp }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    )
+
+    expect(await loginAdmin('admin', 'secret')).toBe(true)
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/auth/login',
+      expect.objectContaining({
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: 'admin', password: 'secret' }),
+      }),
+    )
+    expect(isAdminAuthenticated()).toBe(true)
   })
 })

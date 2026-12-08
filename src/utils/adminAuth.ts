@@ -1,4 +1,4 @@
-import { getApiBaseUrl } from '../lib/api'
+import { getApiBaseUrl, isApiConfigured } from '../lib/api'
 
 export const ADMIN_SESSION_KEY = 'kelwim_admin_authenticated'
 export const ADMIN_TOKEN_SESSION_KEY = 'kelwim_admin_token_session'
@@ -49,7 +49,7 @@ export function getAdminToken(): string | null {
 
 export function isAdminAuthenticated(): boolean {
   if (typeof window === 'undefined') return false
-  if (getUploadWorkerUrl()) {
+  if (isApiConfigured()) {
     return getAdminToken() !== null
   }
   return window.sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true'
@@ -59,14 +59,15 @@ export async function loginAdmin(
   username: string,
   password: string,
 ): Promise<boolean> {
-  const workerUrl = getUploadWorkerUrl()
-  if (!workerUrl) {
+  if (!isApiConfigured()) {
     if (!validateAdminCredentials(username, password)) {
       return false
     }
     window.sessionStorage.setItem(ADMIN_SESSION_KEY, 'true')
     return true
   }
+
+  const workerUrl = getUploadWorkerUrl()
 
   let response: Response
   try {

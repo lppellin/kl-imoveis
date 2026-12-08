@@ -1,36 +1,10 @@
-import type { SupabaseClient } from '@supabase/supabase-js'
 import { MOCK_PROPERTIES } from '../data/properties'
-import { getSupabaseClient } from '../lib/supabase'
-import type { Property, PropertyPurpose, PropertyType } from '../types/property'
+import { getApiBaseUrl } from '../lib/api'
+import type { Property } from '../types/property'
+import { getAdminToken, logoutAdmin } from '../utils/adminAuth'
+import { AdminSessionExpiredError } from './imageUploadService'
 
 export type PropertyInput = Omit<Property, 'id'>
-
-export interface PropertyRow {
-  id: string
-  code: string
-  title: string
-  headline: string | null
-  type: PropertyType
-  purpose: PropertyPurpose
-  neighborhood: string
-  city: string
-  state: string
-  area_m2: number | string
-  built_area_m2: number | string | null
-  land_area_m2: number | string | null
-  suites: number | null
-  bedrooms: number
-  bathrooms: number
-  parking_spaces: number
-  furnished_status: string | null
-  iptu: number | string | null
-  price: number | string
-  images: string[] | null
-  description: string | null
-  is_hidden?: boolean | null
-  created_at?: string
-  updated_at?: string
-}
 
 const DUPLICATE_CODE_MESSAGE = 'Já existe um imóvel cadastrado com este código.'
 export const FALLBACK_STORAGE_KEY = 'kelwim_dev_properties'
@@ -74,12 +48,6 @@ function writeFallbackStore(next: Property[]): void {
   }
 }
 
-function toOptionalNumber(value: number | string | null | undefined): number | undefined {
-  if (value === null || value === undefined || value === '') return undefined
-  const parsed = Number(value)
-  return Number.isNaN(parsed) ? undefined : parsed
-}
-
 function toOptionalText(value: string | null | undefined): string | undefined {
   const trimmed = value?.trim()
   return trimmed ? trimmed : undefined
@@ -101,69 +69,6 @@ function normalizeInput(input: PropertyInput): PropertyInput {
   }
 }
 
-export function mapRowToProperty(row: PropertyRow): Property {
-  return {
-    id: row.id,
-    code: row.code,
-    title: row.title,
-    headline: toOptionalText(row.headline),
-    type: row.type,
-    purpose: row.purpose,
-    neighborhood: row.neighborhood,
-    city: row.city,
-    state: row.state,
-    areaM2: Number(row.area_m2),
-    builtAreaM2: toOptionalNumber(row.built_area_m2),
-    landAreaM2: toOptionalNumber(row.land_area_m2),
-    suites: toOptionalNumber(row.suites),
-    bedrooms: Number(row.bedrooms),
-    bathrooms: Number(row.bathrooms),
-    parkingSpaces: Number(row.parking_spaces),
-    furnishedStatus: toOptionalText(row.furnished_status),
-    iptu: toOptionalNumber(row.iptu),
-    price: Number(row.price),
-    images: Array.isArray(row.images) ? row.images : [],
-    description: toOptionalText(row.description),
-    isHidden: Boolean(row.is_hidden),
-  }
-}
-
-export function mapPropertyToRow(
-  input: PropertyInput,
-): Omit<PropertyRow, 'id' | 'created_at' | 'updated_at'> {
-  const clean = normalizeInput(input)
-  return {
-    code: clean.code,
-    title: clean.title,
-    headline: clean.headline ?? null,
-    type: clean.type,
-    purpose: clean.purpose,
-    neighborhood: clean.neighborhood,
-    city: clean.city,
-    state: clean.state,
-    area_m2: clean.areaM2,
-    built_area_m2: clean.builtAreaM2 ?? null,
-    land_area_m2: clean.landAreaM2 ?? null,
-    suites: clean.suites ?? null,
-    bedrooms: clean.bedrooms,
-    bathrooms: clean.bathrooms,
-    parking_spaces: clean.parkingSpaces,
-    furnished_status: clean.furnishedStatus ?? null,
-    iptu: clean.iptu ?? null,
-    price: clean.price,
-    images: clean.images,
-    description: clean.description ?? null,
-    is_hidden: Boolean(clean.isHidden),
-  }
-}
-
-function toRepositoryError(error: { code?: string; message?: string }): Error {
-  if (error.code === '23505') {
-    return new Error(DUPLICATE_CODE_MESSAGE)
-  }
-  return new Error(error.message || 'Erro ao comunicar com o banco de dados.')
-}
-
 function assertUniqueFallbackCode(code: string, excludeId?: string): void {
   const normalized = code.trim().toLowerCase()
   const exists = readFallbackStore().some(
@@ -172,6 +77,37 @@ function assertUniqueFallbackCode(code: string, excludeId?: string): void {
   if (exists) {
     throw new Error(DUPLICATE_CODE_MESSAGE)
   }
+}
+
+function requireAdminToken(): string {
+  const token = getAdminToken()
+  if (!token) {
+    logoutAdmin()
+    throw new AdminSessionExpiredError()
+  }
+  return token
+}
+
+async function readApiError(
+  response: Response,
+  fallbackMessage: string,
+): Promise<Error> {
+  if (response.status === 401) {
+    logoutAdmin()
+    return new AdminSessionExpiredError()
+  }
+  if (response.status === 409) {
+    return new Error(DUPLICATE_CODE_MESSAGE)
+  }
+  try {
+    const payload = (await response.json()) as { error?: unknown }
+    if (typeof payload.error === 'string' && payload.error.trim()) {
+      return new Error(payload.error)
+    }
+  } catch {
+    // Non-JSON error response
+  }
+  return new Error(fallbackMessage)
 }
 
 export function resetFallbackProperties(): void {
@@ -193,27 +129,57 @@ export function getFallbackPropertiesSnapshot(): Property[] {
 }
 
 export async function listProperties(
-  client: SupabaseClient | null = getSupabaseClient(),
+  apiBaseUrl: string = getApiBaseUrl(),
 ): Promise<Property[]> {
-  if (!client) {
+  if (!apiBaseUrl) {
     return getFallbackPropertiesSnapshot()
   }
 
-  const { data, error } = await client
-    .from('properties')
-    .select('*')
-    .order('created_at', { ascending: false })
+  let response: Response
+  try {
+    response = await fetch(`${apiBaseUrl}/properties`)
+  } catch {
+    throw new Error('Não foi possível conectar ao servidor de imóveis.')
+  }
 
-  if (error) throw toRepositoryError(error)
-  return ((data ?? []) as PropertyRow[]).map(mapRowToProperty)
+  if (!response.ok) {
+    throw await readApiError(response, 'Erro ao carregar os imóveis.')
+  }
+
+  return (await response.json()) as Property[]
+}
+
+export async function listAdminProperties(
+  apiBaseUrl: string = getApiBaseUrl(),
+): Promise<Property[]> {
+  if (!apiBaseUrl) {
+    return getFallbackPropertiesSnapshot()
+  }
+
+  const token = requireAdminToken()
+
+  let response: Response
+  try {
+    response = await fetch(`${apiBaseUrl}/admin/properties`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+  } catch {
+    throw new Error('Não foi possível conectar ao servidor de imóveis.')
+  }
+
+  if (!response.ok) {
+    throw await readApiError(response, 'Erro ao carregar os imóveis.')
+  }
+
+  return (await response.json()) as Property[]
 }
 
 export async function createProperty(
   input: PropertyInput,
-  client: SupabaseClient | null = getSupabaseClient(),
+  apiBaseUrl: string = getApiBaseUrl(),
 ): Promise<Property> {
   const clean = normalizeInput(input)
-  if (!client) {
+  if (!apiBaseUrl) {
     assertUniqueFallbackCode(clean.code)
     const created: Property = {
       ...clean,
@@ -226,23 +192,36 @@ export async function createProperty(
     return { ...created, images: [...created.images] }
   }
 
-  const { data, error } = await client
-    .from('properties')
-    .insert(mapPropertyToRow(clean))
-    .select('*')
-    .single()
+  const token = requireAdminToken()
 
-  if (error) throw toRepositoryError(error)
-  return mapRowToProperty(data as PropertyRow)
+  let response: Response
+  try {
+    response = await fetch(`${apiBaseUrl}/properties`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(clean),
+    })
+  } catch {
+    throw new Error('Não foi possível conectar ao servidor de imóveis.')
+  }
+
+  if (!response.ok) {
+    throw await readApiError(response, 'Erro ao cadastrar o imóvel.')
+  }
+
+  return (await response.json()) as Property
 }
 
 export async function updateProperty(
   id: string,
   input: PropertyInput,
-  client: SupabaseClient | null = getSupabaseClient(),
+  apiBaseUrl: string = getApiBaseUrl(),
 ): Promise<Property> {
   const clean = normalizeInput(input)
-  if (!client) {
+  if (!apiBaseUrl) {
     assertUniqueFallbackCode(clean.code, id)
     const current = readFallbackStore()
     const index = current.findIndex((p) => p.id === id)
@@ -254,26 +233,51 @@ export async function updateProperty(
     return { ...updated, images: [...updated.images] }
   }
 
-  const { data, error } = await client
-    .from('properties')
-    .update(mapPropertyToRow(clean))
-    .eq('id', id)
-    .select('*')
-    .single()
+  const token = requireAdminToken()
 
-  if (error) throw toRepositoryError(error)
-  return mapRowToProperty(data as PropertyRow)
+  let response: Response
+  try {
+    response = await fetch(`${apiBaseUrl}/properties/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(clean),
+    })
+  } catch {
+    throw new Error('Não foi possível conectar ao servidor de imóveis.')
+  }
+
+  if (!response.ok) {
+    throw await readApiError(response, 'Erro ao atualizar o imóvel.')
+  }
+
+  return (await response.json()) as Property
 }
 
 export async function deleteProperty(
   id: string,
-  client: SupabaseClient | null = getSupabaseClient(),
+  apiBaseUrl: string = getApiBaseUrl(),
 ): Promise<void> {
-  if (!client) {
+  if (!apiBaseUrl) {
     writeFallbackStore(readFallbackStore().filter((p) => p.id !== id))
     return
   }
 
-  const { error } = await client.from('properties').delete().eq('id', id)
-  if (error) throw toRepositoryError(error)
+  const token = requireAdminToken()
+
+  let response: Response
+  try {
+    response = await fetch(`${apiBaseUrl}/properties/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    })
+  } catch {
+    throw new Error('Não foi possível conectar ao servidor de imóveis.')
+  }
+
+  if (!response.ok) {
+    throw await readApiError(response, 'Erro ao excluir o imóvel.')
+  }
 }

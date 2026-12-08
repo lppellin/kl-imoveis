@@ -47,7 +47,7 @@ describe('AdminPage', () => {
     expect(
       await screen.findByRole('heading', { name: 'Painel Admin' }),
     ).toBeInTheDocument()
-    expect(screen.getByText('Modo local (sem .env)')).toBeInTheDocument()
+    expect(screen.getByText('Modo local (sem API)')).toBeInTheDocument()
     expect(await screen.findByText('KL-101')).toBeInTheDocument()
   })
 

@@ -19,9 +19,14 @@ export interface R2BucketLike {
   delete(keys: string | string[]): Promise<void>
 }
 
+export interface RateLimitLike {
+  limit(options: { key: string }): Promise<{ success: boolean }>
+}
+
 export interface WorkerEnv {
   BUCKET: R2BucketLike
   DB: D1DatabaseLike
+  LOGIN_RATE_LIMITER?: RateLimitLike
   ADMIN_USER: string
   ADMIN_PASS: string
   AUTH_SECRET: string
@@ -145,10 +150,52 @@ function buildCorsHeaders(request: Request, env: WorkerEnv): Headers {
   return headers
 }
 
-function jsonResponse(body: unknown, status: number, corsHeaders: Headers): Response {
+function jsonResponse(
+  body: unknown,
+  status: number,
+  corsHeaders: Headers,
+  cacheControl?: string,
+): Response {
   const headers = new Headers(corsHeaders)
   headers.set('Content-Type', 'application/json')
+  headers.set('X-Content-Type-Options', 'nosniff')
+  if (cacheControl) {
+    headers.set('Cache-Control', cacheControl)
+  }
   return new Response(JSON.stringify(body), { status, headers })
+}
+
+function matchesImageMagicBytes(bytes: Uint8Array, ext: string): boolean {
+  if (ext === 'webp') {
+    return (
+      bytes.length >= 12 &&
+      bytes[0] === 0x52 &&
+      bytes[1] === 0x49 &&
+      bytes[2] === 0x46 &&
+      bytes[3] === 0x46 &&
+      bytes[8] === 0x57 &&
+      bytes[9] === 0x45 &&
+      bytes[10] === 0x42 &&
+      bytes[11] === 0x50
+    )
+  }
+  if (ext === 'jpg') {
+    return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff
+  }
+  if (ext === 'png') {
+    return (
+      bytes.length >= 8 &&
+      bytes[0] === 0x89 &&
+      bytes[1] === 0x50 &&
+      bytes[2] === 0x4e &&
+      bytes[3] === 0x47 &&
+      bytes[4] === 0x0d &&
+      bytes[5] === 0x0a &&
+      bytes[6] === 0x1a &&
+      bytes[7] === 0x0a
+    )
+  }
+  return false
 }
 
 async function isAuthorized(request: Request, env: WorkerEnv): Promise<boolean> {
@@ -187,133 +234,164 @@ export default {
       return new Response(null, { status: 204, headers: corsHeaders })
     }
 
-    const url = new URL(request.url)
+    try {
+      const url = new URL(request.url)
 
-    if (url.pathname === '/auth/login' && request.method === 'POST') {
-      let payload: { username?: unknown; password?: unknown }
-      try {
-        payload = (await request.json()) as { username?: unknown; password?: unknown }
-      } catch {
-        return jsonResponse({ error: 'Credenciais inválidas.' }, 401, corsHeaders)
+      if (url.pathname === '/auth/login' && request.method === 'POST') {
+        if (env.LOGIN_RATE_LIMITER) {
+          const clientIp = request.headers.get('CF-Connecting-IP') ?? 'unknown'
+          const { success } = await env.LOGIN_RATE_LIMITER.limit({ key: `login:${clientIp}` })
+          if (!success) {
+            return jsonResponse(
+              { error: 'Muitas tentativas de login. Aguarde um minuto.' },
+              429,
+              corsHeaders,
+              'no-store',
+            )
+          }
+        }
+
+        let payload: { username?: unknown; password?: unknown }
+        try {
+          payload = (await request.json()) as { username?: unknown; password?: unknown }
+        } catch {
+          return jsonResponse({ error: 'Credenciais inválidas.' }, 401, corsHeaders, 'no-store')
+        }
+
+        const expectedUser = (env.ADMIN_USER ?? '').trim()
+        const expectedPass = env.ADMIN_PASS ?? ''
+        const username = typeof payload.username === 'string' ? payload.username.trim() : ''
+        const password = typeof payload.password === 'string' ? payload.password : ''
+
+        const [userOk, passOk] = await Promise.all([
+          constantTimeStringEqual(username, expectedUser),
+          constantTimeStringEqual(password, expectedPass),
+        ])
+
+        if (!expectedUser || !expectedPass || !env.AUTH_SECRET || !userOk || !passOk) {
+          return jsonResponse({ error: 'Usuário ou senha inválidos.' }, 401, corsHeaders, 'no-store')
+        }
+
+        const session = await signToken(username, env.AUTH_SECRET)
+        return jsonResponse(session, 200, corsHeaders, 'no-store')
       }
 
-      const expectedUser = (env.ADMIN_USER ?? '').trim()
-      const expectedPass = env.ADMIN_PASS ?? ''
-      const username = typeof payload.username === 'string' ? payload.username.trim() : ''
-      const password = typeof payload.password === 'string' ? payload.password : ''
+      if (url.pathname === '/images' && request.method === 'POST') {
+        if (!(await isAuthorized(request, env))) {
+          return jsonResponse({ error: 'Sessão expirada ou não autorizada.' }, 401, corsHeaders)
+        }
 
-      const [userOk, passOk] = await Promise.all([
-        constantTimeStringEqual(username, expectedUser),
-        constantTimeStringEqual(password, expectedPass),
-      ])
+        let formData: FormData
+        try {
+          formData = await request.formData()
+        } catch {
+          return jsonResponse({ error: 'Envie o arquivo via multipart/form-data.' }, 400, corsHeaders)
+        }
 
-      if (!expectedUser || !expectedPass || !env.AUTH_SECRET || !userOk || !passOk) {
-        return jsonResponse({ error: 'Usuário ou senha inválidos.' }, 401, corsHeaders)
+        const file = formData.get('file')
+        if (!(file instanceof File)) {
+          return jsonResponse({ error: 'Campo "file" é obrigatório.' }, 400, corsHeaders)
+        }
+
+        const ext = MIME_TO_EXT[file.type]
+        if (!ext) {
+          return jsonResponse(
+            { error: 'Formato não suportado. Envie imagens WebP, JPG ou PNG.' },
+            415,
+            corsHeaders,
+          )
+        }
+
+        if (file.size <= 0 || file.size > MAX_UPLOAD_BYTES) {
+          return jsonResponse(
+            { error: 'Imagem excede o limite permitido de 1,5 MB.' },
+            413,
+            corsHeaders,
+          )
+        }
+
+        const buffer = await file.arrayBuffer()
+        if (!matchesImageMagicBytes(new Uint8Array(buffer), ext)) {
+          return jsonResponse(
+            { error: 'Conteúdo do arquivo não corresponde ao formato de imagem informado.' },
+            415,
+            corsHeaders,
+          )
+        }
+
+        const key = buildObjectKey(ext)
+        await env.BUCKET.put(key, buffer, {
+          httpMetadata: {
+            contentType: file.type,
+            cacheControl: 'public, max-age=31536000, immutable',
+          },
+        })
+
+        const publicBase = env.PUBLIC_BASE_URL.replace(/\/+$/, '')
+        return jsonResponse({ key, url: `${publicBase}/${key}` }, 201, corsHeaders)
       }
 
-      const session = await signToken(username, env.AUTH_SECRET)
-      return jsonResponse(session, 200, corsHeaders)
+      if (url.pathname === '/images' && request.method === 'DELETE') {
+        if (!(await isAuthorized(request, env))) {
+          return jsonResponse({ error: 'Sessão expirada ou não autorizada.' }, 401, corsHeaders)
+        }
+
+        let payload: { urls?: unknown }
+        try {
+          payload = (await request.json()) as { urls?: unknown }
+        } catch {
+          return jsonResponse({ error: 'Payload JSON inválido.' }, 400, corsHeaders)
+        }
+
+        if (!Array.isArray(payload.urls)) {
+          return jsonResponse({ error: 'Campo "urls" deve ser um array.' }, 400, corsHeaders)
+        }
+
+        const keys = extractOwnedKeys(payload.urls, env.PUBLIC_BASE_URL)
+        if (keys.length > 0) {
+          await env.BUCKET.delete(keys)
+        }
+        return jsonResponse({ deleted: keys.length }, 200, corsHeaders)
+      }
+
+      if (url.pathname === '/properties' && request.method === 'GET') {
+        return await handleListPublicProperties(url, env.DB, corsHeaders)
+      }
+
+      if (url.pathname === '/admin/properties' && request.method === 'GET') {
+        if (!(await isAuthorized(request, env))) {
+          return jsonResponse({ error: 'Sessão expirada ou não autorizada.' }, 401, corsHeaders)
+        }
+        return await handleListAdminProperties(env.DB, corsHeaders)
+      }
+
+      if (url.pathname === '/properties' && request.method === 'POST') {
+        if (!(await isAuthorized(request, env))) {
+          return jsonResponse({ error: 'Sessão expirada ou não autorizada.' }, 401, corsHeaders)
+        }
+        return await handleCreateProperty(request, url, env.DB, corsHeaders)
+      }
+
+      const propertyIdMatch = /^\/properties\/([^/]+)$/.exec(url.pathname)
+      if (propertyIdMatch && (request.method === 'PUT' || request.method === 'DELETE')) {
+        if (!(await isAuthorized(request, env))) {
+          return jsonResponse({ error: 'Sessão expirada ou não autorizada.' }, 401, corsHeaders)
+        }
+        let id: string
+        try {
+          id = decodeURIComponent(propertyIdMatch[1])
+        } catch {
+          return jsonResponse({ error: 'Identificador de imóvel inválido.' }, 400, corsHeaders)
+        }
+        if (request.method === 'PUT') {
+          return await handleUpdateProperty(id, request, url, env.DB, corsHeaders)
+        }
+        return await handleDeleteProperty(id, url, env.DB, corsHeaders)
+      }
+
+      return jsonResponse({ error: 'Rota não encontrada.' }, 404, corsHeaders)
+    } catch {
+      return jsonResponse({ error: 'Erro interno do servidor.' }, 500, corsHeaders, 'no-store')
     }
-
-    if (url.pathname === '/images' && request.method === 'POST') {
-      if (!(await isAuthorized(request, env))) {
-        return jsonResponse({ error: 'Sessão expirada ou não autorizada.' }, 401, corsHeaders)
-      }
-
-      let formData: FormData
-      try {
-        formData = await request.formData()
-      } catch {
-        return jsonResponse({ error: 'Envie o arquivo via multipart/form-data.' }, 400, corsHeaders)
-      }
-
-      const file = formData.get('file')
-      if (!(file instanceof File)) {
-        return jsonResponse({ error: 'Campo "file" é obrigatório.' }, 400, corsHeaders)
-      }
-
-      const ext = MIME_TO_EXT[file.type]
-      if (!ext) {
-        return jsonResponse(
-          { error: 'Formato não suportado. Envie imagens WebP, JPG ou PNG.' },
-          415,
-          corsHeaders,
-        )
-      }
-
-      if (file.size <= 0 || file.size > MAX_UPLOAD_BYTES) {
-        return jsonResponse(
-          { error: 'Imagem excede o limite permitido de 1,5 MB.' },
-          413,
-          corsHeaders,
-        )
-      }
-
-      const key = buildObjectKey(ext)
-      await env.BUCKET.put(key, await file.arrayBuffer(), {
-        httpMetadata: {
-          contentType: file.type,
-          cacheControl: 'public, max-age=31536000, immutable',
-        },
-      })
-
-      const publicBase = env.PUBLIC_BASE_URL.replace(/\/+$/, '')
-      return jsonResponse({ key, url: `${publicBase}/${key}` }, 201, corsHeaders)
-    }
-
-    if (url.pathname === '/images' && request.method === 'DELETE') {
-      if (!(await isAuthorized(request, env))) {
-        return jsonResponse({ error: 'Sessão expirada ou não autorizada.' }, 401, corsHeaders)
-      }
-
-      let payload: { urls?: unknown }
-      try {
-        payload = (await request.json()) as { urls?: unknown }
-      } catch {
-        return jsonResponse({ error: 'Payload JSON inválido.' }, 400, corsHeaders)
-      }
-
-      if (!Array.isArray(payload.urls)) {
-        return jsonResponse({ error: 'Campo "urls" deve ser um array.' }, 400, corsHeaders)
-      }
-
-      const keys = extractOwnedKeys(payload.urls, env.PUBLIC_BASE_URL)
-      if (keys.length > 0) {
-        await env.BUCKET.delete(keys)
-      }
-      return jsonResponse({ deleted: keys.length }, 200, corsHeaders)
-    }
-
-    if (url.pathname === '/properties' && request.method === 'GET') {
-      return handleListPublicProperties(url, env.DB, corsHeaders)
-    }
-
-    if (url.pathname === '/admin/properties' && request.method === 'GET') {
-      if (!(await isAuthorized(request, env))) {
-        return jsonResponse({ error: 'Sessão expirada ou não autorizada.' }, 401, corsHeaders)
-      }
-      return handleListAdminProperties(env.DB, corsHeaders)
-    }
-
-    if (url.pathname === '/properties' && request.method === 'POST') {
-      if (!(await isAuthorized(request, env))) {
-        return jsonResponse({ error: 'Sessão expirada ou não autorizada.' }, 401, corsHeaders)
-      }
-      return handleCreateProperty(request, url, env.DB, corsHeaders)
-    }
-
-    const propertyIdMatch = /^\/properties\/([^/]+)$/.exec(url.pathname)
-    if (propertyIdMatch && (request.method === 'PUT' || request.method === 'DELETE')) {
-      if (!(await isAuthorized(request, env))) {
-        return jsonResponse({ error: 'Sessão expirada ou não autorizada.' }, 401, corsHeaders)
-      }
-      const id = decodeURIComponent(propertyIdMatch[1])
-      if (request.method === 'PUT') {
-        return handleUpdateProperty(id, request, url, env.DB, corsHeaders)
-      }
-      return handleDeleteProperty(id, url, env.DB, corsHeaders)
-    }
-
-    return jsonResponse({ error: 'Rota não encontrada.' }, 404, corsHeaders)
   },
 }

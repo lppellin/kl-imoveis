@@ -112,4 +112,10 @@ describe('adminAuth', () => {
     expect(getApiBaseUrl()).toBe('https://api.kelwim.com.br')
     expect(getUploadWorkerUrl()).toBe('https://api.kelwim.com.br')
   })
+
+  it('treats VITE_API_URL="/" as configured same-origin with empty base URL', () => {
+    vi.stubEnv('VITE_API_URL', '/')
+    expect(isApiConfigured()).toBe(true)
+    expect(getApiBaseUrl()).toBe('')
+  })
 })

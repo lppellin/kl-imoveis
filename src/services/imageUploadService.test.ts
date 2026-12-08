@@ -41,6 +41,10 @@ describe('imageUploadService', () => {
 
       vi.stubEnv('VITE_UPLOAD_WORKER_URL', 'https://upload.kelwim.workers.dev/')
       expect(isUploadWorkerConfigured()).toBe(true)
+
+      vi.stubEnv('VITE_UPLOAD_WORKER_URL', '')
+      vi.stubEnv('VITE_API_URL', '/')
+      expect(isUploadWorkerConfigured()).toBe(true)
     })
   })
 
@@ -74,6 +78,34 @@ describe('imageUploadService', () => {
       if (init?.body instanceof FormData) {
         expect(init.body.get('file')).toBe(file)
       }
+    })
+
+    it('sends POST /images to same-origin when VITE_API_URL="/"', async () => {
+      vi.stubEnv('VITE_API_URL', '/')
+      seedAdminSession('signed.token')
+
+      const file = new File(['webp-bytes'], 'sala.webp', { type: 'image/webp' })
+      const expected = {
+        key: 'properties/2026/11/abc.webp',
+        url: 'https://cdn.kelwim.com.br/properties/2026/11/abc.webp',
+      }
+
+      const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+        new Response(JSON.stringify(expected), {
+          status: 201,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      )
+
+      const result = await uploadPropertyImage(file)
+      expect(result).toEqual(expected)
+      expect(fetchMock).toHaveBeenCalledWith(
+        '/images',
+        expect.objectContaining({
+          method: 'POST',
+          headers: { Authorization: 'Bearer signed.token' },
+        }),
+      )
     })
 
     it('clears admin session and throws AdminSessionExpiredError when token is missing', async () => {

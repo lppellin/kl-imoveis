@@ -1,3 +1,4 @@
+import { isApiConfigured } from '../lib/api'
 import {
   getAdminToken,
   getUploadWorkerUrl,
@@ -19,7 +20,7 @@ export interface UploadedImageResult {
 }
 
 export function isUploadWorkerConfigured(): boolean {
-  return getUploadWorkerUrl().length > 0
+  return isApiConfigured()
 }
 
 async function readErrorMessage(response: Response): Promise<string> {
@@ -37,10 +38,10 @@ async function readErrorMessage(response: Response): Promise<string> {
 export async function uploadPropertyImage(
   file: File,
 ): Promise<UploadedImageResult> {
-  const workerUrl = getUploadWorkerUrl()
-  if (!workerUrl) {
+  if (!isApiConfigured()) {
     throw new Error('Serviço de upload de imagens não está configurado.')
   }
+  const workerUrl = getUploadWorkerUrl()
 
   const token = getAdminToken()
   if (!token) {
@@ -96,8 +97,8 @@ export async function deletePropertyImages(urls: string[]): Promise<void> {
   )
   if (validUrls.length === 0) return
 
+  if (!isApiConfigured()) return
   const workerUrl = getUploadWorkerUrl()
-  if (!workerUrl) return
 
   const token = getAdminToken()
   if (!token) return

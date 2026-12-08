@@ -1,5 +1,5 @@
 import { MOCK_PROPERTIES } from '../data/properties'
-import { getApiBaseUrl } from '../lib/api'
+import { getApiBaseUrl, isApiConfigured } from '../lib/api'
 import type { Property } from '../types/property'
 import { getAdminToken, logoutAdmin } from '../utils/adminAuth'
 import { AdminSessionExpiredError } from './imageUploadService'
@@ -128,16 +128,26 @@ export function getFallbackPropertiesSnapshot(): Property[] {
   }))
 }
 
+function resolveApiTarget(apiBaseUrl?: string): string | null {
+  if (apiBaseUrl === undefined) {
+    return isApiConfigured() ? getApiBaseUrl() : null
+  }
+  const trimmed = apiBaseUrl.trim()
+  if (!trimmed) return null
+  return trimmed.replace(/\/+$/, '')
+}
+
 export async function listProperties(
-  apiBaseUrl: string = getApiBaseUrl(),
+  apiBaseUrl?: string,
 ): Promise<Property[]> {
-  if (!apiBaseUrl) {
+  const baseUrl = resolveApiTarget(apiBaseUrl)
+  if (baseUrl === null) {
     return getFallbackPropertiesSnapshot()
   }
 
   let response: Response
   try {
-    response = await fetch(`${apiBaseUrl}/properties`)
+    response = await fetch(`${baseUrl}/properties`)
   } catch {
     throw new Error('Não foi possível conectar ao servidor de imóveis.')
   }
@@ -150,9 +160,10 @@ export async function listProperties(
 }
 
 export async function listAdminProperties(
-  apiBaseUrl: string = getApiBaseUrl(),
+  apiBaseUrl?: string,
 ): Promise<Property[]> {
-  if (!apiBaseUrl) {
+  const baseUrl = resolveApiTarget(apiBaseUrl)
+  if (baseUrl === null) {
     return getFallbackPropertiesSnapshot()
   }
 
@@ -160,7 +171,7 @@ export async function listAdminProperties(
 
   let response: Response
   try {
-    response = await fetch(`${apiBaseUrl}/admin/properties`, {
+    response = await fetch(`${baseUrl}/admin/properties`, {
       headers: { Authorization: `Bearer ${token}` },
     })
   } catch {
@@ -176,10 +187,11 @@ export async function listAdminProperties(
 
 export async function createProperty(
   input: PropertyInput,
-  apiBaseUrl: string = getApiBaseUrl(),
+  apiBaseUrl?: string,
 ): Promise<Property> {
   const clean = normalizeInput(input)
-  if (!apiBaseUrl) {
+  const baseUrl = resolveApiTarget(apiBaseUrl)
+  if (baseUrl === null) {
     assertUniqueFallbackCode(clean.code)
     const created: Property = {
       ...clean,
@@ -196,7 +208,7 @@ export async function createProperty(
 
   let response: Response
   try {
-    response = await fetch(`${apiBaseUrl}/properties`, {
+    response = await fetch(`${baseUrl}/properties`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -218,10 +230,11 @@ export async function createProperty(
 export async function updateProperty(
   id: string,
   input: PropertyInput,
-  apiBaseUrl: string = getApiBaseUrl(),
+  apiBaseUrl?: string,
 ): Promise<Property> {
   const clean = normalizeInput(input)
-  if (!apiBaseUrl) {
+  const baseUrl = resolveApiTarget(apiBaseUrl)
+  if (baseUrl === null) {
     assertUniqueFallbackCode(clean.code, id)
     const current = readFallbackStore()
     const index = current.findIndex((p) => p.id === id)
@@ -237,7 +250,7 @@ export async function updateProperty(
 
   let response: Response
   try {
-    response = await fetch(`${apiBaseUrl}/properties/${encodeURIComponent(id)}`, {
+    response = await fetch(`${baseUrl}/properties/${encodeURIComponent(id)}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -258,9 +271,10 @@ export async function updateProperty(
 
 export async function deleteProperty(
   id: string,
-  apiBaseUrl: string = getApiBaseUrl(),
+  apiBaseUrl?: string,
 ): Promise<void> {
-  if (!apiBaseUrl) {
+  const baseUrl = resolveApiTarget(apiBaseUrl)
+  if (baseUrl === null) {
     writeFallbackStore(readFallbackStore().filter((p) => p.id !== id))
     return
   }
@@ -269,7 +283,7 @@ export async function deleteProperty(
 
   let response: Response
   try {
-    response = await fetch(`${apiBaseUrl}/properties/${encodeURIComponent(id)}`, {
+    response = await fetch(`${baseUrl}/properties/${encodeURIComponent(id)}`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${token}` },
     })

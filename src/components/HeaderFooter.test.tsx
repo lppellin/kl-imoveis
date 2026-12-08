@@ -35,10 +35,10 @@ describe('Header', () => {
     fireEvent.click(homeNavLink)
     expect(onNavigateHome).toHaveBeenCalledTimes(2)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Comprar' }))
+    fireEvent.click(screen.getByRole('link', { name: 'Comprar' }))
     expect(onFilterPurpose).toHaveBeenCalledWith('Venda')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Alugar' }))
+    fireEvent.click(screen.getByRole('link', { name: 'Alugar' }))
     expect(onFilterPurpose).toHaveBeenCalledWith('Aluguel')
 
     expect(screen.getByRole('link', { name: 'Como funciona' })).toHaveAttribute(
@@ -109,7 +109,7 @@ describe('Footer', () => {
     fireEvent.click(homeLink)
     expect(onNavigateHome).toHaveBeenCalledTimes(1)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Comprar' }))
+    fireEvent.click(screen.getByRole('link', { name: 'Comprar' }))
     expect(onFilterPurpose).toHaveBeenCalledWith('Venda')
 
     const navLabels = Array.from(

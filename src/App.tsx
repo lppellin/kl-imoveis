@@ -17,6 +17,7 @@ import {
 } from './components/motion/MotionPrimitives'
 import { EDITORIAL_EASE } from './components/motion/motionTokens'
 import { SingleSelect } from './components/search/SearchSelect'
+import { trackPageView, trackPropertyView } from './lib/analytics'
 import { isApiConfigured } from './lib/api'
 import {
   FALLBACK_STORAGE_KEY,
@@ -123,6 +124,26 @@ function getListingsTitle(criteria: SearchCriteria): string {
   return 'Resultados da busca'
 }
 
+function getDocumentTitle(
+  route: AppRoute,
+  selectedProperty: Property | null,
+): string {
+  switch (route.view) {
+    case 'home':
+      return 'Kelwim Longo Imóveis — Encontre seu imóvel'
+    case 'listings':
+      return `${getListingsTitle(route.criteria)} | Kelwim Longo Imóveis`
+    case 'property':
+      return selectedProperty
+        ? `${selectedProperty.headline ?? selectedProperty.title} — ${selectedProperty.neighborhood}, ${selectedProperty.city} | Kelwim Longo Imóveis`
+        : 'Imóvel não encontrado | Kelwim Longo Imóveis'
+    case 'favorites':
+      return 'Meus Favoritos | Kelwim Longo Imóveis'
+    case 'admin':
+      return 'Painel Administrativo | Kelwim Longo Imóveis'
+  }
+}
+
 export function App() {
   const [route, setRoute] = useState<AppRoute>(() =>
     parseRoute(window.location.pathname, window.location.search),
@@ -132,6 +153,8 @@ export function App() {
     string | null
   >(null)
   const lastViewedPropertyIdRef = useRef<string | null>(null)
+  const lastTrackedPageRef = useRef<string | null>(null)
+  const lastTrackedPropertyCodeRef = useRef<string | null>(null)
   const [properties, setProperties] = useState<Property[]>(() =>
     isApiConfigured() ? [] : getFallbackPropertiesSnapshot(),
   )
@@ -338,6 +361,36 @@ export function App() {
       lastViewedPropertyIdRef.current = null
     }
   }, [route.view, selectedProperty, pendingScrollPropertyId])
+
+  useEffect(() => {
+    if (route.view === 'property' && isLoading && !selectedProperty) {
+      return
+    }
+    const title = getDocumentTitle(route, selectedProperty)
+    document.title = title
+    const currentPath = `${window.location.pathname}${window.location.search}`
+    const pageKey = `${currentPath}|${title}`
+    if (lastTrackedPageRef.current === pageKey) {
+      return
+    }
+    lastTrackedPageRef.current = pageKey
+    trackPageView(currentPath, title)
+  }, [route, selectedProperty, isLoading])
+
+  useEffect(() => {
+    if (route.view !== 'property') {
+      lastTrackedPropertyCodeRef.current = null
+      return
+    }
+    if (!selectedProperty) {
+      return
+    }
+    if (lastTrackedPropertyCodeRef.current === selectedProperty.code) {
+      return
+    }
+    lastTrackedPropertyCodeRef.current = selectedProperty.code
+    trackPropertyView(selectedProperty)
+  }, [route.view, selectedProperty])
 
   const filteredProperties = useMemo(
     () =>

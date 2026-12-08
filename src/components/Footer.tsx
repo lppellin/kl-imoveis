@@ -1,5 +1,6 @@
 import { MapPin, Phone } from 'lucide-react'
 import type { MouseEvent } from 'react'
+import { trackWhatsAppClick } from '../lib/analytics'
 import type { PropertyPurpose } from '../types/property'
 import { BROKER_WHATSAPP_URL } from './BrokerContact'
 
@@ -107,6 +108,22 @@ export function Footer({
     }
   }
 
+  const handlePurposeClick = (
+    e: MouseEvent<HTMLAnchorElement>,
+    purpose: PropertyPurpose,
+  ) => {
+    if (
+      e.button === 0 &&
+      !e.metaKey &&
+      !e.ctrlKey &&
+      !e.shiftKey &&
+      !e.altKey
+    ) {
+      e.preventDefault()
+      onFilterPurpose?.(purpose)
+    }
+  }
+
   const handleSectionClick = (
     e: MouseEvent<HTMLAnchorElement>,
     sectionId: string,
@@ -161,22 +178,22 @@ export function Footer({
               </a>
             </li>
             <li>
-              <button
-                type="button"
-                onClick={() => onFilterPurpose?.('Venda')}
+              <a
+                href="/imoveis?finalidade=Venda"
+                onClick={(e) => handlePurposeClick(e, 'Venda')}
                 className="inline-block cursor-pointer py-1 transition-colors hover:text-[#E95D13]"
               >
                 Comprar
-              </button>
+              </a>
             </li>
             <li>
-              <button
-                type="button"
-                onClick={() => onFilterPurpose?.('Aluguel')}
+              <a
+                href="/imoveis?finalidade=Aluguel"
+                onClick={(e) => handlePurposeClick(e, 'Aluguel')}
                 className="inline-block cursor-pointer py-1 transition-colors hover:text-[#E95D13]"
               >
                 Alugar
-              </button>
+              </a>
             </li>
             <li>
               <a
@@ -218,6 +235,7 @@ export function Footer({
                 href={BROKER_WHATSAPP_URL}
                 target="_blank"
                 rel="noreferrer"
+                onClick={() => trackWhatsAppClick('footer')}
                 className="inline-flex items-center gap-2 transition-colors hover:text-[#E95D13]"
               >
                 <Phone className="h-4 w-4 text-[#E95D13]" aria-hidden="true" />

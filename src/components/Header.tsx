@@ -2,6 +2,7 @@ import { Menu, MessageCircle, X } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 import * as m from 'motion/react-m'
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { trackWhatsAppClick } from '../lib/analytics'
 import type { PropertyPurpose } from '../types/property'
 import { BROKER_WHATSAPP_URL } from './BrokerContact'
 import { EDITORIAL_EASE } from './motion/motionTokens'
@@ -60,9 +61,21 @@ export function Header({
     setMobileMenuOpen(false)
   }
 
-  const handlePurposeClick = (purpose: PropertyPurpose) => {
-    onFilterPurpose?.(purpose)
-    setMobileMenuOpen(false)
+  const handlePurposeClick = (
+    e: MouseEvent<HTMLAnchorElement>,
+    purpose: PropertyPurpose,
+  ) => {
+    if (
+      e.button === 0 &&
+      !e.metaKey &&
+      !e.ctrlKey &&
+      !e.shiftKey &&
+      !e.altKey
+    ) {
+      e.preventDefault()
+      setMobileMenuOpen(false)
+      onFilterPurpose?.(purpose)
+    }
   }
 
   const handleFavoritesClick = () => {
@@ -120,20 +133,20 @@ export function Header({
           >
             Início
           </a>
-          <button
-            type="button"
-            onClick={() => handlePurposeClick('Venda')}
+          <a
+            href="/imoveis?finalidade=Venda"
+            onClick={(e) => handlePurposeClick(e, 'Venda')}
             className={navLinkClass}
           >
             Comprar
-          </button>
-          <button
-            type="button"
-            onClick={() => handlePurposeClick('Aluguel')}
+          </a>
+          <a
+            href="/imoveis?finalidade=Aluguel"
+            onClick={(e) => handlePurposeClick(e, 'Aluguel')}
             className={navLinkClass}
           >
             Alugar
-          </button>
+          </a>
           <a
             href="#como-funciona"
             onClick={(e) => handleSectionClick(e, 'como-funciona')}
@@ -165,6 +178,7 @@ export function Header({
             href={BROKER_WHATSAPP_URL}
             target="_blank"
             rel="noreferrer"
+            onClick={() => trackWhatsAppClick('header')}
             className="inline-flex h-10 items-center gap-2 rounded-full bg-[#E95D13] px-4 text-sm font-semibold text-white shadow-sm transition-all duration-300 hover:bg-[#E95D13]/90 hover:shadow-md active:scale-[0.98] sm:px-5"
           >
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
@@ -242,26 +256,26 @@ export function Header({
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.28, delay: 0.07, ease: EDITORIAL_EASE }}
               >
-                <button
-                  type="button"
-                  onClick={() => handlePurposeClick('Venda')}
+                <a
+                  href="/imoveis?finalidade=Venda"
+                  onClick={(e) => handlePurposeClick(e, 'Venda')}
                   className={mobileLinkClass}
                 >
                   Comprar
-                </button>
+                </a>
               </m.div>
               <m.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.28, delay: 0.11, ease: EDITORIAL_EASE }}
               >
-                <button
-                  type="button"
-                  onClick={() => handlePurposeClick('Aluguel')}
+                <a
+                  href="/imoveis?finalidade=Aluguel"
+                  onClick={(e) => handlePurposeClick(e, 'Aluguel')}
                   className={mobileLinkClass}
                 >
                   Alugar
-                </button>
+                </a>
               </m.div>
               <m.div
                 initial={{ opacity: 0, y: 12 }}

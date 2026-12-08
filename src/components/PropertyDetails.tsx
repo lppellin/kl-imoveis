@@ -27,6 +27,7 @@ import {
   type TouchEvent,
 } from 'react'
 import { useMediaQuery } from '../hooks/useMediaQuery'
+import { trackWhatsAppClick } from '../lib/analytics'
 import type { Property } from '../types/property'
 import { formatPrice, pluralize } from '../utils/formatters'
 import {
@@ -573,6 +574,7 @@ export function PropertyDetails({
             href={whatsappUrl}
             target="_blank"
             rel="noreferrer"
+            onClick={() => trackWhatsAppClick('property_details', property)}
             className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#E95D13] ps-4 pe-3.5 py-3 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#E95D13]/90 active:scale-[0.98]"
           >
             <MessageCircle
@@ -673,6 +675,7 @@ export function PropertyDetails({
             target="_blank"
             rel="noreferrer"
             aria-label="Falar com corretor no WhatsApp"
+            onClick={() => trackWhatsAppClick('property_details', property)}
             className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-[#E95D13] px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#E95D13]/90 active:scale-[0.98]"
           >
             Falar no WhatsApp

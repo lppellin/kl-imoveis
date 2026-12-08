@@ -50,10 +50,16 @@ describe('propertyRepository', () => {
   beforeEach(() => {
     resetFallbackProperties()
     window.sessionStorage.clear()
+    vi.unstubAllEnvs()
+    vi.stubEnv('VITE_API_URL', '')
+    vi.stubEnv('VITE_UPLOAD_WORKER_URL', '')
     vi.restoreAllMocks()
   })
 
   afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.stubEnv('VITE_API_URL', '')
+    vi.stubEnv('VITE_UPLOAD_WORKER_URL', '')
     vi.restoreAllMocks()
   })
 
@@ -216,5 +222,21 @@ describe('propertyRepository', () => {
       listAdminProperties('https://api.kelwim.test'),
     ).rejects.toBeInstanceOf(AdminSessionExpiredError)
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('fetches same-origin /properties when VITE_API_URL="/"', async () => {
+    vi.stubEnv('VITE_API_URL', '/')
+    const sampleProperty: Property = { id: 'uuid-same-origin', ...SAMPLE_INPUT }
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify([sampleProperty]), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    )
+
+    const result = await listProperties()
+    expect(result).toEqual([sampleProperty])
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock).toHaveBeenCalledWith('/properties')
   })
 })

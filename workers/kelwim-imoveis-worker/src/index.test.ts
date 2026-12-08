@@ -34,6 +34,16 @@ function createMockD1(initialRows: PropertyRow[] = []) {
             const found = rows.get(id)
             return (found ? { ...found } : null) as T | null
           }
+          if (
+            normalized.startsWith('SELECT') &&
+            normalized.includes('WHERE CODE = ? AND IS_HIDDEN = 0')
+          ) {
+            const code = String(bindings[0])
+            const found = Array.from(rows.values()).find(
+              (row) => row.code === code && row.is_hidden === 0,
+            )
+            return (found ? { ...found } : null) as T | null
+          }
           return null
         },
         async run() {
@@ -853,5 +863,198 @@ describe('kelwim-imoveis worker', () => {
     expect(errRes.headers.get('Access-Control-Allow-Origin')).toBe('http://localhost:5173')
     expect(errRes.headers.get('X-Content-Type-Options')).toBe('nosniff')
     expect(await errRes.json()).toEqual({ error: 'Erro interno do servidor.' })
+  })
+
+  it('serves /robots.txt and /sitemap.xml using SITE_URL and visible D1 properties', async () => {
+    const { env } = createMockEnv(
+      { SITE_URL: 'https://kelwimlongoimoveis.com.br' },
+      [
+        {
+          id: 'id-visible',
+          code: 'KL-101',
+          title: 'Casa Visível',
+          headline: null,
+          type: 'Casa',
+          purpose: 'Venda',
+          neighborhood: 'Centro',
+          city: 'Itajaí',
+          state: 'SC',
+          area_m2: 150,
+          built_area_m2: 120,
+          land_area_m2: 300,
+          suites: 1,
+          bedrooms: 3,
+          bathrooms: 2,
+          parking_spaces: 2,
+          furnished_status: null,
+          iptu: null,
+          price: 750000,
+          images: '["https://cdn.kelwim.com.br/a.webp"]',
+          description: null,
+          latitude: -26.9,
+          longitude: -48.6,
+          is_hidden: 0,
+          created_at: '2026-12-01T10:00:00.000Z',
+          updated_at: '2026-12-01T10:00:00.000Z',
+        },
+        {
+          id: 'id-hidden',
+          code: 'KL-102',
+          title: 'Casa Oculta',
+          headline: null,
+          type: 'Casa',
+          purpose: 'Venda',
+          neighborhood: 'Fazenda',
+          city: 'Itajaí',
+          state: 'SC',
+          area_m2: 200,
+          built_area_m2: null,
+          land_area_m2: null,
+          suites: null,
+          bedrooms: 3,
+          bathrooms: 2,
+          parking_spaces: 1,
+          furnished_status: null,
+          iptu: null,
+          price: 820000,
+          images: '[]',
+          description: null,
+          latitude: null,
+          longitude: null,
+          is_hidden: 1,
+          created_at: '2026-12-02T10:00:00.000Z',
+          updated_at: '2026-12-02T10:00:00.000Z',
+        },
+      ],
+    )
+
+    const robotsRes = await worker.fetch(new Request('https://worker.test/robots.txt'), env)
+    expect(robotsRes.status).toBe(200)
+    expect(robotsRes.headers.get('Content-Type')).toContain('text/plain')
+    const robotsText = await robotsRes.text()
+    expect(robotsText).toContain('Sitemap: https://kelwimlongoimoveis.com.br/sitemap.xml')
+
+    const sitemapRes = await worker.fetch(new Request('https://worker.test/sitemap.xml'), env)
+    expect(sitemapRes.status).toBe(200)
+    expect(sitemapRes.headers.get('Content-Type')).toContain('application/xml')
+    const sitemapXml = await sitemapRes.text()
+    expect(sitemapXml).toContain('<loc>https://kelwimlongoimoveis.com.br/imoveis?finalidade=Venda</loc>')
+    expect(sitemapXml).toContain('<loc>https://kelwimlongoimoveis.com.br/imovel/KL-101</loc>')
+    expect(sitemapXml).not.toContain('KL-102')
+  })
+
+  it('rewrites SPA HTML from ASSETS for /imovel/:code (200 with GA4, 404 when missing/hidden) and handles unknown routes by Accept', async () => {
+    const templateHtml =
+      '<!doctype html><html lang="pt-BR"><head><title>Default</title><meta name="description" content="Default desc" /></head><body><div id="root"></div></body></html>'
+    const assetsFetch = vi.fn(async () => {
+      return new Response(templateHtml, {
+        status: 200,
+        headers: { 'Content-Type': 'text/html; charset=utf-8' },
+      })
+    })
+
+    const { env } = createMockEnv(
+      {
+        ASSETS: { fetch: assetsFetch },
+        SITE_URL: 'https://kelwimlongoimoveis.com.br',
+        GA_MEASUREMENT_ID: 'G-TEST1234',
+      } as Partial<WorkerEnv>,
+      [
+        {
+          id: 'id-visible',
+          code: 'KL-101',
+          title: 'Casa Visível',
+          headline: 'Casa Frente Mar',
+          type: 'Casa',
+          purpose: 'Venda',
+          neighborhood: 'Centro',
+          city: 'Itajaí',
+          state: 'SC',
+          area_m2: 150,
+          built_area_m2: 120,
+          land_area_m2: 300,
+          suites: 1,
+          bedrooms: 3,
+          bathrooms: 2,
+          parking_spaces: 2,
+          furnished_status: null,
+          iptu: null,
+          price: 750000,
+          images: '["https://cdn.kelwim.com.br/a.webp"]',
+          description: null,
+          latitude: -26.9,
+          longitude: -48.6,
+          is_hidden: 0,
+          created_at: '2026-12-01T10:00:00.000Z',
+          updated_at: '2026-12-01T10:00:00.000Z',
+        },
+        {
+          id: 'id-hidden',
+          code: 'KL-102',
+          title: 'Casa Oculta',
+          headline: null,
+          type: 'Casa',
+          purpose: 'Venda',
+          neighborhood: 'Fazenda',
+          city: 'Itajaí',
+          state: 'SC',
+          area_m2: 200,
+          built_area_m2: null,
+          land_area_m2: null,
+          suites: null,
+          bedrooms: 3,
+          bathrooms: 2,
+          parking_spaces: 1,
+          furnished_status: null,
+          iptu: null,
+          price: 820000,
+          images: '[]',
+          description: null,
+          latitude: null,
+          longitude: null,
+          is_hidden: 1,
+          created_at: '2026-12-02T10:00:00.000Z',
+          updated_at: '2026-12-02T10:00:00.000Z',
+        },
+      ],
+    )
+
+    const propertyRes = await worker.fetch(new Request('https://worker.test/imovel/KL-101'), env)
+    expect(propertyRes.status).toBe(200)
+    expect(propertyRes.headers.get('Content-Type')).toContain('text/html')
+    const propertyHtml = await propertyRes.text()
+    expect(propertyHtml).toContain('<title>Casa Frente Mar — Centro, Itajaí | Kelwim Longo Imóveis</title>')
+    expect(propertyHtml).toContain('https://www.googletagmanager.com/gtag/js?id=G-TEST1234')
+    expect(propertyHtml).toContain('send_page_view:false')
+
+    const hiddenPropertyRes = await worker.fetch(new Request('https://worker.test/imovel/KL-102'), env)
+    expect(hiddenPropertyRes.status).toBe(404)
+    expect(hiddenPropertyRes.headers.get('Content-Type')).toContain('text/html')
+    expect(await hiddenPropertyRes.text()).toContain('noindex, nofollow')
+
+    const missingPropertyRes = await worker.fetch(new Request('https://worker.test/imovel/KL-999'), env)
+    expect(missingPropertyRes.status).toBe(404)
+    expect(missingPropertyRes.headers.get('Content-Type')).toContain('text/html')
+    expect(await missingPropertyRes.text()).toContain('noindex, nofollow')
+
+    const unknownHtmlRes = await worker.fetch(
+      new Request('https://worker.test/rota-desconhecida', {
+        headers: { Accept: 'text/html,application/xhtml+xml' },
+      }),
+      env,
+    )
+    expect(unknownHtmlRes.status).toBe(404)
+    expect(unknownHtmlRes.headers.get('Content-Type')).toContain('text/html')
+    expect(await unknownHtmlRes.text()).toContain('noindex, nofollow')
+
+    const unknownJsonRes = await worker.fetch(
+      new Request('https://worker.test/rota-desconhecida', {
+        headers: { Accept: 'application/json' },
+      }),
+      env,
+    )
+    expect(unknownJsonRes.status).toBe(404)
+    expect(unknownJsonRes.headers.get('Content-Type')).toContain('application/json')
+    expect(await unknownJsonRes.json()).toEqual({ error: 'Rota não encontrada.' })
   })
 })

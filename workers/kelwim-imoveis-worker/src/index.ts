@@ -6,6 +6,14 @@ import {
   handleUpdateProperty,
   type D1DatabaseLike,
 } from './properties'
+import {
+  applySeoToHtml,
+  handleRobotsTxt,
+  handleSitemapXml,
+  isSpaHtmlRoute,
+  normalizeSiteUrl,
+  resolveRouteSeo,
+} from './seo'
 
 export interface R2PutOptions {
   httpMetadata?: {
@@ -26,12 +34,15 @@ export interface RateLimitLike {
 export interface WorkerEnv {
   BUCKET: R2BucketLike
   DB: D1DatabaseLike
+  ASSETS?: { fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> }
   LOGIN_RATE_LIMITER?: RateLimitLike
   ADMIN_USER: string
   ADMIN_PASS: string
   AUTH_SECRET: string
   PUBLIC_BASE_URL: string
   ALLOWED_ORIGINS?: string
+  SITE_URL?: string
+  GA_MEASUREMENT_ID?: string
 }
 
 export const TOKEN_TTL_SECONDS = 86_400 // 24 hours
@@ -387,6 +398,30 @@ export default {
           return await handleUpdateProperty(id, request, url, env.DB, corsHeaders)
         }
         return await handleDeleteProperty(id, url, env.DB, corsHeaders)
+      }
+
+      if (request.method === 'GET' || request.method === 'HEAD') {
+        const siteUrl = normalizeSiteUrl(env.SITE_URL, url.origin)
+
+        if (url.pathname === '/robots.txt') {
+          return handleRobotsTxt(siteUrl)
+        }
+
+        if (url.pathname === '/sitemap.xml') {
+          return await handleSitemapXml(env.DB, siteUrl)
+        }
+
+        const acceptsHtml = (request.headers.get('Accept') ?? '').includes('text/html')
+        if (env.ASSETS && (isSpaHtmlRoute(url.pathname) || acceptsHtml)) {
+          const assetResponse = await env.ASSETS.fetch(
+            new Request(new URL('/index.html', url.origin)),
+          )
+          if (!assetResponse.ok) {
+            return assetResponse
+          }
+          const meta = await resolveRouteSeo(url, siteUrl, env.DB)
+          return applySeoToHtml(assetResponse, meta, env.GA_MEASUREMENT_ID)
+        }
       }
 
       return jsonResponse({ error: 'Rota não encontrada.' }, 404, corsHeaders)

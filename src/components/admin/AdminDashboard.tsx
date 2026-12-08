@@ -16,12 +16,15 @@ import {
   Trash2,
 } from 'lucide-react'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
-import { isSupabaseConfigured } from '../../lib/supabase'
-import { deletePropertyImages } from '../../services/imageUploadService'
+import { isApiConfigured } from '../../lib/api'
+import {
+  AdminSessionExpiredError,
+  deletePropertyImages,
+} from '../../services/imageUploadService'
 import {
   createProperty,
   deleteProperty,
-  listProperties,
+  listAdminProperties,
   updateProperty,
   type PropertyInput,
 } from '../../services/propertyRepository'
@@ -117,19 +120,23 @@ export function AdminDashboard({
   const [deleting, setDeleting] = useState(false)
   const [togglingId, setTogglingId] = useState<string | null>(null)
 
-  const supabaseActive = isSupabaseConfigured()
+  const apiActive = isApiConfigured()
 
   useEffect(() => {
     let cancelled = false
     const load = async () => {
       try {
         setLoading(true)
-        const data = await listProperties()
+        const data = await listAdminProperties()
         if (!cancelled) {
           setProperties(data)
         }
       } catch (err) {
         if (!cancelled) {
+          if (err instanceof AdminSessionExpiredError) {
+            onLogout()
+            return
+          }
           setFeedback({
             type: 'error',
             message:
@@ -148,7 +155,7 @@ export function AdminDashboard({
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [onLogout])
 
   useEffect(() => {
     if (!pendingDelete) return
@@ -231,25 +238,33 @@ export function AdminDashboard({
   const handleSaveProperty = async (input: PropertyInput) => {
     if (!modalState.open) return
 
-    if (modalState.property) {
-      const updated = await updateProperty(modalState.property.id, input)
-      commitList(
-        properties.map((item) => (item.id === updated.id ? updated : item)),
-      )
-      setFeedback({
-        type: 'success',
-        message: `Imóvel ${updated.code} atualizado com sucesso.`,
-      })
-    } else {
-      const created = await createProperty(input)
-      commitList([created, ...properties])
-      setCurrentPage(1)
-      setFeedback({
-        type: 'success',
-        message: `Imóvel ${created.code} cadastrado com sucesso.`,
-      })
+    try {
+      if (modalState.property) {
+        const updated = await updateProperty(modalState.property.id, input)
+        commitList(
+          properties.map((item) => (item.id === updated.id ? updated : item)),
+        )
+        setFeedback({
+          type: 'success',
+          message: `Imóvel ${updated.code} atualizado com sucesso.`,
+        })
+      } else {
+        const created = await createProperty(input)
+        commitList([created, ...properties])
+        setCurrentPage(1)
+        setFeedback({
+          type: 'success',
+          message: `Imóvel ${created.code} cadastrado com sucesso.`,
+        })
+      }
+      setModalState({ open: false })
+    } catch (err) {
+      if (err instanceof AdminSessionExpiredError) {
+        onLogout()
+        return
+      }
+      throw err
     }
-    setModalState({ open: false })
   }
 
   const handleToggleVisibility = async (property: Property) => {
@@ -271,6 +286,10 @@ export function AdminDashboard({
           : `Imóvel ${updated.code} visível novamente na listagem pública.`,
       })
     } catch (err) {
+      if (err instanceof AdminSessionExpiredError) {
+        onLogout()
+        return
+      }
       setFeedback({
         type: 'error',
         message:
@@ -300,6 +319,10 @@ export function AdminDashboard({
         void Promise.resolve(deletePropertyImages(deletedImages)).catch(() => {})
       }
     } catch (err) {
+      if (err instanceof AdminSessionExpiredError) {
+        onLogout()
+        return
+      }
       setFeedback({
         type: 'error',
         message:
@@ -326,12 +349,12 @@ export function AdminDashboard({
             </h1>
             <span
               className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                supabaseActive
+                apiActive
                   ? 'bg-emerald-50 text-emerald-700'
                   : 'bg-amber-50 text-amber-800'
               }`}
             >
-              {supabaseActive ? 'Supabase conectado' : 'Modo local (sem .env)'}
+              {apiActive ? 'Cloudflare D1 conectado' : 'Modo local (sem API)'}
             </span>
           </div>
 
@@ -357,12 +380,11 @@ export function AdminDashboard({
       </header>
 
       <main className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6">
-        {!supabaseActive && (
+        {!apiActive && (
           <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
-            Configure <code className="font-semibold">VITE_SUPABASE_URL</code> e{' '}
-            <code className="font-semibold">VITE_SUPABASE_ANON_KEY</code> no{' '}
+            Configure <code className="font-semibold">VITE_API_URL</code> no{' '}
             <code className="font-semibold">.env</code> para persistir os dados
-            no PostgreSQL do Supabase.
+            no Cloudflare D1.
           </div>
         )}
 

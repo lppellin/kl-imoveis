@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { getApiBaseUrl, isApiConfigured } from '../lib/api'
 import {
   ADMIN_SESSION_KEY,
   ADMIN_TOKEN_SESSION_KEY,
@@ -14,12 +15,14 @@ describe('adminAuth', () => {
   beforeEach(() => {
     window.sessionStorage.clear()
     vi.unstubAllEnvs()
+    vi.stubEnv('VITE_API_URL', '')
     vi.stubEnv('VITE_UPLOAD_WORKER_URL', '')
     vi.restoreAllMocks()
   })
 
   afterEach(() => {
     vi.unstubAllEnvs()
+    vi.stubEnv('VITE_API_URL', '')
     vi.stubEnv('VITE_UPLOAD_WORKER_URL', '')
   })
 
@@ -94,5 +97,19 @@ describe('adminAuth', () => {
     await expect(loginAdmin('admin', 'secret')).rejects.toThrow(
       /não foi possível conectar/i,
     )
+  })
+
+  it('prefers VITE_API_URL over legacy VITE_UPLOAD_WORKER_URL and strips trailing slashes', () => {
+    expect(isApiConfigured()).toBe(false)
+    expect(getApiBaseUrl()).toBe('')
+
+    vi.stubEnv('VITE_UPLOAD_WORKER_URL', 'https://legacy.workers.dev///')
+    expect(isApiConfigured()).toBe(true)
+    expect(getApiBaseUrl()).toBe('https://legacy.workers.dev')
+    expect(getUploadWorkerUrl()).toBe('https://legacy.workers.dev')
+
+    vi.stubEnv('VITE_API_URL', 'https://api.kelwim.com.br/')
+    expect(getApiBaseUrl()).toBe('https://api.kelwim.com.br')
+    expect(getUploadWorkerUrl()).toBe('https://api.kelwim.com.br')
   })
 })

@@ -1,10 +1,16 @@
-name = "kelwim-imoveis-r2-upload"
+name = "kelwim-imoveis-worker"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 
 [[r2_buckets]]
 binding = "BUCKET"
 bucket_name = "kelwim-imoveis-media"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kelwim-imoveis-db"
+database_id = "c5a258d1-1438-414f-9ea1-4aaad6100070"
+migrations_dir = "migrations"
 
 [vars]
 PUBLIC_BASE_URL = "https://pub-4d817e1df8a94f4caa20deb01855daae.r2.dev"

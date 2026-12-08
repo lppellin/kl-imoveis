@@ -17,7 +17,7 @@ import {
 } from './components/motion/MotionPrimitives'
 import { EDITORIAL_EASE } from './components/motion/motionTokens'
 import { SingleSelect } from './components/search/SearchSelect'
-import { isSupabaseConfigured } from './lib/supabase'
+import { isApiConfigured } from './lib/api'
 import {
   FALLBACK_STORAGE_KEY,
   getFallbackPropertiesSnapshot,
@@ -133,11 +133,9 @@ export function App() {
   >(null)
   const lastViewedPropertyIdRef = useRef<string | null>(null)
   const [properties, setProperties] = useState<Property[]>(() =>
-    isSupabaseConfigured() ? [] : getFallbackPropertiesSnapshot(),
+    isApiConfigured() ? [] : getFallbackPropertiesSnapshot(),
   )
-  const [isLoading, setIsLoading] = useState<boolean>(() =>
-    isSupabaseConfigured(),
-  )
+  const [isLoading, setIsLoading] = useState<boolean>(() => isApiConfigured())
   const [loadError, setLoadError] = useState<string | null>(null)
   const [favoriteIds, setFavoriteIds] = useState<string[]>(() =>
     loadFavoriteIds(),
@@ -176,7 +174,7 @@ export function App() {
       setRoute(nextRoute)
     }
     const onStorage = (event: StorageEvent) => {
-      if (!isSupabaseConfigured() && event.key === FALLBACK_STORAGE_KEY) {
+      if (!isApiConfigured() && event.key === FALLBACK_STORAGE_KEY) {
         setProperties(getFallbackPropertiesSnapshot())
       }
       if (event.key === FAVORITES_STORAGE_KEY || event.key === null) {
@@ -192,7 +190,7 @@ export function App() {
   }, [])
 
   useEffect(() => {
-    if (!isSupabaseConfigured()) return
+    if (!isApiConfigured()) return
 
     let cancelled = false
     const fetchCatalog = async () => {
@@ -350,7 +348,7 @@ export function App() {
     [visibleProperties, activeCriteria],
   )
 
-  // ponytail: progressive rendering 12 at a time keeps DOM/image load light while preserving HeroSearch dynamic filter counts; at >1k properties, paginate via Supabase .range()
+  // ponytail: progressive rendering 12 at a time keeps DOM/image load light while preserving HeroSearch dynamic filter counts; at >1k properties, paginate via D1 LIMIT/OFFSET
   const displayedListings = useMemo(
     () => filteredProperties.slice(0, visibleCount),
     [filteredProperties, visibleCount],

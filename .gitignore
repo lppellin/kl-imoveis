@@ -29,3 +29,4 @@ dist-ssr
 # Local worktrees and agent scratch
 .worktrees/
 .superpowers/
+.wrangler/

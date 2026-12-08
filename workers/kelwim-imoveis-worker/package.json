@@ -1,5 +1,5 @@
 {
-  "name": "kelwim-imoveis-r2-upload",
+  "name": "kelwim-imoveis-worker",
   "private": true,
   "type": "module",
   "scripts": {

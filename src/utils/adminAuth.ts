@@ -1,3 +1,5 @@
+import { getApiBaseUrl } from '../lib/api'
+
 export const ADMIN_SESSION_KEY = 'kelwim_admin_authenticated'
 export const ADMIN_TOKEN_SESSION_KEY = 'kelwim_admin_token_session'
 
@@ -7,7 +9,7 @@ interface AdminTokenSession {
 }
 
 export function getUploadWorkerUrl(): string {
-  return (import.meta.env.VITE_UPLOAD_WORKER_URL ?? '').trim().replace(/\/+$/, '')
+  return getApiBaseUrl()
 }
 
 function getExpectedCredentials(): { username: string; password: string } {

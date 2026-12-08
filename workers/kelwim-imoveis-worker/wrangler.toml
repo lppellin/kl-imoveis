@@ -9,7 +9,7 @@ bucket_name = "kelwim-imoveis-media"
 [[d1_databases]]
 binding = "DB"
 database_name = "kelwim-imoveis-db"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "c5a258d1-1438-414f-9ea1-4aaad6100070"
 migrations_dir = "migrations"
 
 [vars]

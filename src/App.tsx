@@ -348,7 +348,7 @@ export function App() {
     [visibleProperties, activeCriteria],
   )
 
-  // ponytail: progressive rendering 12 at a time keeps DOM/image load light while preserving HeroSearch dynamic filter counts; at >1k properties, paginate via Supabase .range()
+  // ponytail: progressive rendering 12 at a time keeps DOM/image load light while preserving HeroSearch dynamic filter counts; at >1k properties, paginate via D1 LIMIT/OFFSET
   const displayedListings = useMemo(
     () => filteredProperties.slice(0, visibleCount),
     [filteredProperties, visibleCount],

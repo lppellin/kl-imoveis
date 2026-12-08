@@ -538,7 +538,7 @@ describe('App Home Page & Navigation', () => {
         price: 750000,
         images: [],
       },
-      null,
+      '',
     )
 
     fireEvent(

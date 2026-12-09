@@ -2,7 +2,7 @@ import { MapPin, Phone } from 'lucide-react'
 import type { MouseEvent } from 'react'
 import { trackWhatsAppClick } from '../lib/analytics'
 import type { PropertyPurpose } from '../types/property'
-import { BROKER_WHATSAPP_URL } from './BrokerContact'
+import { BROKER_WHATSAPP_URL } from '../config/broker'
 
 function InstagramIcon() {
   return (
@@ -124,6 +124,20 @@ export function Footer({
     }
   }
 
+  const handleFavoritesClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (
+      e.button === 0 &&
+      !e.metaKey &&
+      !e.ctrlKey &&
+      !e.shiftKey &&
+      !e.altKey &&
+      onNavigateFavorites
+    ) {
+      e.preventDefault()
+      onNavigateFavorites()
+    }
+  }
+
   const handleSectionClick = (
     e: MouseEvent<HTMLAnchorElement>,
     sectionId: string,
@@ -214,13 +228,13 @@ export function Footer({
               </a>
             </li>
             <li>
-              <button
-                type="button"
-                onClick={() => onNavigateFavorites?.()}
+              <a
+                href="/favoritos"
+                onClick={handleFavoritesClick}
                 className="inline-block cursor-pointer py-1 transition-colors hover:text-[#E95D13]"
               >
                 Favoritos
-              </button>
+              </a>
             </li>
           </ul>
         </div>

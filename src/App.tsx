@@ -1,6 +1,14 @@
 import { ArrowRight, ArrowUpDown } from 'lucide-react'
 import * as m from 'motion/react-m'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { FeaturedPropertiesCarousel } from './components/FeaturedPropertiesCarousel'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
@@ -10,7 +18,11 @@ import { PropertyCard } from './components/PropertyCard'
 import { PropertyDetails } from './components/PropertyDetails'
 import { SellRentCta } from './components/SellRentCta'
 import { TrustStats } from './components/TrustStats'
-import { AdminPage } from './components/admin/AdminPage'
+const AdminPage = lazy(() =>
+  import('./components/admin/AdminPage').then((module) => ({
+    default: module.AdminPage,
+  })),
+)
 import {
   MotionProvider,
   PropertyCardSkeletonGrid,
@@ -56,6 +68,17 @@ type AppRoute =
 const EMPTY_CRITERIA: SearchCriteria = {}
 const LISTINGS_PAGE_SIZE = 12
 const LAST_SEARCH_STORAGE_KEY = 'kelwim_last_search'
+
+function getPreferredScrollBehavior(): ScrollBehavior {
+  if (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    return 'auto'
+  }
+  return 'smooth'
+}
 
 function readLastSearchUrl(): string {
   if (typeof window === 'undefined') return '/imoveis'
@@ -105,7 +128,11 @@ function parseRoute(pathname: string, search = ''): AppRoute {
   }
   const match = pathname.match(/^\/imovel\/([^/]+)\/?$/i)
   if (match) {
-    return { view: 'property', code: decodeURIComponent(match[1]) }
+    try {
+      return { view: 'property', code: decodeURIComponent(match[1]) }
+    } catch {
+      return { view: 'property', code: match[1] }
+    }
   }
   return { view: 'home' }
 }
@@ -167,6 +194,8 @@ export function App() {
     readLastSearchUrl(),
   )
   const loadMoreSentinelRef = useRef<HTMLDivElement>(null)
+  const mainRef = useRef<HTMLElement>(null)
+  const hasMountedRouteRef = useRef(false)
   const listingsKey =
     route.view === 'listings' ? serializeSearchCriteria(route.criteria) : ''
   const [visibleState, setVisibleState] = useState<{
@@ -254,7 +283,7 @@ export function App() {
     if (route.view !== 'home' || !pendingSectionId) return
     document
       .getElementById(pendingSectionId)
-      ?.scrollIntoView({ behavior: 'smooth' })
+      ?.scrollIntoView({ behavior: getPreferredScrollBehavior() })
     // oxlint-disable-next-line react/set-state-in-effect -- consume one-shot post-commit scroll target
     setPendingSectionId(null)
   }, [route.view, pendingSectionId])
@@ -313,7 +342,7 @@ export function App() {
     }
     document
       .getElementById(sectionId)
-      ?.scrollIntoView({ behavior: 'smooth' })
+      ?.scrollIntoView({ behavior: getPreferredScrollBehavior() })
   }
 
   const handleToggleFavorite = (property: Property) => {
@@ -489,12 +518,32 @@ export function App() {
   const hasActiveFilters = hasAnySearchCriteria(activeCriteria)
   const listingsTitle = getListingsTitle(activeCriteria)
 
+  const routeMotionKey =
+    route.view === 'property' ? `property-${route.code}` : route.view
+
+  useEffect(() => {
+    if (!hasMountedRouteRef.current) {
+      hasMountedRouteRef.current = true
+      return
+    }
+    if (route.view === 'admin') return
+    mainRef.current?.focus({ preventScroll: true })
+  }, [routeMotionKey, route.view])
+
   if (route.view === 'admin') {
     return (
-      <AdminPage
-        onNavigateHome={navigateToHome}
-        onPropertiesUpdated={setProperties}
-      />
+      <Suspense
+        fallback={
+          <div className="flex min-h-dvh items-center justify-center bg-[#F6F2EA] text-sm text-[#1E1E40]/70">
+            Carregando painel administrativo...
+          </div>
+        }
+      >
+        <AdminPage
+          onNavigateHome={navigateToHome}
+          onPropertiesUpdated={setProperties}
+        />
+      </Suspense>
     )
   }
 
@@ -546,12 +595,16 @@ export function App() {
     )
   }
 
-  const routeMotionKey =
-    route.view === 'property' ? `property-${route.code}` : route.view
-
   return (
     <MotionProvider>
       <div className="flex min-h-dvh flex-col bg-[#F6F2EA] text-[#1E1E40]">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:rounded-xl focus:bg-white focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-[#1E1E40] focus:shadow-lg focus:outline-2 focus:outline-offset-2 focus:outline-[#E95D13]"
+        >
+          Pular para o conteúdo
+        </a>
+
         <Header
           activeRoute={route.view}
           onNavigateHome={navigateToHome}
@@ -560,7 +613,7 @@ export function App() {
           onNavigateSection={navigateToSection}
         />
 
-        <main className="flex-1">
+        <main id="main" ref={mainRef} tabIndex={-1} className="flex-1 focus:outline-none">
           <m.div
             key={routeMotionKey}
             initial={{ opacity: 0 }}
@@ -630,7 +683,11 @@ export function App() {
                 <div className="flex flex-wrap items-center gap-3 sm:gap-4">
                   {!isLoading && !loadError && (
                     <>
-                      <span className="text-sm font-medium text-[#1E1E40]/60">
+                      <span
+                        role="status"
+                        aria-live="polite"
+                        className="text-sm font-medium text-[#1E1E40]/60"
+                      >
                         {filteredProperties.length}{' '}
                         {filteredProperties.length === 1 ? 'imóvel' : 'imóveis'}
                       </span>
@@ -699,7 +756,11 @@ export function App() {
             />
 
             {isLoading ? (
-              <div className="mx-auto max-w-5xl px-4 py-16 text-center text-sm text-[#1E1E40]/70 sm:px-6">
+              <div
+                role="status"
+                aria-live="polite"
+                className="mx-auto max-w-5xl px-4 py-16 text-center text-sm text-[#1E1E40]/70 sm:px-6"
+              >
                 Carregando imóvel...
               </div>
             ) : selectedProperty ? (

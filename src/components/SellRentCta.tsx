@@ -1,6 +1,6 @@
 import { Check, MessageCircle } from 'lucide-react'
 import { trackWhatsAppClick } from '../lib/analytics'
-import { BROKER_WHATSAPP_URL } from './BrokerContact'
+import { BROKER_WHATSAPP_URL } from '../config/broker'
 import { Reveal } from './motion/MotionPrimitives'
 
 const OWNER_BENEFITS = [

@@ -9,8 +9,10 @@ import {
   type FormEvent,
   type MouseEvent,
 } from 'react'
+import { createPortal } from 'react-dom'
 import { HERO_IMAGE_URL } from '../data/properties'
 import { useMediaQuery } from '../hooks/useMediaQuery'
+import { useModalFocusTrap } from '../hooks/useModalFocusTrap'
 import type {
   Property,
   PropertyPurpose,
@@ -63,6 +65,7 @@ export function HeroSearch({
   const [renderedAdvanced, setRenderedAdvanced] = useState(false)
   const searchContainerRef = useRef<HTMLDivElement>(null)
   const overlayRef = useRef<HTMLDivElement>(null)
+  const mobileSheetRef = useRef<HTMLDivElement>(null)
   const hasCenteredRef = useRef(false)
   const ignoreScrollUntilRef = useRef(0)
   const [prevSelectedPurpose, setPrevSelectedPurpose] = useState(selectedPurpose)
@@ -192,6 +195,7 @@ export function HeroSearch({
     compact && collapsibleOnMobile && isCompactViewport
   const canClearFilters = hasAnySearchCriteria(draft)
   const isAdvancedOpen = step === 3 && showAdvanced
+  useModalFocusTrap(isCompactViewport && isAdvancedOpen, mobileSheetRef)
   if (!isCompactViewport && isAdvancedOpen && !renderedAdvanced) {
     setRenderedAdvanced(true)
   }
@@ -361,6 +365,7 @@ export function HeroSearch({
     if (!showAdvanced || step !== 3) return
 
     const handleOutside = (event: Event) => {
+      if (isCompactViewport) return
       if (
         searchContainerRef.current &&
         !searchContainerRef.current.contains(event.target as Node)
@@ -383,7 +388,7 @@ export function HeroSearch({
       document.removeEventListener('touchstart', handleOutside)
       document.removeEventListener('keydown', handleKeyDown)
     }
-  }, [showAdvanced, step])
+  }, [showAdvanced, step, isCompactViewport])
 
   return (
     <section
@@ -394,7 +399,7 @@ export function HeroSearch({
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <m.img
           src={HERO_IMAGE_URL}
-          alt="Sala de estar moderna"
+          alt=""
           initial={compact ? false : { opacity: 0.7, scale: 1.04 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.9, ease: EDITORIAL_EASE }}
@@ -569,46 +574,51 @@ export function HeroSearch({
           </div>
 
           {isCompactViewport ? (
-            <AnimatePresence>
-              {isAdvancedOpen && (
-                <m.div
-                  data-testid="advanced-filters-mobile-sheet"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
-                  onClick={(e) => {
-                    if (e.target === e.currentTarget) {
-                      setShowAdvanced(false)
-                    }
-                  }}
-                  className="fixed inset-0 z-50 flex items-end bg-black/50 backdrop-blur-[1px]"
-                >
+            typeof document !== 'undefined' &&
+            createPortal(
+              <AnimatePresence>
+                {isAdvancedOpen && (
                   <m.div
-                    initial={{ y: '100%' }}
-                    animate={{ y: 0 }}
-                    exit={{ y: '100%' }}
-                    transition={{ duration: 0.42, ease: SHEET_EASE }}
-                    className="w-full"
-                  >
-                    <SearchAdvancedPanel
-                      criteria={draft}
-                      furnishedStatuses={options.furnishedStatuses}
-                      previewCount={previewCount}
-                      isMobileSheet
-                      onClose={() => setShowAdvanced(false)}
-                      onChangeCriteria={updateDraft}
-                      onClearAdvanced={handleClearAdvanced}
-                      onApply={() => {
+                    ref={mobileSheetRef}
+                    data-testid="advanced-filters-mobile-sheet"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
+                    onClick={(e) => {
+                      if (e.target === e.currentTarget) {
                         setShowAdvanced(false)
-                        setMobileSearchOpen(false)
-                        onSearch(draft)
-                      }}
-                    />
+                      }
+                    }}
+                    className="fixed inset-0 z-50 flex items-end bg-black/50 backdrop-blur-[1px]"
+                  >
+                    <m.div
+                      initial={{ y: '100%' }}
+                      animate={{ y: 0 }}
+                      exit={{ y: '100%' }}
+                      transition={{ duration: 0.42, ease: SHEET_EASE }}
+                      className="w-full"
+                    >
+                      <SearchAdvancedPanel
+                        criteria={draft}
+                        furnishedStatuses={options.furnishedStatuses}
+                        previewCount={previewCount}
+                        isMobileSheet
+                        onClose={() => setShowAdvanced(false)}
+                        onChangeCriteria={updateDraft}
+                        onClearAdvanced={handleClearAdvanced}
+                        onApply={() => {
+                          setShowAdvanced(false)
+                          setMobileSearchOpen(false)
+                          onSearch(draft)
+                        }}
+                      />
+                    </m.div>
                   </m.div>
-                </m.div>
-              )}
-            </AnimatePresence>
+                )}
+              </AnimatePresence>,
+              document.body,
+            )
           ) : (
             renderedAdvanced && (
               <div

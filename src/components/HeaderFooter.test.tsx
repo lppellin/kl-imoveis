@@ -50,10 +50,12 @@ describe('Header', () => {
       '#anuncie',
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Favoritos' }))
+    fireEvent.click(screen.getByRole('link', { name: 'Favoritos' }))
     expect(onNavigateFavorites).toHaveBeenCalledTimes(1)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Abrir menu' }))
+    const menuButton = screen.getByRole('button', { name: 'Abrir menu' })
+    expect(menuButton).toHaveAttribute('aria-controls', 'mobile-menu-nav')
+    fireEvent.click(menuButton)
     const mobileNav = screen.getByRole('navigation', { name: 'Menu mobile' })
     const mobileHomeLink = within(mobileNav).getByRole('link', {
       name: 'Início',
@@ -66,13 +68,23 @@ describe('Header', () => {
     ).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Abrir menu' }))
-    const mobileFavButtons = screen.getAllByRole('button', { name: 'Favoritos' })
-    expect(mobileFavButtons).toHaveLength(2)
-    fireEvent.click(mobileFavButtons[1])
+    const mobileFavLinks = screen.getAllByRole('link', { name: 'Favoritos' })
+    expect(mobileFavLinks).toHaveLength(2)
+    expect(mobileFavLinks[1]).toHaveAttribute('href', '/favoritos')
+    fireEvent.click(mobileFavLinks[1])
     expect(onNavigateFavorites).toHaveBeenCalledTimes(2)
     expect(
       screen.queryByRole('navigation', { name: 'Menu mobile' }),
     ).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir menu' }))
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(
+      screen.queryByRole('navigation', { name: 'Menu mobile' }),
+    ).not.toBeInTheDocument()
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: 'Abrir menu' }),
+    )
 
     const cta = screen.getByRole('link', { name: /Fale com o corretor/i })
     expect(cta).toHaveAttribute(
@@ -124,7 +136,9 @@ describe('Footer', () => {
       'Favoritos',
     ])
 
-    fireEvent.click(screen.getByRole('button', { name: 'Favoritos' }))
+    const footerFavLink = screen.getByRole('link', { name: 'Favoritos' })
+    expect(footerFavLink).toHaveAttribute('href', '/favoritos')
+    fireEvent.click(footerFavLink)
     expect(onNavigateFavorites).toHaveBeenCalledTimes(1)
   })
 

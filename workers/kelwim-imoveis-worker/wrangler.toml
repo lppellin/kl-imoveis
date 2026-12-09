@@ -29,3 +29,14 @@ binding = "ASSETS"
 html_handling = "none"
 not_found_handling = "none"
 run_worker_first = ["/", "/imoveis", "/imovel/*", "/favoritos", "/admin", "/admin/*", "/sitemap.xml", "/robots.txt", "/properties", "/properties/*", "/images", "/auth/*"]
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+invocation_logs = true
+persist = true
+
+[observability.traces]
+enabled = false
+head_sampling_rate = 1
+persist = true

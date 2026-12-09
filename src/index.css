@@ -14,8 +14,14 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
+    scroll-padding-block-start: 5rem;
     font-family: 'General Sans', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   body {

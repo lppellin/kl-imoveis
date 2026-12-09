@@ -9,5 +9,8 @@ export function getApiBaseUrl(): string {
 }
 
 export function isApiConfigured(): boolean {
-  return getRawApiUrl().length > 0
+  return (
+    getRawApiUrl().length > 0 ||
+    (import.meta.env.PROD && import.meta.env.MODE !== 'test')
+  )
 }

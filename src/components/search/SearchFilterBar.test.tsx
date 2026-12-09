@@ -31,7 +31,7 @@ describe('SearchFilterBar', () => {
       />,
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Cidade' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Cidade:/i }))
     const cityListbox = screen.getByRole('listbox', { name: 'Cidade' })
     expect(cityListbox).toHaveAttribute('aria-multiselectable', 'true')
     fireEvent.click(
@@ -44,7 +44,7 @@ describe('SearchFilterBar', () => {
     // Keeps dropdown open for multi-selection and exposes Desmarcar todos checkbox
     expect(screen.getByRole('listbox', { name: 'Cidade' })).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Bairro (opcional)' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Bairro \(opcional\):/i }))
     const neighborhoodListbox = screen.getByRole('listbox', {
       name: 'Bairro (opcional)',
     })
@@ -258,10 +258,10 @@ describe('SearchFilterBar', () => {
       </div>,
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Cidade' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Cidade:/i }))
     expect(screen.getByRole('listbox', { name: 'Cidade' })).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Bairro (opcional)' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Bairro \(opcional\):/i }))
     expect(
       screen.queryByRole('listbox', { name: 'Cidade' }),
     ).not.toBeInTheDocument()
@@ -274,7 +274,7 @@ describe('SearchFilterBar', () => {
       screen.queryByRole('listbox', { name: 'Bairro (opcional)' }),
     ).not.toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Cidade' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Cidade:/i }))
     expect(screen.getByRole('listbox', { name: 'Cidade' })).toBeInTheDocument()
 
     fireEvent.mouseDown(screen.getByRole('button', { name: 'Outside' }))
@@ -303,7 +303,7 @@ describe('SearchFilterBar', () => {
       />,
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Cidade' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Cidade:/i }))
     const cityListbox = screen.getByRole('listbox', { name: 'Cidade' })
     fireEvent.click(
       within(cityListbox).getByRole('option', { name: 'Itapema' }),
@@ -330,18 +330,18 @@ describe('SearchFilterBar', () => {
       />,
     )
 
-    expect(screen.getByRole('button', { name: 'Cidade' })).toHaveTextContent(
+    expect(screen.getByRole('button', { name: /^Cidade:/i })).toHaveTextContent(
       'Balneário Camboriú +1',
     )
 
     fireEvent.click(
-      screen.getByRole('checkbox', { name: /Desmarcar todos/i }),
+      screen.getByRole('button', { name: /Desmarcar todos/i }),
     )
     expect(onChangeCriteria).toHaveBeenLastCalledWith({ cities: [] })
 
-    fireEvent.click(screen.getByRole('button', { name: 'Bairro (opcional)' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Bairro \(opcional\):/i }))
     fireEvent.click(
-      screen.getByRole('checkbox', { name: /Desmarcar todos/i }),
+      screen.getByRole('button', { name: /Desmarcar todos/i }),
     )
     expect(onChangeCriteria).toHaveBeenLastCalledWith({ neighborhoods: [] })
   })

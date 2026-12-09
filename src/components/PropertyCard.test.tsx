@@ -110,11 +110,9 @@ describe('PropertyCard', () => {
       'https://example.com/foto-3.jpg',
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Ir para foto 2' }))
-    expect(getActiveImage()).toHaveAttribute(
-      'src',
-      'https://example.com/foto-2.jpg',
-    )
+    expect(
+      screen.queryByRole('button', { name: /Ir para foto/i }),
+    ).not.toBeInTheDocument()
 
     const favBtn = screen.getByRole('button', { name: 'Salvar imóvel' })
     fireEvent.click(favBtn)

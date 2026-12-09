@@ -23,14 +23,14 @@ describe('HeroSearch', () => {
     fireEvent.click(screen.getByRole('button', { name: /Avançar/i }))
 
     // Step 3: City, optional Neighborhood, Price, and Mais filtros
-    fireEvent.click(screen.getByRole('button', { name: 'Cidade' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Cidade:/i }))
     fireEvent.click(
       within(screen.getByRole('listbox', { name: 'Cidade' })).getByRole(
         'option',
         { name: 'Itapema' },
       ),
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Bairro (opcional)' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Bairro \(opcional\):/i }))
     fireEvent.click(
       within(
         screen.getByRole('listbox', { name: 'Bairro (opcional)' }),
@@ -308,24 +308,24 @@ describe('HeroSearch', () => {
     fireEvent.click(screen.getByRole('button', { name: /Casas/i }))
     fireEvent.click(screen.getByRole('button', { name: /Avançar/i }))
 
-    fireEvent.click(screen.getByRole('button', { name: 'Cidade' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Cidade:/i }))
     fireEvent.click(
       within(screen.getByRole('listbox', { name: 'Cidade' })).getByRole(
         'option',
         { name: 'Rio dos Cedros' },
       ),
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Bairro (opcional)' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Bairro \(opcional\):/i }))
     fireEvent.click(
       within(
         screen.getByRole('listbox', { name: 'Bairro (opcional)' }),
       ).getByRole('option', { name: 'Cruzeiro' }),
     )
-    expect(screen.getByRole('button', { name: 'Cidade' })).toHaveTextContent(
+    expect(screen.getByRole('button', { name: /^Cidade:/i })).toHaveTextContent(
       'Rio dos Cedros',
     )
     expect(
-      screen.getByRole('button', { name: 'Bairro (opcional)' }),
+      screen.getByRole('button', { name: /^Bairro \(opcional\):/i }),
     ).toHaveTextContent('Cruzeiro')
 
     fireEvent.click(screen.getByRole('button', { name: /Mais filtros/i }))
@@ -334,11 +334,11 @@ describe('HeroSearch', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Casa' }))
     fireEvent.click(screen.getByRole('button', { name: 'Apartamento' }))
 
-    expect(screen.getByRole('button', { name: 'Cidade' })).toHaveTextContent(
+    expect(screen.getByRole('button', { name: /^Cidade:/i })).toHaveTextContent(
       'Todas as cidades',
     )
     expect(
-      screen.getByRole('button', { name: 'Bairro (opcional)' }),
+      screen.getByRole('button', { name: /^Bairro \(opcional\):/i }),
     ).toHaveTextContent('Todos os bairros')
     expect(screen.getByText('1 imóvel encontrado')).toBeInTheDocument()
 
@@ -357,7 +357,7 @@ describe('HeroSearch', () => {
     const onSearch = vi.fn()
     render(<HeroSearch properties={MOCK_PROPERTIES} onSearch={onSearch} compact />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Cidade' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Cidade:/i }))
     const cityListbox = screen.getByRole('listbox', { name: 'Cidade' })
     fireEvent.click(
       within(cityListbox).getByRole('option', { name: 'Balneário Camboriú' }),
@@ -365,11 +365,11 @@ describe('HeroSearch', () => {
     fireEvent.click(
       within(cityListbox).getByRole('option', { name: 'Itapema' }),
     )
-    expect(screen.getByRole('button', { name: 'Cidade' })).toHaveTextContent(
+    expect(screen.getByRole('button', { name: /^Cidade:/i })).toHaveTextContent(
       'Balneário Camboriú +1',
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Bairro (opcional)' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Bairro \(opcional\):/i }))
     const neighborhoodListbox = screen.getByRole('listbox', {
       name: 'Bairro (opcional)',
     })
@@ -380,7 +380,7 @@ describe('HeroSearch', () => {
       within(neighborhoodListbox).getByRole('option', { name: 'Meia Praia' }),
     )
     expect(
-      screen.getByRole('button', { name: 'Bairro (opcional)' }),
+      screen.getByRole('button', { name: /^Bairro \(opcional\):/i }),
     ).toHaveTextContent('Centro +1')
 
     fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
@@ -391,11 +391,11 @@ describe('HeroSearch', () => {
       }),
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Cidade' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Cidade:/i }))
     fireEvent.click(
-      screen.getByRole('checkbox', { name: /Desmarcar todos/i }),
+      screen.getByRole('button', { name: /Desmarcar todos/i }),
     )
-    expect(screen.getByRole('button', { name: 'Cidade' })).toHaveTextContent(
+    expect(screen.getByRole('button', { name: /^Cidade:/i })).toHaveTextContent(
       'Todas as cidades',
     )
   })
@@ -416,7 +416,7 @@ describe('HeroSearch', () => {
       />,
     )
 
-    expect(screen.getByRole('button', { name: 'Cidade' })).toHaveTextContent(
+    expect(screen.getByRole('button', { name: /^Cidade:/i })).toHaveTextContent(
       'Itapema',
     )
     expect(screen.getByLabelText('Preço máximo')).toHaveValue('5000')
@@ -434,7 +434,7 @@ describe('HeroSearch', () => {
       />,
     )
 
-    expect(screen.getByRole('button', { name: 'Cidade' })).toHaveTextContent(
+    expect(screen.getByRole('button', { name: /^Cidade:/i })).toHaveTextContent(
       'Balneário Camboriú',
     )
     expect(screen.getByLabelText('Preço máximo')).toHaveValue('')
@@ -605,7 +605,7 @@ describe('HeroSearch', () => {
         />,
       )
 
-      fireEvent.click(screen.getByRole('button', { name: 'Cidade' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Cidade:/i }))
       expect(scrollIntoViewMock).toHaveBeenCalledTimes(1)
       expect(scrollIntoViewMock).toHaveBeenLastCalledWith({
         behavior: 'smooth',
@@ -613,7 +613,7 @@ describe('HeroSearch', () => {
       })
 
       // Subsequent interactions inside the bar do not re-scroll
-      fireEvent.click(screen.getByRole('button', { name: 'Bairro (opcional)' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Bairro \(opcional\):/i }))
       expect(scrollIntoViewMock).toHaveBeenCalledTimes(1)
 
       // Opening Mais filtros scrolls further so the taller panel fits

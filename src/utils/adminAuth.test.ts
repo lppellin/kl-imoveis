@@ -17,6 +17,8 @@ describe('adminAuth', () => {
     vi.unstubAllEnvs()
     vi.stubEnv('VITE_API_URL', '')
     vi.stubEnv('VITE_UPLOAD_WORKER_URL', '')
+    vi.stubEnv('VITE_ADMIN_USER', 'admin')
+    vi.stubEnv('VITE_ADMIN_PASS', 'admin')
     vi.restoreAllMocks()
   })
 
@@ -24,6 +26,8 @@ describe('adminAuth', () => {
     vi.unstubAllEnvs()
     vi.stubEnv('VITE_API_URL', '')
     vi.stubEnv('VITE_UPLOAD_WORKER_URL', '')
+    vi.stubEnv('VITE_ADMIN_USER', 'admin')
+    vi.stubEnv('VITE_ADMIN_PASS', 'admin')
   })
 
   it('validates default admin/admin credentials in local fallback mode', () => {
@@ -92,6 +96,16 @@ describe('adminAuth', () => {
 
     expect(await loginAdmin('admin', 'wrong')).toBe(false)
     expect(isAdminAuthenticated()).toBe(false)
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({ error: 'Muitas tentativas de login. Aguarde um minuto.' }),
+        { status: 429, headers: { 'Content-Type': 'application/json' } },
+      ),
+    )
+    await expect(loginAdmin('admin', 'secret')).rejects.toThrow(
+      'Muitas tentativas de login. Aguarde um minuto.',
+    )
 
     vi.spyOn(globalThis, 'fetch').mockRejectedValueOnce(new Error('Failed to fetch'))
     await expect(loginAdmin('admin', 'secret')).rejects.toThrow(

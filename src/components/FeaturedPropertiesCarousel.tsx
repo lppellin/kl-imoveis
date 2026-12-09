@@ -59,7 +59,14 @@ export function FeaturedPropertiesCarousel({
     const track = trackRef.current
     if (!track) return
     const step = track.clientWidth > 0 ? track.clientWidth : 320
-    track.scrollBy({ left: direction * step, behavior: 'smooth' })
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    track.scrollBy({
+      left: direction * step,
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    })
   }
 
   return (
@@ -121,7 +128,7 @@ export function FeaturedPropertiesCarousel({
             ref={trackRef}
             data-testid="featured-carousel-track"
             onScroll={syncScrollState}
-            className="scrollbar-none -mx-4 flex snap-x snap-mandatory scroll-pl-4 gap-6 overflow-x-auto scroll-smooth px-4 pt-1.5 pb-2 sm:mx-0 sm:scroll-pl-0 sm:px-0"
+            className="scrollbar-none -mx-4 flex snap-x snap-mandatory scroll-pl-4 gap-6 overflow-x-auto motion-safe:scroll-smooth px-4 pt-1.5 pb-2 sm:mx-0 sm:scroll-pl-0 sm:px-0"
           >
             {featured.map((property) => (
               <div

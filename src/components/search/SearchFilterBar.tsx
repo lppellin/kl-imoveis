@@ -6,7 +6,7 @@ import {
   Search,
   SlidersHorizontal,
 } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import type { PropertyPurpose, SearchCriteria } from '../../types/property'
 import {
   PROPERTY_TYPE_PLURAL_LABELS,
@@ -71,6 +71,7 @@ export function SearchFilterBar({
   const [openDropdown, setOpenDropdown] = useState<
     'city' | 'neighborhood' | null
   >(null)
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([])
 
   const purposeLabel =
     criteria.purpose === 'Venda'
@@ -107,6 +108,27 @@ export function SearchFilterBar({
     })
   }
 
+  const handlePurposeTabKeyDown = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) => {
+    const count = COMPACT_PURPOSE_TABS.length
+    let nextIndex: number | null = null
+    if (event.key === 'ArrowRight') {
+      nextIndex = (index + 1) % count
+    } else if (event.key === 'ArrowLeft') {
+      nextIndex = (index - 1 + count) % count
+    } else if (event.key === 'Home') {
+      nextIndex = 0
+    } else if (event.key === 'End') {
+      nextIndex = count - 1
+    }
+    if (nextIndex === null) return
+    event.preventDefault()
+    tabRefs.current[nextIndex]?.focus()
+    handlePurposeSelect(COMPACT_PURPOSE_TABS[nextIndex].value)
+  }
+
   return (
     <div className="px-1 py-0.5 sm:px-2 sm:py-1">
       <div
@@ -120,16 +142,21 @@ export function SearchFilterBar({
               aria-label="Finalidade do imóvel"
               className="flex items-center gap-1.5"
             >
-              {COMPACT_PURPOSE_TABS.map((tab) => {
+              {COMPACT_PURPOSE_TABS.map((tab, index) => {
                 const isSelected = (criteria.purpose ?? '') === tab.value
                 return (
                   <button
                     key={tab.label}
+                    ref={(el) => {
+                      tabRefs.current[index] = el
+                    }}
                     type="button"
                     role="tab"
+                    tabIndex={isSelected ? 0 : -1}
                     aria-selected={isSelected}
                     onClick={() => handlePurposeSelect(tab.value)}
-                    className={`cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                    onKeyDown={(e) => handlePurposeTabKeyDown(e, index)}
+                    className={`cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E95D13] ${
                       isSelected
                         ? 'bg-[#E95D13]/12 text-[#E95D13]'
                         : 'text-[#1E1E40]/65 hover:bg-[#F6F2EA] hover:text-[#1E1E40]'
@@ -328,7 +355,7 @@ export function SearchFilterBar({
 
         <div
           data-testid="filter-actions-group"
-          className="grid grid-cols-2 gap-2 sm:col-span-2 sm:flex sm:flex-nowrap lg:col-span-1"
+          className="grid grid-cols-1 gap-2 sm:col-span-2 sm:flex sm:flex-nowrap lg:col-span-1"
         >
           <button
             type="button"

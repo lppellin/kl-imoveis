@@ -4,7 +4,7 @@ import * as m from 'motion/react-m'
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { trackWhatsAppClick } from '../lib/analytics'
 import type { PropertyPurpose } from '../types/property'
-import { BROKER_WHATSAPP_URL } from './BrokerContact'
+import { BROKER_WHATSAPP_URL } from '../config/broker'
 import { EDITORIAL_EASE } from './motion/motionTokens'
 
 interface HeaderProps {
@@ -24,6 +24,7 @@ export function Header({
 }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const headerRef = useRef<HTMLElement>(null)
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (!mobileMenuOpen) return
@@ -40,6 +41,7 @@ export function Header({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setMobileMenuOpen(false)
+        menuButtonRef.current?.focus()
       }
     }
 
@@ -78,8 +80,18 @@ export function Header({
     }
   }
 
-  const handleFavoritesClick = () => {
-    onNavigateFavorites?.()
+  const handleFavoritesClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (
+      e.button === 0 &&
+      !e.metaKey &&
+      !e.ctrlKey &&
+      !e.shiftKey &&
+      !e.altKey &&
+      onNavigateFavorites
+    ) {
+      e.preventDefault()
+      onNavigateFavorites()
+    }
     setMobileMenuOpen(false)
   }
 
@@ -161,8 +173,8 @@ export function Header({
           >
             Anunciar
           </a>
-          <button
-            type="button"
+          <a
+            href="/favoritos"
             onClick={handleFavoritesClick}
             aria-current={activeRoute === 'favorites' ? 'page' : undefined}
             className={`${navLinkClass} ${
@@ -170,7 +182,7 @@ export function Header({
             }`}
           >
             Favoritos
-          </button>
+          </a>
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
@@ -179,7 +191,7 @@ export function Header({
             target="_blank"
             rel="noreferrer"
             onClick={() => trackWhatsAppClick('header')}
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#E95D13] px-4 text-sm font-semibold text-white shadow-sm transition-all duration-300 hover:bg-[#E95D13]/90 hover:shadow-md active:scale-[0.98] sm:px-5"
+            className="inline-flex h-11 items-center gap-2 rounded-full bg-[#E95D13] px-4 text-sm font-semibold text-white shadow-sm transition-all duration-300 hover:bg-[#E95D13]/90 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-[0.98] sm:h-10 sm:px-5"
           >
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
             <span className="hidden sm:inline">Fale com o corretor</span>
@@ -187,11 +199,13 @@ export function Header({
           </a>
 
           <button
+            ref={menuButtonRef}
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
             aria-expanded={mobileMenuOpen}
-            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#F6F2EA]/25 text-[#F6F2EA] transition-all duration-200 hover:bg-white/10 active:scale-95 lg:hidden"
+            aria-controls="mobile-menu-nav"
+            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#F6F2EA]/25 text-[#F6F2EA] transition-all duration-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E95D13] active:scale-95 lg:hidden"
           >
             <AnimatePresence mode="wait" initial={false}>
               {mobileMenuOpen ? (
@@ -225,6 +239,7 @@ export function Header({
       <AnimatePresence>
         {mobileMenuOpen && (
           <m.nav
+            id="mobile-menu-nav"
             aria-label="Menu mobile"
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -308,8 +323,8 @@ export function Header({
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.28, delay: 0.23, ease: EDITORIAL_EASE }}
               >
-                <button
-                  type="button"
+                <a
+                  href="/favoritos"
                   onClick={handleFavoritesClick}
                   aria-current={activeRoute === 'favorites' ? 'page' : undefined}
                   className={`${mobileLinkClass} ${
@@ -319,7 +334,7 @@ export function Header({
                   }`}
                 >
                   Favoritos
-                </button>
+                </a>
               </m.div>
             </div>
           </m.nav>

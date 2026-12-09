@@ -270,7 +270,7 @@ export async function resolveRouteSeo(
     }
     try {
       const row = await db
-        .prepare('SELECT * FROM properties WHERE code = ? AND is_hidden = 0 LIMIT 1')
+        .prepare('SELECT * FROM properties WHERE code = ? COLLATE NOCASE AND is_hidden = 0 LIMIT 1')
         .bind(code)
         .first<PropertyRow>()
       if (!row) {
@@ -394,6 +394,13 @@ export function applySeoToHtml(
   const headers = new Headers(htmlResponse.headers)
   headers.set('Content-Type', 'text/html; charset=utf-8')
   headers.set('Cache-Control', meta.cacheControl)
+  headers.set('X-Content-Type-Options', 'nosniff')
+  headers.set('X-Frame-Options', 'DENY')
+  headers.set('Referrer-Policy', 'strict-origin-when-cross-origin')
+  headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+  if (meta.canonical.startsWith('https://')) {
+    headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
+  }
   headers.delete('Content-Length')
   headers.delete('ETag')
 

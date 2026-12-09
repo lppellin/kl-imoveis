@@ -170,7 +170,7 @@ describe('PropertyDetails', () => {
     )
 
     const savedButton = screen.getByRole('button', {
-      name: /Remover dos favoritos/i,
+      name: /Salvo — remover dos favoritos/i,
     })
     expect(savedButton).toHaveAttribute('aria-pressed', 'true')
     expect(savedButton).toHaveTextContent('Salvo')
@@ -221,6 +221,33 @@ describe('PropertyDetails', () => {
     fireEvent.click(screen.getByRole('button', { name: /Compartilhar/i }))
     expect(writeText).toHaveBeenCalledWith(window.location.href)
     expect(await screen.findByText('Link copiado')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent(
+      /Link do imóvel copiado/i,
+    )
+  })
+
+  it('traps/restores focus on lightbox open and close, and falls back to title for image alt', () => {
+    const propertyWithoutHeadline: Property = {
+      ...sampleProperty,
+      headline: undefined,
+    }
+    render(<PropertyDetails property={propertyWithoutHeadline} />)
+
+    const mainImage = screen.getByRole('img', { name: 'Casa para venda' })
+    expect(mainImage).toBeInTheDocument()
+
+    const trigger = screen.getByRole('button', {
+      name: /Mostrar todas as fotos/i,
+    })
+    trigger.focus()
+    fireEvent.click(trigger)
+
+    const closeBtn = screen.getByRole('button', { name: 'Fechar galeria' })
+    expect(document.activeElement).toBe(closeBtn)
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(document.activeElement).toBe(trigger)
   })
 
   it('renders meta chips and formats bulleted description lines into a structured list', () => {
@@ -274,7 +301,7 @@ describe('PropertyDetails', () => {
       const stickyBar = screen.getByTestId('mobile-sticky-cta')
       expect(stickyBar).toBeInTheDocument()
       expect(
-        screen.getByRole('link', { name: 'Falar com corretor no WhatsApp' }),
+        screen.getByRole('link', { name: 'Falar no WhatsApp com o corretor' }),
       ).toHaveAttribute('href', expect.stringContaining('wa.me/5547991234561'))
     } finally {
       window.matchMedia = originalMatchMedia

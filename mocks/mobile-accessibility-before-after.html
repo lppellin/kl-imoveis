@@ -1,0 +1,1466 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Antes e Depois — Acessibilidade Mobile (Kelwim Longo Imóveis)</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+  <link
+    href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --tango: #E95D13;
+      --navy: #1E1E40;
+      --bunting: #131741;
+      --header-bg: #0F1338;
+      --ecru: #F6F2EA;
+      --white: #FFFFFF;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --ok: #15803D;
+      --ok-soft: #F0FDF4;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --phone-width: 320px;
+      --shadow-card:
+        0 0 0 1px rgba(30, 30, 64, 0.08),
+        0 10px 28px -12px rgba(19, 23, 65, 0.22);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--ecru);
+      color: var(--navy);
+      font-family: 'General Sans', system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 80px;
+    }
+
+    button, a, input { font: inherit; color: inherit; }
+    button { border: 0; background: none; cursor: pointer; }
+    a { text-decoration: none; }
+
+    /* Top bar do comparador */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(15, 19, 56, 0.96);
+      color: var(--ecru);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .toolbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toolbar-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .toolbar-title img {
+      height: 30px;
+      width: auto;
+    }
+
+    .toolbar-title h1 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .toolbar-title p {
+      margin: 0;
+      font-size: 0.75rem;
+      color: rgba(246, 242, 234, 0.72);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl-group {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .ctrl-btn {
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: rgba(246, 242, 234, 0.85);
+      transition: background 150ms, color 150ms;
+    }
+
+    .ctrl-btn[aria-pressed="true"] {
+      background: var(--tango);
+      color: #fff;
+    }
+
+    .ctrl-btn:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+
+    /* Layout principal */
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 20px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 44px;
+    }
+
+    .intro-banner {
+      background: #fff;
+      border-radius: 16px;
+      padding: 18px 22px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .intro-banner p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: rgba(30, 30, 64, 0.82);
+      max-width: 720px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .pill-high { background: var(--danger-soft); color: var(--danger); border: 1px solid #FECACA; }
+    .pill-med  { background: var(--warn-soft); color: var(--warn); border: 1px solid #FDE68A; }
+    .pill-ok   { background: var(--ok-soft); color: var(--ok); border: 1px solid #BBF7D0; }
+
+    /* Seção de comparação */
+    .case {
+      background: #fff;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .case-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(30, 30, 64, 0.09);
+    }
+
+    .case-head h2 {
+      margin: 6px 0 4px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .case-head p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: rgba(30, 30, 64, 0.72);
+      max-width: 760px;
+    }
+
+    .case-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+
+    .side {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .side-label {
+      width: 100%;
+      max-width: calc(var(--phone-width) + 24px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .side-label.before {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #FECACA;
+    }
+
+    .side-label.after {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border: 1px solid #BBF7D0;
+    }
+
+    /* Moldura do celular */
+    .phone-wrap {
+      position: relative;
+      padding: 12px;
+      border-radius: 28px;
+      background: #1A1D2E;
+      box-shadow: 0 18px 40px -16px rgba(15, 19, 56, 0.45);
+    }
+
+    .phone-notch {
+      width: 84px;
+      height: 14px;
+      background: #0F111C;
+      border-radius: 999px;
+      margin: 0 auto 10px;
+    }
+
+    .phone-screen {
+      width: var(--phone-width);
+      background: var(--ecru);
+      border-radius: 18px;
+      overflow: visible; /* permite ver o overflow real no "Antes" */
+      position: relative;
+      transition: width 220ms ease;
+    }
+
+    .phone-screen.clipped {
+      overflow: hidden;
+    }
+
+    .width-tag {
+      position: absolute;
+      top: -10px;
+      right: 14px;
+      background: #0F1338;
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      z-index: 5;
+    }
+
+    /* Balão simulado de leitor de tela (VoiceOver / TalkBack) */
+    .sr-bubble {
+      width: 100%;
+      max-width: calc(var(--phone-width) + 24px);
+      background: #0F1338;
+      color: #F6F2EA;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.76rem;
+      line-height: 1.45;
+      border-left: 3px solid var(--tango);
+      display: none;
+    }
+
+    body.show-sr .sr-bubble { display: block; }
+
+    .sr-bubble strong {
+      display: block;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #FDBA74;
+      margin-bottom: 3px;
+    }
+
+    .sr-bubble.bad { border-left-color: #EF4444; }
+    .sr-bubble.good { border-left-color: #22C55E; }
+
+    .note-list {
+      width: 100%;
+      max-width: calc(var(--phone-width) + 24px);
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.79rem;
+      color: rgba(30, 30, 64, 0.78);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* ===== COMPONENTES SIMULADOS DO APP ===== */
+
+    /* Caso 1: SearchFilterBar + SearchSelect */
+    .hero-bg {
+      background: linear-gradient(180deg, rgba(19, 23, 65, 0.92), rgba(19, 23, 65, 0.78));
+      padding: 16px;
+      border-radius: 18px;
+    }
+
+    .search-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 10px;
+      color: var(--navy);
+      box-shadow: 0 16px 32px -12px rgba(19, 23, 65, 0.4);
+    }
+
+    .search-inner {
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(30, 30, 64, 0.6);
+      margin-bottom: 5px;
+    }
+
+    .select-trigger {
+      width: 100%;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid rgba(30, 30, 64, 0.15);
+      background: #fff;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 500;
+      position: relative;
+    }
+
+    /* Simulação de foco por teclado */
+    body.show-focus .sim-focus-missing {
+      /* intencionalmente sem outline (como está hoje: focus:outline-none) */
+      position: relative;
+    }
+    body.show-focus .sim-focus-missing::after {
+      content: "FOCO INVISÍVEL";
+      position: absolute;
+      top: -9px;
+      right: 8px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    body.show-focus .sim-focus-good {
+      outline: 2.5px solid var(--tango);
+      outline-offset: 2px;
+    }
+
+    .actions-before {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .actions-after {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      height: 44px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid rgba(30, 30, 64, 0.12);
+      padding: 0 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+
+    .btn-primary {
+      height: 44px;
+      border-radius: 12px;
+      background: var(--tango);
+      color: #fff;
+      padding: 0 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .overflow-highlight {
+      outline: 2px dashed var(--danger);
+      outline-offset: 2px;
+    }
+
+    .count-badge {
+      background: rgba(255, 255, 255, 0.22);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* Caso 2: Bottom sheet Mais Filtros */
+    .sheet-scene {
+      height: 360px;
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      background: var(--ecru);
+    }
+
+    .behind-content {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .behind-btn {
+      padding: 10px 12px;
+      background: #fff;
+      border-radius: 10px;
+      border: 1px solid rgba(30, 30, 64, 0.12);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: left;
+    }
+
+    .behind-btn.leaked-focus {
+      outline: 2.5px solid var(--danger);
+      outline-offset: 2px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .sheet-scrim {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.52);
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .sheet-panel {
+      width: 100%;
+      background: #fff;
+      border-radius: 18px 18px 0 0;
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(30, 30, 64, 0.1);
+      padding-bottom: 8px;
+    }
+
+    .sheet-header h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .icon-close {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(246, 242, 234, 0.8);
+      font-weight: 700;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      border-radius: 8px;
+      padding: 0 11px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--ecru);
+      border: 1px solid rgba(30, 30, 64, 0.1);
+    }
+
+    .chip.small { min-height: 36px; }
+    .chip.touch { min-height: 44px; }
+    .chip.active { background: var(--tango); color: #fff; border-color: var(--tango); }
+
+    .text-input-sim {
+      width: 100%;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 14px;
+      background: rgba(246, 242, 234, 0.55);
+      border: 1px solid rgba(30, 30, 64, 0.15);
+    }
+
+    .text-input-sim.weak-focus {
+      border-color: var(--tango);
+      background: #fff;
+      outline: none;
+    }
+
+    .text-input-sim.strong-focus {
+      border-color: var(--tango);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(233, 93, 19, 0.25);
+      outline: 2px solid var(--tango);
+      outline-offset: 1px;
+    }
+
+    .inert-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(21, 128, 61, 0.92);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      z-index: 4;
+    }
+
+    .leak-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(220, 38, 38, 0.94);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      z-index: 4;
+    }
+
+    /* Caso 3: PropertyCard dots (Hit areas 2.5.8) */
+    .prop-card {
+      background: #fff;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(30, 30, 64, 0.1);
+    }
+
+    .prop-photo {
+      height: 184px;
+      background: linear-gradient(135deg, #27325B 0%, #44557E 55%, #B87B5A 100%);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.35);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .photo-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--tango);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .photo-fav {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--navy);
+    }
+
+    .photo-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: rgba(19, 23, 65, 0.72);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    .photo-arrow.touch { width: 44px; height: 44px; }
+    .photo-arrow.left { left: 10px; }
+    .photo-arrow.right { right: 10px; }
+
+    .dots-bar {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .dot-btn {
+      height: 6px;
+      width: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.55);
+      position: relative;
+      padding: 0;
+    }
+
+    .dot-btn.active { width: 16px; background: #fff; }
+
+    /* Overlay visual de área de toque 24px colidindo */
+    body.show-hits .dot-btn::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 24px;
+      height: 24px;
+      transform: translate(-50%, -50%);
+      border-radius: 999px;
+      border: 1.5px solid #EF4444;
+      background: rgba(239, 68, 68, 0.25);
+      pointer-events: none;
+    }
+
+    body.show-hits .hit-ok {
+      outline: 2px solid #22C55E;
+      outline-offset: -2px;
+    }
+
+    .prop-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .prop-price { font-size: 19px; font-weight: 700; margin: 0; }
+    .prop-title { font-size: 14px; font-weight: 600; margin: 0; }
+    .prop-loc { font-size: 12px; color: rgba(30, 30, 64, 0.65); margin: 0; }
+
+    /* Caso 4: PropertyDetails top actions + sticky CTA */
+    .details-scene {
+      background: var(--ecru);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 280px;
+    }
+
+    .details-top {
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .surface-btn {
+      min-height: 40px;
+      padding: 0 11px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid rgba(30, 30, 64, 0.1);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .label-tag {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin: 0 12px 8px;
+    }
+
+    .label-tag.bad { background: var(--danger-soft); color: var(--danger); }
+    .label-tag.good { background: var(--ok-soft); color: var(--ok); }
+
+    .sticky-cta {
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 1px solid rgba(30, 30, 64, 0.12);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sticky-cta.wrap-safe {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .cta-price-box { min-width: 0; }
+    .cta-purpose { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; color: rgba(30,30,64,0.6); }
+    .cta-price { display: block; font-size: 15px; font-weight: 700; }
+    .cta-price.trunc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .cta-wa {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 12px;
+      background: var(--tango);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .cta-wa.compact {
+      padding: 0 14px;
+    }
+
+    /* Caso 5: Sticky header + Skip link + Scroll padding */
+    .header-scene {
+      background: var(--ecru);
+      border-radius: 18px;
+      overflow: hidden;
+      position: relative;
+      height: 250px;
+    }
+
+    .sim-header {
+      height: 60px;
+      background: rgba(15, 19, 56, 0.95);
+      color: #fff;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 3;
+    }
+
+    .skip-link-demo {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 10;
+      background: #fff;
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 8px;
+      outline: 2.5px solid var(--tango);
+      outline-offset: 2px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .obscured-target {
+      margin: -18px 12px 0;
+      background: #fff;
+      border-radius: 12px;
+      padding: 12px;
+      border: 2px solid var(--danger);
+      position: relative;
+      z-index: 1;
+    }
+
+    .clear-target {
+      margin: 14px 12px 0;
+      background: #fff;
+      border-radius: 12px;
+      padding: 12px;
+      border: 2px solid var(--tango);
+      box-shadow: 0 0 0 3px rgba(233, 93, 19, 0.2);
+    }
+
+    .live-toast {
+      margin: 0 12px 8px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: #0F1338;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      display: none;
+    }
+    .live-toast.visible { display: block; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="show-focus show-sr show-hits">
+  <header class="toolbar">
+    <div class="toolbar-inner">
+      <div class="toolbar-title">
+        <img src="./assets/logo-light.png" alt="Kelwim Longo Imóveis" />
+        <div>
+          <h1>Mock Antes &amp; Depois — Acessibilidade Mobile</h1>
+          <p>Simulação visual das melhorias WCAG 2.2 (Reflow, Foco, Hit Areas, VoiceOver/TalkBack)</p>
+        </div>
+      </div>
+
+      <div class="controls" role="group" aria-label="Controles de simulação">
+        <div class="ctrl-group" role="group" aria-label="Largura da tela mobile">
+          <button type="button" class="ctrl-btn" data-width="320" aria-pressed="true">320px (WCAG)</button>
+          <button type="button" class="ctrl-btn" data-width="375" aria-pressed="false">375px (iPhone)</button>
+        </div>
+
+        <div class="ctrl-group" role="group" aria-label="Camadas de inspeção">
+          <button type="button" class="ctrl-btn" data-toggle="show-focus" aria-pressed="true">Anéis de foco</button>
+          <button type="button" class="ctrl-btn" data-toggle="show-hits" aria-pressed="true">Alvos 24px</button>
+          <button type="button" class="ctrl-btn" data-toggle="show-sr" aria-pressed="true">Leitor de tela</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="intro-banner">
+      <p>
+        Use os botões no topo para alternar entre <strong>320px</strong> (largura mínima exigida pela WCAG 1.4.10) e <strong>375px</strong>, ou ligar/desligar os indicadores de <strong>foco por teclado</strong>, <strong>áreas de toque de 24px</strong> e o <strong>texto anunciado pelo leitor de tela</strong>.
+      </p>
+      <div class="legend">
+        <span class="pill pill-high">HIGH · Bloqueia</span>
+        <span class="pill pill-med">MEDIUM · Dificulta</span>
+        <span class="pill pill-ok">Depois · Corrigido</span>
+      </div>
+    </div>
+
+    <!-- CASO 1: REFLOW 320px + FOCO + NOME ACESSÍVEL -->
+    <section class="case" aria-labelledby="case-1-title">
+      <div class="case-head">
+        <div>
+          <div class="case-meta">
+            <span class="pill pill-high">HIGH</span>
+            <span class="pill pill-high">WCAG 1.4.10 · 2.4.7 · 4.1.2</span>
+          </div>
+          <h2 id="case-1-title">1. Barra de Busca Mobile: Estouro em 320px, Foco Invisível e Valor Oculto</h2>
+          <p>
+            Em <code>SearchFilterBar.tsx</code> e <code>SearchSelect.tsx</code>: os dois botões em <code>grid-cols-2</code> com <code>whitespace-nowrap</code> estouram o card em 320px; o gatilho do select remove o foco sem substituto; e <code>aria-label="Cidade"</code> esconde a cidade selecionada no leitor de tela.
+          </p>
+        </div>
+      </div>
+
+      <div class="compare-grid">
+        <!-- ANTES -->
+        <div class="side">
+          <div class="side-label before">
+            <span>ANTES (Atual)</span>
+            <span>3 falhas HIGH</span>
+          </div>
+          <div class="phone-wrap">
+            <span class="width-tag" data-width-label>320px</span>
+            <div class="phone-notch" aria-hidden="true"></div>
+            <div class="phone-screen">
+              <div class="hero-bg">
+                <div class="search-card">
+                  <div class="search-inner">
+                    <div>
+                      <span class="field-label">Cidade</span>
+                      <button type="button" class="select-trigger sim-focus-missing">
+                        <span>Balneário Camboriú +1</span>
+                        <span aria-hidden="true">▾</span>
+                      </button>
+                    </div>
+
+                    <div class="actions-before">
+                      <button type="button" class="btn-secondary">Mais filtros</button>
+                      <button type="button" class="btn-primary overflow-highlight">
+                        <span>Buscar imóveis</span>
+                        <span class="count-badge">12</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="sr-bubble bad">
+            <strong>VoiceOver / TalkBack anuncia (Antes):</strong>
+            “Cidade, botão, recolhido.” — <em>não lê “Balneário Camboriú +1” porque <code>aria-label</code> sobrescreveu o conteúdo.</em>
+          </div>
+          <ul class="note-list">
+            <li>Botão “Buscar imóveis 12” vaza para fora do card em 320px.</li>
+            <li><code>focus:outline-none</code> sem anel substituto no select.</li>
+          </ul>
+        </div>
+
+        <!-- DEPOIS -->
+        <div class="side">
+          <div class="side-label after">
+            <span>DEPOIS (Sugerido)</span>
+            <span>WCAG AA OK</span>
+          </div>
+          <div class="phone-wrap">
+            <span class="width-tag" data-width-label>320px</span>
+            <div class="phone-notch" aria-hidden="true"></div>
+            <div class="phone-screen clipped">
+              <div class="hero-bg">
+                <div class="search-card">
+                  <div class="search-inner">
+                    <div>
+                      <span class="field-label">Cidade</span>
+                      <button type="button" class="select-trigger sim-focus-good">
+                        <span>Balneário Camboriú +1</span>
+                        <span aria-hidden="true">▾</span>
+                      </button>
+                    </div>
+
+                    <div class="actions-after">
+                      <button type="button" class="btn-secondary hit-ok">Mais filtros</button>
+                      <button type="button" class="btn-primary hit-ok">
+                        <span>Buscar imóveis</span>
+                        <span class="count-badge">12</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="sr-bubble good">
+            <strong>VoiceOver / TalkBack anuncia (Depois):</strong>
+            “Cidade: Balneário Camboriú +1, botão, recolhido.” — <em>lê rótulo + valor selecionado.</em>
+          </div>
+          <ul class="note-list">
+            <li>Botões empilhados em <code>&lt; sm</code>: zero overflow em 320px e alvo confortável de 44px.</li>
+            <li>Anel <code>focus-visible</code> nítido em <code>#E95D13</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- CASO 2: BOTTOM SHEET MAIS FILTROS -->
+    <section class="case" aria-labelledby="case-2-title">
+      <div class="case-head">
+        <div>
+          <div class="case-meta">
+            <span class="pill pill-high">HIGH</span>
+            <span class="pill pill-med">MEDIUM</span>
+            <span class="pill pill-high">WCAG 2.4.3 · 2.4.7</span>
+          </div>
+          <h2 id="case-2-title">2. Bottom Sheet “Mais filtros” &amp; Lightbox: Contenção de Foco (inert) e Inputs</h2>
+          <p>
+            Em <code>HeroSearch.tsx</code>, <code>SearchAdvancedPanel.tsx</code> e <code>PropertyDetails.tsx</code>: o diálogo não aplica <code>inert</code> no fundo nem prende/restaura o foco, e os campos de texto usam apenas borda de 1px ao focar.
+          </p>
+        </div>
+      </div>
+
+      <div class="compare-grid">
+        <!-- ANTES -->
+        <div class="side">
+          <div class="side-label before">
+            <span>ANTES (Atual)</span>
+            <span>Foco escapa pro fundo</span>
+          </div>
+          <div class="phone-wrap">
+            <span class="width-tag" data-width-label>320px</span>
+            <div class="phone-notch" aria-hidden="true"></div>
+            <div class="phone-screen clipped">
+              <div class="sheet-scene">
+                <span class="leak-badge">Fundo ainda focável (sem inert)</span>
+                <div class="behind-content" style="padding-top: 38px;">
+                  <div class="behind-btn leaked-focus">← Foco vazou para botão atrás do scrim</div>
+                  <div class="behind-btn">Card de imóvel atrás do modal</div>
+                </div>
+                <div class="sheet-scrim">
+                  <div class="sheet-panel">
+                    <div class="sheet-header">
+                      <h3>Mais filtros</h3>
+                      <span class="icon-close" aria-hidden="true">✕</span>
+                    </div>
+                    <div>
+                      <span class="field-label">Quartos (min-h-9 = 36px)</span>
+                      <div class="chip-row">
+                        <span class="chip small active">Qualquer</span>
+                        <span class="chip small">1+</span>
+                        <span class="chip small">2+</span>
+                        <span class="chip small">3+</span>
+                      </div>
+                    </div>
+                    <div>
+                      <span class="field-label">Código (focus só borda 1px)</span>
+                      <div class="text-input-sim weak-focus">KL-101</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="sr-bubble bad">
+            <strong>Comportamento (Antes):</strong>
+            Ao deslizar com VoiceOver/TalkBack ou pressionar Tab, o cursor sai do modal e lê cards ocultos atrás do fundo escuro.
+          </div>
+        </div>
+
+        <!-- DEPOIS -->
+        <div class="side">
+          <div class="side-label after">
+            <span>DEPOIS (Sugerido)</span>
+            <span>inert + trap + retorno</span>
+          </div>
+          <div class="phone-wrap">
+            <span class="width-tag" data-width-label>320px</span>
+            <div class="phone-notch" aria-hidden="true"></div>
+            <div class="phone-screen clipped">
+              <div class="sheet-scene">
+                <span class="inert-badge">Fundo inert · foco preso no modal</span>
+                <div class="behind-content" style="padding-top: 38px; opacity: 0.4;">
+                  <div class="behind-btn">Conteúdo atrás inacessível (inert)</div>
+                  <div class="behind-btn">Card de imóvel (inert)</div>
+                </div>
+                <div class="sheet-scrim">
+                  <div class="sheet-panel">
+                    <div class="sheet-header">
+                      <h3>Mais filtros</h3>
+                      <button type="button" class="icon-close sim-focus-good hit-ok" aria-label="Fechar mais filtros">✕</button>
+                    </div>
+                    <div>
+                      <span class="field-label">Quartos (min-h-11 = 44px touch)</span>
+                      <div class="chip-row">
+                        <button type="button" class="chip touch active hit-ok">Qualquer</button>
+                        <button type="button" class="chip touch hit-ok">1+</button>
+                        <button type="button" class="chip touch hit-ok">2+</button>
+                        <button type="button" class="chip touch hit-ok">3+</button>
+                      </div>
+                    </div>
+                    <div>
+                      <span class="field-label">Código (anel focus-visible + ring)</span>
+                      <div class="text-input-sim strong-focus">KL-101</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="sr-bubble good">
+            <strong>Comportamento (Depois):</strong>
+            Ao abrir, o foco vai para o modal; fundo fica <code>inert</code>; ao fechar (botão ou Escape), o foco retorna ao botão “Mais filtros”.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CASO 3: HIT AREAS NOS DOTS DO CARD -->
+    <section class="case" aria-labelledby="case-3-title">
+      <div class="case-head">
+        <div>
+          <div class="case-meta">
+            <span class="pill pill-med">MEDIUM</span>
+            <span class="pill pill-med">WCAG 2.5.8 AA (24×24px)</span>
+          </div>
+          <h2 id="case-3-title">3. Card de Imóvel: Pontinhos do Carrossel Abaixo de 24×24px</h2>
+          <p>
+            Em <code>PropertyCard.tsx</code>: os botões indicadores têm <code>6×8px</code> com <code>6px</code> de intervalo (14px centro-a-centro). Os círculos vermelhos de 24px abaixo mostram a sobreposição direta entre alvos adjacentes.
+          </p>
+        </div>
+      </div>
+
+      <div class="compare-grid">
+        <!-- ANTES -->
+        <div class="side">
+          <div class="side-label before">
+            <span>ANTES (Atual)</span>
+            <span>Alvos 6×8px colidindo</span>
+          </div>
+          <div class="phone-wrap">
+            <span class="width-tag" data-width-label>320px</span>
+            <div class="phone-notch" aria-hidden="true"></div>
+            <div class="phone-screen clipped">
+              <div style="padding: 12px;">
+                <article class="prop-card">
+                  <div class="prop-photo">
+                    <span>Foto do imóvel</span>
+                    <span class="photo-badge">Venda</span>
+                    <button type="button" class="photo-fav" aria-label="Salvar imóvel">♡</button>
+                    <button type="button" class="photo-arrow left" aria-label="Foto anterior">‹</button>
+                    <button type="button" class="photo-arrow right" aria-label="Próxima foto">›</button>
+                    <div class="dots-bar" aria-label="Indicadores clicáveis pequenos">
+                      <button type="button" class="dot-btn active" aria-label="Ir para foto 1"></button>
+                      <button type="button" class="dot-btn" aria-label="Ir para foto 2"></button>
+                      <button type="button" class="dot-btn" aria-label="Ir para foto 3"></button>
+                      <button type="button" class="dot-btn" aria-label="Ir para foto 4"></button>
+                    </div>
+                  </div>
+                  <div class="prop-body">
+                    <p class="prop-price">R$ 1.250.000</p>
+                    <p class="prop-title">Apartamento vista mar 3 suítes</p>
+                    <p class="prop-loc">Centro · Balneário Camboriú · SC</p>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+          <ul class="note-list">
+            <li>4 botões minúsculos de 6×8px geram toques acidentais e adicionam 4 paradas extras de foco por card.</li>
+          </ul>
+        </div>
+
+        <!-- DEPOIS -->
+        <div class="side">
+          <div class="side-label after">
+            <span>DEPOIS (Sugerido)</span>
+            <span>Indicador visual + setas 44px</span>
+          </div>
+          <div class="phone-wrap">
+            <span class="width-tag" data-width-label>320px</span>
+            <div class="phone-notch" aria-hidden="true"></div>
+            <div class="phone-screen clipped">
+              <div style="padding: 12px;">
+                <article class="prop-card">
+                  <div class="prop-photo">
+                    <span>Foto do imóvel</span>
+                    <span class="photo-badge">Venda</span>
+                    <button type="button" class="photo-fav hit-ok" aria-label="Salvar imóvel" style="width:44px;height:44px;">♡</button>
+                    <button type="button" class="photo-arrow touch left hit-ok" aria-label="Foto anterior">‹</button>
+                    <button type="button" class="photo-arrow touch right hit-ok" aria-label="Próxima foto">›</button>
+                    <div class="dots-bar" aria-hidden="true">
+                      <span style="height:6px;width:16px;border-radius:999px;background:#fff;"></span>
+                      <span style="height:6px;width:8px;border-radius:999px;background:rgba(255,255,255,0.55);"></span>
+                      <span style="height:6px;width:8px;border-radius:999px;background:rgba(255,255,255,0.55);"></span>
+                      <span style="height:6px;width:8px;border-radius:999px;background:rgba(255,255,255,0.55);"></span>
+                    </div>
+                  </div>
+                  <div class="prop-body">
+                    <p class="prop-price">R$ 1.250.000</p>
+                    <p class="prop-title">Apartamento vista mar 3 suítes</p>
+                    <p class="prop-loc">Centro · Balneário Camboriú · SC</p>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+          <ul class="note-list">
+            <li>Pontinhos passam a ser puramente visuais (<code>aria-hidden="true"</code>); navegação por foto fica nas setas de 44×44px.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- CASO 4: DETALHES DO IMÓVEL (LABEL IN NAME + STATUS + STICKY CTA) -->
+    <section class="case" aria-labelledby="case-4-title">
+      <div class="case-head">
+        <div>
+          <div class="case-meta">
+            <span class="pill pill-med">MEDIUM</span>
+            <span class="pill pill-med">WCAG 2.5.3 · 4.1.3 · 1.4.10</span>
+          </div>
+          <h2 id="case-4-title">4. Detalhes do Imóvel: Controle por Voz (Label in Name), “Link copiado” e Barra Inferior</h2>
+          <p>
+            Em <code>PropertyDetails.tsx</code>: o texto visível diverge do <code>aria-label</code> em “Salvo” e “Falar no WhatsApp”; “Link copiado” não dispara <code>role="status"</code>; e o preço na barra fixa pode ser truncado em 320px.
+          </p>
+        </div>
+      </div>
+
+      <div class="compare-grid">
+        <!-- ANTES -->
+        <div class="side">
+          <div class="side-label before">
+            <span>ANTES (Atual)</span>
+            <span>Divergência de rótulo + truncamento</span>
+          </div>
+          <div class="phone-wrap">
+            <span class="width-tag" data-width-label>320px</span>
+            <div class="phone-notch" aria-hidden="true"></div>
+            <div class="phone-screen clipped">
+              <div class="details-scene">
+                <div>
+                  <div class="details-top">
+                    <span class="surface-btn">← Voltar</span>
+                    <div style="display:flex;gap:6px;">
+                      <button type="button" class="surface-btn" style="border-color: var(--danger);">♥ Salvo</button>
+                      <button type="button" class="surface-btn">✓ Link copiado</button>
+                    </div>
+                  </div>
+                  <span class="label-tag bad">aria-label="Remover dos favoritos" ≠ visível "Salvo"</span>
+                  <span class="label-tag bad">Sem role="status" ao copiar link</span>
+                </div>
+
+                <div class="sticky-cta">
+                  <div class="cta-price-box">
+                    <span class="cta-purpose">Venda</span>
+                    <span class="cta-price trunc" style="color: var(--danger);">R$ 1.250.000,00</span>
+                  </div>
+                  <a href="#case-4-title" class="cta-wa" style="outline: 2px dashed var(--danger);">Falar no WhatsApp</a>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="sr-bubble bad">
+            <strong>Controle por voz / Leitor (Antes):</strong>
+            Dizer “Tocar em Salvo” ou “Tocar em Falar no WhatsApp” falha porque o nome acessível é diferente do texto visível.
+          </div>
+        </div>
+
+        <!-- DEPOIS -->
+        <div class="side">
+          <div class="side-label after">
+            <span>DEPOIS (Sugerido)</span>
+            <span>Label = Name + role="status"</span>
+          </div>
+          <div class="phone-wrap">
+            <span class="width-tag" data-width-label>320px</span>
+            <div class="phone-notch" aria-hidden="true"></div>
+            <div class="phone-screen clipped">
+              <div class="details-scene">
+                <div>
+                  <div class="details-top">
+                    <span class="surface-btn hit-ok">← Voltar</span>
+                    <div style="display:flex;gap:6px;">
+                      <button type="button" class="surface-btn hit-ok" aria-pressed="true">♥ Salvo</button>
+                      <button type="button" id="demo-share-btn" class="surface-btn hit-ok">↗ Compartilhar</button>
+                    </div>
+                  </div>
+                  <span class="label-tag good">Nome = "Salvo" + aria-pressed="true"</span>
+                  <div id="demo-live-status" class="live-toast" role="status" aria-live="polite"></div>
+                </div>
+
+                <div class="sticky-cta wrap-safe">
+                  <div class="cta-price-box">
+                    <span class="cta-purpose">Venda</span>
+                    <span class="cta-price">R$ 1.250.000,00</span>
+                  </div>
+                  <a href="#case-4-title" class="cta-wa compact hit-ok">Falar no WhatsApp</a>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="sr-bubble good">
+            <strong>Controle por voz / Leitor (Depois):</strong>
+            Clique em “Compartilhar” acima para testar o anúncio em <code>role="status"</code>. Preço nunca é cortado em 320px e o nome acessível começa com “Falar no WhatsApp”.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CASO 5: SKIP LINK + STICKY HEADER + REDUCED MOTION -->
+    <section class="case" aria-labelledby="case-5-title">
+      <div class="case-head">
+        <div>
+          <div class="case-meta">
+            <span class="pill pill-high">HIGH</span>
+            <span class="pill pill-med">MEDIUM</span>
+            <span class="pill pill-med">WCAG 2.4.1 · 2.4.11 · 2.3.3</span>
+          </div>
+          <h2 id="case-5-title">5. Header Fixo, Skip Link e Movimento Reduzido</h2>
+          <p>
+            Em <code>App.tsx</code>, <code>Header.tsx</code> e <code>index.css</code>: sem skip link para pular o header; âncoras e foco ficam parcialmente cobertos pelo header fixo (72px); e <code>scroll-behavior: smooth</code> ignora <code>prefers-reduced-motion</code>.
+          </p>
+        </div>
+      </div>
+
+      <div class="compare-grid">
+        <!-- ANTES -->
+        <div class="side">
+          <div class="side-label before">
+            <span>ANTES (Atual)</span>
+            <span>Elemento encoberto pelo header</span>
+          </div>
+          <div class="phone-wrap">
+            <span class="width-tag" data-width-label>320px</span>
+            <div class="phone-notch" aria-hidden="true"></div>
+            <div class="phone-screen clipped">
+              <div class="header-scene">
+                <div class="sim-header">
+                  <span style="font-weight:700;font-size:13px;">KELWIM</span>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <span style="background:var(--tango);padding:5px 10px;border-radius:999px;font-size:11px;font-weight:600;">Contato</span>
+                    <span style="border:1px solid rgba(255,255,255,0.3);width:34px;height:34px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;">☰</span>
+                  </div>
+                </div>
+                <div class="obscured-target">
+                  <div style="font-size:12px;font-weight:700;color:var(--danger);margin-top:10px;">
+                    ↑ Título/controle focado cortado atrás do header fixo
+                  </div>
+                  <p style="margin:6px 0 0;font-size:12px;color:rgba(30,30,64,0.72);">
+                    Sem <code>scroll-padding-block-start</code> e sem skip link. Rolagem sempre animada (<code>smooth</code>).
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DEPOIS -->
+        <div class="side">
+          <div class="side-label after">
+            <span>DEPOIS (Sugerido)</span>
+            <span>Skip link + scroll-padding + motion-safe</span>
+          </div>
+          <div class="phone-wrap">
+            <span class="width-tag" data-width-label>320px</span>
+            <div class="phone-notch" aria-hidden="true"></div>
+            <div class="phone-screen clipped">
+              <div class="header-scene">
+                <a href="#case-5-title" class="skip-link-demo">Pular para o conteúdo</a>
+                <div class="sim-header">
+                  <span style="font-weight:700;font-size:13px;">KELWIM</span>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <span style="background:var(--tango);padding:5px 10px;border-radius:999px;font-size:11px;font-weight:600;">Contato</span>
+                    <span style="border:1px solid rgba(255,255,255,0.3);width:34px;height:34px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;">☰</span>
+                  </div>
+                </div>
+                <div class="clear-target">
+                  <div style="font-size:12px;font-weight:700;color:var(--ok);">
+                    ✓ Elemento focado 100% visível abaixo do header
+                  </div>
+                  <p style="margin:6px 0 0;font-size:12px;color:rgba(30,30,64,0.72);">
+                    <code>scroll-padding-block-start: 5rem</code>, link “Pular para o conteúdo” e <code>scroll-behavior: smooth</code> só em <code>prefers-reduced-motion: no-preference</code>.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const widthButtons = document.querySelectorAll('[data-width]')
+    const widthLabels = document.querySelectorAll('[data-width-label]')
+    const toggleButtons = document.querySelectorAll('[data-toggle]')
+
+    widthButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const width = btn.getAttribute('data-width')
+        document.documentElement.style.setProperty('--phone-width', width + 'px')
+        widthButtons.forEach((b) =>
+          b.setAttribute('aria-pressed', String(b === btn)),
+        )
+        widthLabels.forEach((el) => {
+          el.textContent = width + 'px'
+        })
+      })
+    })
+
+    toggleButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cls = btn.getAttribute('data-toggle')
+        const active = document.body.classList.toggle(cls)
+        btn.setAttribute('aria-pressed', String(active))
+      })
+    })
+
+    const shareBtn = document.getElementById('demo-share-btn')
+    const liveStatus = document.getElementById('demo-live-status')
+    let shareTimer = null
+    if (shareBtn && liveStatus) {
+      shareBtn.addEventListener('click', () => {
+        shareBtn.textContent = '✓ Link copiado'
+        liveStatus.textContent = '🔊 role="status": Link do imóvel copiado para a área de transferência.'
+        liveStatus.classList.add('visible')
+        window.clearTimeout(shareTimer)
+        shareTimer = window.setTimeout(() => {
+          shareBtn.textContent = '↗ Compartilhar'
+        }, 2500)
+      })
+    }
+  </script>
+</body>
+</html>

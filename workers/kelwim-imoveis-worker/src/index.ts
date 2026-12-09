@@ -47,6 +47,7 @@ export interface WorkerEnv {
 
 export const TOKEN_TTL_SECONDS = 86_400 // 24 hours
 const MAX_UPLOAD_BYTES = 1_572_864 // 1.5 MB
+const MAX_DELETE_IMAGE_URLS = 100
 const MIME_TO_EXT: Record<string, string> = {
   'image/webp': 'webp',
   'image/jpeg': 'jpg',
@@ -232,7 +233,9 @@ function extractOwnedKeys(urls: string[], publicBaseUrl: string): string[] {
   for (const item of urls) {
     if (typeof item !== 'string' || !item.startsWith(normalizedBase)) continue
     const key = item.slice(normalizedBase.length)
-    if (!key || key.includes('..') || key.startsWith('/')) continue
+    if (!key || !key.startsWith('properties/') || key.includes('..') || key.startsWith('/')) {
+      continue
+    }
     keys.push(key)
   }
   return keys
@@ -356,6 +359,13 @@ export default {
 
         if (!Array.isArray(payload.urls)) {
           return jsonResponse({ error: 'Campo "urls" deve ser um array.' }, 400, corsHeaders)
+        }
+        if (payload.urls.length > MAX_DELETE_IMAGE_URLS) {
+          return jsonResponse(
+            { error: `Limite máximo de ${MAX_DELETE_IMAGE_URLS} URLs por requisição.` },
+            400,
+            corsHeaders,
+          )
         }
 
         const keys = extractOwnedKeys(payload.urls, env.PUBLIC_BASE_URL)

@@ -126,7 +126,7 @@ export function PropertyCard({
           onClick={toggleSaved}
           aria-label="Salvar imóvel"
           aria-pressed={isSaved}
-          className={`absolute top-3 right-3 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/90 shadow-xs backdrop-blur transition-all duration-200 hover:bg-white active:scale-90 ${
+          className={`absolute top-3 right-3 z-10 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/90 shadow-xs backdrop-blur transition-all duration-200 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E95D13] active:scale-90 sm:h-10 sm:w-10 ${
             isSaved
               ? 'text-[#1E1E40]'
               : 'text-[#1E1E40]/75 hover:text-[#1E1E40]'
@@ -150,7 +150,7 @@ export function PropertyCard({
               type="button"
               onClick={goPrev}
               aria-label="Foto anterior"
-              className="[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 absolute top-1/2 left-2.5 z-10 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[#131741]/65 text-white opacity-95 transition-all hover:bg-[#131741]/85"
+              className="[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:opacity-100 absolute top-1/2 left-2.5 z-10 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[#131741]/65 text-white opacity-95 transition-all hover:bg-[#131741]/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:h-9 sm:w-9"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -158,25 +158,19 @@ export function PropertyCard({
               type="button"
               onClick={goNext}
               aria-label="Próxima foto"
-              className="[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 absolute top-1/2 right-2.5 z-10 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[#131741]/65 text-white opacity-95 transition-all hover:bg-[#131741]/85"
+              className="[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:opacity-100 absolute top-1/2 right-2.5 z-10 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[#131741]/65 text-white opacity-95 transition-all hover:bg-[#131741]/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:h-9 sm:w-9"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
 
-            <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 gap-1.5">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 gap-1.5"
+            >
               {property.images.map((_, idx) => (
-                <button
+                <span
                   key={idx}
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    setImageState((prev) => ({
-                      index: idx,
-                      direction: idx >= prev.index ? 1 : -1,
-                    }))
-                  }}
-                  aria-label={`Ir para foto ${idx + 1}`}
-                  className={`h-1.5 cursor-pointer rounded-full transition-all ${
+                  className={`h-1.5 rounded-full transition-all ${
                     idx === imageIndex ? 'w-4 bg-white' : 'w-2 bg-white/55'
                   }`}
                 />

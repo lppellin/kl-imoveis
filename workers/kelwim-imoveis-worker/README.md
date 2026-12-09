@@ -51,26 +51,33 @@ npx wrangler secret put AUTH_SECRET
 
 > Dica: gere `AUTH_SECRET` com `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
 
-## 5. Publicar o Worker
+## 5. Build e publicação unificada (Frontend + API + Edge SEO)
+
+O Worker serve tanto a API (`/properties`, `/admin/properties`, `/images`, `/auth/*`) quanto os arquivos estáticos do frontend (`../../dist`) com Edge SEO (`sitemap.xml`, `robots.txt`, Open Graph, JSON-LD e GA4).
+
+Na raiz do repositório:
 
 ```bash
+# 1. Gere o bundle de produção do frontend (em PROD usa same-origin automaticamente)
+npm run build
+
+# 2. Publique o Worker unificado + assets
+cd workers/kelwim-imoveis-worker
 npm run deploy
 ```
 
-Copie a URL publicada (ex.: `https://kelwim-imoveis-worker.<sua-conta>.workers.dev`) e defina `VITE_API_URL` no `.env` local e nas variáveis de ambiente do **Cloudflare Pages** (o frontend também mantém compatibilidade com `VITE_UPLOAD_WORKER_URL`).
+Antes do deploy em produção, confira no `workers/kelwim-imoveis-worker/wrangler.toml`:
+- `SITE_URL`: domínio oficial do site (ex.: `https://kelwimlongoimoveis.com.br`)
+- `PUBLIC_BASE_URL`: domínio público/customizado do bucket R2
+- `ALLOWED_ORIGINS`: origens permitidas em CORS (remova `http://localhost:5173` em produção se não precisar)
+- `GA_MEASUREMENT_ID`: ID do Google Analytics 4 (`G-...`), caso utilize
 
-## 6. Deploy do frontend no Cloudflare Pages
+> **Desenvolvimento local:** rode `npx wrangler dev` dentro de `workers/kelwim-imoveis-worker` e configure `VITE_API_URL=http://127.0.0.1:8787` no `.env` local (nunca coloque a senha real de produção em `VITE_ADMIN_PASS`).
 
-- Build command: `npm run build`
-- Build output directory: `dist`
-- Variáveis de ambiente no Pages:
-  - `VITE_API_URL`: URL do Worker publicado acima
-- O arquivo `public/_redirects` garante o fallback SPA (`/* /index.html 200`) para rotas como `/admin`.
-
-## 7. Clonando para um novo cliente
+## 6. Clonando para um novo cliente
 
 Para subir o projeto para outro corretor em um novo repositório/conta:
 1. Crie um novo banco D1 (`npx wrangler d1 create <nome>-db`) e um novo bucket R2 (`npx wrangler r2 bucket create <nome>-media`).
-2. Atualize `name`, `database_name`, `database_id`, `bucket_name`, `PUBLIC_BASE_URL` e `ALLOWED_ORIGINS` no `wrangler.toml`.
-3. Rode `npx wrangler d1 migrations apply <nome>-db --remote`.
-4. Configure os 3 secrets (`ADMIN_USER`, `ADMIN_PASS`, `AUTH_SECRET`) e rode `npm run deploy`.
+2. Atualize `name`, `database_name`, `database_id`, `bucket_name`, `SITE_URL`, `PUBLIC_BASE_URL`, `ALLOWED_ORIGINS` e `GA_MEASUREMENT_ID` no `wrangler.toml`.
+3. Rode `npx wrangler d1 migrations apply <nome>-db --remote` (remova ou limpe os imóveis fictícios de seed antes de divulgar).
+4. Configure os 3 secrets (`ADMIN_USER`, `ADMIN_PASS`, `AUTH_SECRET`), rode `npm run build` na raiz e `npm run deploy` no Worker.

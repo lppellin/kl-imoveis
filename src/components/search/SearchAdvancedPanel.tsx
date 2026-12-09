@@ -52,7 +52,7 @@ function renderChipGroup(
               aria-label={ariaLabel}
               aria-pressed={isSelected}
               onClick={() => onSelect(val === 0 ? undefined : val)}
-              className={`min-h-9 cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+              className={`min-h-11 cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E95D13] sm:min-h-9 ${
                 isSelected
                   ? 'bg-[#E95D13] text-white'
                   : 'bg-[#F6F2EA] text-[#1E1E40] ring-1 ring-[#1E1E40]/10 hover:bg-[#F6F2EA]'
@@ -109,7 +109,7 @@ export function SearchAdvancedPanel({
                 type="button"
                 aria-pressed={isSelected}
                 onClick={handleClick}
-                className={`min-h-9 cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+                className={`min-h-11 cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E95D13] sm:min-h-9 ${
                   isSelected
                     ? 'bg-[#E95D13] text-white'
                     : 'bg-[#F6F2EA] text-[#1E1E40] ring-1 ring-[#1E1E40]/10 hover:bg-[#F6F2EA]'
@@ -170,7 +170,7 @@ export function SearchAdvancedPanel({
                 minAreaM2: parseOptionalNumber(e.target.value),
               })
             }
-            className="w-full rounded-lg border border-[#1E1E40]/15 bg-[#F6F2EA]/50 px-3 py-1.5 text-base font-medium text-[#1E1E40] placeholder:font-normal placeholder:text-[#1E1E40]/45 focus:border-[#E95D13] focus:bg-white focus:outline-none sm:text-sm"
+            className="w-full rounded-lg border border-[#1E1E40]/15 bg-[#F6F2EA]/50 px-3 py-1.5 text-base font-medium text-[#1E1E40] placeholder:font-normal placeholder:text-[#1E1E40]/45 focus:border-[#E95D13] focus:bg-white focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#E95D13] focus-visible:ring-2 focus-visible:ring-[#E95D13]/20 sm:text-sm"
           />
           <input
             type="text"
@@ -183,7 +183,7 @@ export function SearchAdvancedPanel({
                 maxAreaM2: parseOptionalNumber(e.target.value),
               })
             }
-            className="w-full rounded-lg border border-[#1E1E40]/15 bg-[#F6F2EA]/50 px-3 py-1.5 text-base font-medium text-[#1E1E40] placeholder:font-normal placeholder:text-[#1E1E40]/45 focus:border-[#E95D13] focus:bg-white focus:outline-none sm:text-sm"
+            className="w-full rounded-lg border border-[#1E1E40]/15 bg-[#F6F2EA]/50 px-3 py-1.5 text-base font-medium text-[#1E1E40] placeholder:font-normal placeholder:text-[#1E1E40]/45 focus:border-[#E95D13] focus:bg-white focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#E95D13] focus-visible:ring-2 focus-visible:ring-[#E95D13]/20 sm:text-sm"
           />
         </div>
       </div>
@@ -198,7 +198,7 @@ export function SearchAdvancedPanel({
               type="button"
               aria-pressed={!criteria.furnishedStatus}
               onClick={() => onChangeCriteria({ furnishedStatus: '' })}
-              className={`min-h-9 cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+              className={`min-h-11 cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E95D13] sm:min-h-9 ${
                 !criteria.furnishedStatus
                   ? 'bg-[#E95D13] text-white'
                   : 'bg-[#F6F2EA] text-[#1E1E40] ring-1 ring-[#1E1E40]/10 hover:bg-[#F6F2EA]'
@@ -214,7 +214,7 @@ export function SearchAdvancedPanel({
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => onChangeCriteria({ furnishedStatus: status })}
-                  className={`min-h-9 cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+                  className={`min-h-11 cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E95D13] sm:min-h-9 ${
                     isSelected
                       ? 'bg-[#E95D13] text-white'
                       : 'bg-[#F6F2EA] text-[#1E1E40] ring-1 ring-[#1E1E40]/10 hover:bg-[#F6F2EA]'
@@ -242,7 +242,7 @@ export function SearchAdvancedPanel({
           placeholder="Ex.: KL-101"
           value={criteria.code ?? ''}
           onChange={(e) => onChangeCriteria({ code: e.target.value })}
-          className="w-full rounded-lg border border-[#1E1E40]/15 bg-[#F6F2EA]/50 px-3 py-1.5 text-base font-medium text-[#1E1E40] placeholder:font-normal placeholder:text-[#1E1E40]/45 focus:border-[#E95D13] focus:bg-white focus:outline-none sm:text-sm"
+          className="w-full rounded-lg border border-[#1E1E40]/15 bg-[#F6F2EA]/50 px-3 py-1.5 text-base font-medium text-[#1E1E40] placeholder:font-normal placeholder:text-[#1E1E40]/45 focus:border-[#E95D13] focus:bg-white focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#E95D13] focus-visible:ring-2 focus-visible:ring-[#E95D13]/20 sm:text-sm"
         />
       </div>
     </div>
@@ -256,7 +256,11 @@ export function SearchAdvancedPanel({
           : 'mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#1E1E40]/10 pt-3'
       }
     >
-      <span className="text-xs font-medium text-[#1E1E40]/70">
+      <span
+        role="status"
+        aria-live="polite"
+        className="text-xs font-medium text-[#1E1E40]/70"
+      >
         {previewCount}{' '}
         {previewCount === 1 ? 'imóvel encontrado' : 'imóveis encontrados'}
       </span>
@@ -285,18 +289,22 @@ export function SearchAdvancedPanel({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Mais filtros"
-        className="flex max-h-[88dvh] w-full flex-col rounded-t-2xl bg-white text-[#1E1E40] shadow-2xl"
+        aria-labelledby="mobile-advanced-filters-title"
+        tabIndex={-1}
+        className="flex max-h-[88dvh] w-full flex-col rounded-t-2xl bg-white text-[#1E1E40] shadow-2xl focus:outline-none"
       >
         <div className="flex items-center justify-between border-b border-[#1E1E40]/10 px-4 py-3">
-          <h2 className="text-base font-semibold text-[#1E1E40]">
+          <h2
+            id="mobile-advanced-filters-title"
+            className="text-base font-semibold text-[#1E1E40]"
+          >
             Mais filtros
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Fechar mais filtros"
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[#1E1E40]/70 transition-colors hover:bg-[#F6F2EA] hover:text-[#1E1E40]"
+            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-[#1E1E40]/70 transition-colors hover:bg-[#F6F2EA] hover:text-[#1E1E40] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E95D13]"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>

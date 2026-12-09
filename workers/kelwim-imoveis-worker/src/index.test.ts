@@ -36,11 +36,12 @@ function createMockD1(initialRows: PropertyRow[] = []) {
           }
           if (
             normalized.startsWith('SELECT') &&
-            normalized.includes('WHERE CODE = ? AND IS_HIDDEN = 0')
+            normalized.includes('WHERE CODE = ?') &&
+            normalized.includes('IS_HIDDEN = 0')
           ) {
-            const code = String(bindings[0])
+            const code = String(bindings[0]).toLowerCase()
             const found = Array.from(rows.values()).find(
-              (row) => row.code === code && row.is_hidden === 0,
+              (row) => row.code.toLowerCase() === code && row.is_hidden === 0,
             )
             return (found ? { ...found } : null) as T | null
           }
@@ -1056,5 +1057,50 @@ describe('kelwim-imoveis worker', () => {
     expect(unknownJsonRes.status).toBe(404)
     expect(unknownJsonRes.headers.get('Content-Type')).toContain('application/json')
     expect(await unknownJsonRes.json()).toEqual({ error: 'Rota não encontrada.' })
+  })
+
+  it('enforces properties/ prefix and max URL count on DELETE /images', async () => {
+    const { env, del } = createMockEnv()
+    const { token } = await loginAndGetToken(env)
+
+    // Rejects > 100 URLs
+    const tooMany = Array.from(
+      { length: 101 },
+      (_, i) => `https://cdn.kelwim.com.br/properties/2026/12/${i}.webp`,
+    )
+    const overLimitRes = await worker.fetch(
+      new Request('https://worker.test/images', {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ urls: tooMany }),
+      }),
+      env,
+    )
+    expect(overLimitRes.status).toBe(400)
+    expect(del).not.toHaveBeenCalled()
+
+    // Ignores keys outside properties/ prefix
+    const mixedRes = await worker.fetch(
+      new Request('https://worker.test/images', {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          urls: [
+            'https://cdn.kelwim.com.br/other-folder/file.webp',
+            'https://cdn.kelwim.com.br/properties/2026/12/ok.webp',
+          ],
+        }),
+      }),
+      env,
+    )
+    expect(mixedRes.status).toBe(200)
+    expect(await mixedRes.json()).toEqual({ deleted: 1 })
+    expect(del).toHaveBeenCalledWith(['properties/2026/12/ok.webp'])
   })
 })

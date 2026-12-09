@@ -1,11 +1,18 @@
 import { Check, ChevronDown } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+  type RefObject,
+} from 'react'
 
 const DROPDOWN_PANEL_CLASS =
   'animate-slide-down absolute top-[calc(100%+0.4rem)] z-50 w-full min-w-[210px] rounded-2xl border border-transparent bg-white p-1.5 shadow-[0_0_0_1px_oklch(0_0_0/0.08),0_20px_40px_-14px_rgba(19,23,65,0.24)]'
 
 function getTriggerClass(isOpen: boolean, extraClass = ''): string {
-  return `flex h-11 cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 text-left text-sm font-medium transition-colors focus:outline-none ${
+  return `flex h-11 cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 text-left text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E95D13] ${
     isOpen
       ? 'border-[#E95D13] bg-white text-[#1E1E40] ring-2 ring-[#E95D13]/15'
       : 'border-[#1E1E40]/15 bg-white text-[#1E1E40] hover:border-[#E95D13]/40'
@@ -13,15 +20,38 @@ function getTriggerClass(isOpen: boolean, extraClass = ''): string {
 }
 
 function getOptionClass(isSelected: boolean): string {
-  return `flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-left text-sm transition-colors ${
+  return `flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#E95D13] ${
     isSelected
       ? 'bg-[#E95D13]/10 font-semibold text-[#E95D13]'
       : 'font-medium text-[#1E1E40] hover:bg-[#F6F2EA]'
   }`
 }
 
+function handleListboxKeyDown(event: ReactKeyboardEvent<HTMLUListElement>) {
+  if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
+  const options = Array.from(
+    event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="option"]'),
+  )
+  if (options.length === 0) return
+
+  event.preventDefault()
+  const currentIndex = options.indexOf(
+    document.activeElement as HTMLButtonElement,
+  )
+  if (event.key === 'Home') {
+    options[0].focus()
+  } else if (event.key === 'End') {
+    options[options.length - 1].focus()
+  } else if (event.key === 'ArrowDown') {
+    options[(currentIndex + 1 + options.length) % options.length].focus()
+  } else if (event.key === 'ArrowUp') {
+    options[(currentIndex - 1 + options.length) % options.length].focus()
+  }
+}
+
 function useDropdownDismiss(
   containerRef: RefObject<HTMLElement | null>,
+  triggerRef: RefObject<HTMLButtonElement | null>,
   isOpen: boolean,
   onClose: () => void,
 ) {
@@ -40,6 +70,7 @@ function useDropdownDismiss(
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         onClose()
+        triggerRef.current?.focus()
       }
     }
 
@@ -51,7 +82,7 @@ function useDropdownDismiss(
       document.removeEventListener('touchstart', handleOutside)
       document.removeEventListener('keydown', handleKeyDown)
     }
-  }, [containerRef, isOpen, onClose])
+  }, [containerRef, triggerRef, isOpen, onClose])
 }
 
 interface SearchSelectProps {
@@ -89,7 +120,8 @@ export function SearchSelect({
   icon,
 }: SearchSelectProps) {
   const containerRef = useRef<HTMLDivElement>(null)
-  useDropdownDismiss(containerRef, isOpen, onClose)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  useDropdownDismiss(containerRef, triggerRef, isOpen, onClose)
 
   const selectedSet = new Set(values)
   const displayLabel = formatSelectionLabel(values, placeholder)
@@ -105,13 +137,20 @@ export function SearchSelect({
   return (
     <div ref={containerRef} className="relative">
       <button
+        ref={triggerRef}
         type="button"
         id={id}
-        aria-label={label}
+        aria-label={`${label}: ${displayLabel}`}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         title={values.length > 0 ? values.join(', ') : placeholder}
         onClick={onToggle}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown' && !isOpen) {
+            e.preventDefault()
+            onToggle()
+          }
+        }}
         className={getTriggerClass(isOpen, 'w-full')}
       >
         <span className="flex min-w-0 items-center gap-2">
@@ -137,11 +176,9 @@ export function SearchSelect({
           <div className="mb-1 border-b border-[#1E1E40]/10 pb-1">
             <button
               type="button"
-              role="checkbox"
-              aria-checked={false}
               disabled={values.length === 0}
               onClick={() => onChange([])}
-              className={`flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-left text-xs font-semibold transition-colors ${
+              className={`flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-left text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#E95D13] ${
                 values.length > 0
                   ? 'cursor-pointer text-[#E95D13] hover:bg-[#F6F2EA]'
                   : 'cursor-not-allowed text-[#1E1E40]/40'
@@ -159,6 +196,7 @@ export function SearchSelect({
             role="listbox"
             aria-label={label}
             aria-multiselectable="true"
+            onKeyDown={handleListboxKeyDown}
             className="max-h-56 overflow-y-auto overscroll-contain"
           >
             {options.map((option) => {
@@ -238,8 +276,9 @@ export function SingleSelect<T extends string>({
 }: SingleSelectProps<T>) {
   const [isOpen, setIsOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
   const close = () => setIsOpen(false)
-  useDropdownDismiss(containerRef, isOpen, close)
+  useDropdownDismiss(containerRef, triggerRef, isOpen, close)
 
   const selectedOption = options.find((opt) => opt.value === value) ?? options[0]
   const displayLabel = prefix
@@ -249,11 +288,18 @@ export function SingleSelect<T extends string>({
   return (
     <div ref={containerRef} className="relative">
       <button
+        ref={triggerRef}
         type="button"
-        aria-label={label}
+        aria-label={prefix ? `${label} — ${displayLabel}` : `${label}: ${displayLabel}`}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         onClick={() => setIsOpen((prev) => !prev)}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown' && !isOpen) {
+            e.preventDefault()
+            setIsOpen(true)
+          }
+        }}
         className={getTriggerClass(isOpen, 'font-semibold')}
       >
         <span className="flex min-w-0 items-center gap-2">
@@ -275,6 +321,7 @@ export function SingleSelect<T extends string>({
           <ul
             role="listbox"
             aria-label={label}
+            onKeyDown={handleListboxKeyDown}
             className="max-h-60 overflow-y-auto overscroll-contain"
           >
             {options.map((option) => {

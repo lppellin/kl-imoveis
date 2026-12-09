@@ -195,7 +195,7 @@ describe('App document.title sync & GA4 page/property tracking', () => {
     })
 
     // Navigate to /favoritos
-    fireEvent.click(within(mainNav).getByRole('button', { name: 'Favoritos' }))
+    fireEvent.click(within(mainNav).getByRole('link', { name: 'Favoritos' }))
     expect(document.title).toBe('Meus Favoritos | Kelwim Longo Imóveis')
     expect(gtagMock).toHaveBeenCalledWith('event', 'page_view', {
       page_path: '/favoritos',

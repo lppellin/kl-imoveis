@@ -26,7 +26,10 @@ import {
   type CSSProperties,
   type TouchEvent,
 } from 'react'
+import { createPortal } from 'react-dom'
+import { buildBrokerWhatsAppUrl } from '../config/broker'
 import { useMediaQuery } from '../hooks/useMediaQuery'
+import { useModalFocusTrap } from '../hooks/useModalFocusTrap'
 import { trackWhatsAppClick } from '../lib/analytics'
 import type { Property } from '../types/property'
 import { formatPrice, pluralize } from '../utils/formatters'
@@ -115,6 +118,8 @@ export function PropertyDetails({
   const [shareCopied, setShareCopied] = useState(false)
   const touchStartXRef = useRef<number | null>(null)
   const shareTimerRef = useRef<number | null>(null)
+  const lightboxRef = useRef<HTMLDivElement>(null)
+  useModalFocusTrap(lightboxIndex !== null, lightboxRef)
   const images = property.images
   const mosaicThumbnails = images.slice(1, 5)
   const displayHeadline = property.headline ?? property.title
@@ -128,10 +133,18 @@ export function PropertyDetails({
     ? parseDescriptionBlocks(property.description)
     : []
 
-  const whatsappText = encodeURIComponent(
+  const whatsappUrl = buildBrokerWhatsAppUrl(
     `Olá Kelwim, tenho interesse no imóvel ${property.code} (${displayHeadline}).`,
   )
-  const whatsappUrl = `https://wa.me/5547991234561?text=${whatsappText}`
+
+  useEffect(() => {
+    if (!isCompactViewport || typeof document === 'undefined') return
+    const prevPaddingEnd = document.documentElement.style.scrollPaddingBlockEnd
+    document.documentElement.style.scrollPaddingBlockEnd = '5.5rem'
+    return () => {
+      document.documentElement.style.scrollPaddingBlockEnd = prevPaddingEnd
+    }
+  }, [isCompactViewport])
 
   useEffect(() => {
     return () => {
@@ -311,7 +324,7 @@ export function PropertyDetails({
           <button
             type="button"
             onClick={() => onToggleFavorite?.(property)}
-            aria-label={isSaved ? 'Remover dos favoritos' : 'Salvar imóvel'}
+            aria-label={isSaved ? 'Salvo — remover dos favoritos' : 'Salvar imóvel'}
             aria-pressed={isSaved}
             className={`inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg ps-3 pe-3.5 py-2 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E95D13] sm:text-sm ${SURFACE_BTN_SHADOW} ${
               isSaved
@@ -363,6 +376,11 @@ export function PropertyDetails({
             )}
             </m.span>
           </button>
+          <span role="status" aria-live="polite" className="sr-only">
+            {shareCopied
+              ? 'Link do imóvel copiado para a área de transferência.'
+              : ''}
+          </span>
         </div>
       </div>
 
@@ -382,7 +400,7 @@ export function PropertyDetails({
                 )
               }
             }}
-            className="scrollbar-none flex snap-x snap-mandatory overflow-x-auto scroll-smooth"
+            className="scrollbar-none flex snap-x snap-mandatory overflow-x-auto motion-safe:scroll-smooth"
           >
             {images.map((src, idx) => (
               <button
@@ -409,7 +427,7 @@ export function PropertyDetails({
             onClick={() => setLightboxIndex(activeSlide)}
             className="absolute right-2.5 bottom-2.5 flex items-center gap-1.5 rounded-lg bg-black/70 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/85"
           >
-            <LayoutGrid className="h-3.5 w-3.5" />
+            <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Mostrar todas as fotos</span>
           </button>
         </div>
@@ -422,7 +440,7 @@ export function PropertyDetails({
           >
             <img
               src={images[0]}
-              alt={property.headline}
+              alt={displayHeadline}
               className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] [@media(hover:hover)]:hover:scale-[1.03]"
             />
           </button>
@@ -439,7 +457,7 @@ export function PropertyDetails({
               >
                 <img
                   src={src}
-                  alt={`${property.headline} — foto ${idx + 2}`}
+                  alt={`${displayHeadline} — foto ${idx + 2}`}
                   className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] [@media(hover:hover)]:hover:scale-[1.03]"
                 />
               </button>
@@ -451,7 +469,7 @@ export function PropertyDetails({
             onClick={() => setLightboxIndex(0)}
             className="absolute right-2.5 bottom-2.5 flex items-center gap-1.5 rounded-lg bg-black/70 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/85"
           >
-            <LayoutGrid className="h-3.5 w-3.5" />
+            <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Mostrar todas as fotos</span>
           </button>
         </div>
@@ -659,13 +677,13 @@ export function PropertyDetails({
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.12, ease: SHEET_EASE }}
-          className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-[#1E1E40]/10 bg-white/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(19,23,65,0.08)] backdrop-blur"
+          className="fixed inset-x-0 bottom-0 z-40 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-[#1E1E40]/10 bg-white/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(19,23,65,0.08)] backdrop-blur"
         >
           <div className="min-w-0">
             <span className="block text-[11px] font-semibold tracking-wider text-[#1E1E40]/60 uppercase">
               {property.purpose}
             </span>
-            <span className="block truncate text-base font-bold text-[#1E1E40]">
+            <span className="block text-base font-bold text-[#1E1E40] tabular-nums">
               {formatPrice(property.price, true)}
             </span>
           </div>
@@ -674,9 +692,9 @@ export function PropertyDetails({
             href={whatsappUrl}
             target="_blank"
             rel="noreferrer"
-            aria-label="Falar com corretor no WhatsApp"
+            aria-label="Falar no WhatsApp com o corretor"
             onClick={() => trackWhatsAppClick('property_details', property)}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-[#E95D13] px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#E95D13]/90 active:scale-[0.98]"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-[#E95D13] px-4 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#E95D13]/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E1E40] active:scale-[0.98] sm:px-5"
           >
             Falar no WhatsApp
           </a>
@@ -684,128 +702,141 @@ export function PropertyDetails({
       )}
 
       {/* Lightbox Modal */}
-      <AnimatePresence>
-        {lightboxIndex !== null && (
-          <m.div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Galeria de fotos do imóvel"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.22, ease: EDITORIAL_EASE }}
-            onClick={(e) => {
-              if (e.target === e.currentTarget) {
-                setLightboxIndex(null)
-              }
-            }}
-            onTouchStart={handleLightboxTouchStart}
-            onTouchEnd={handleLightboxTouchEnd}
-            className="fixed inset-0 z-50 flex h-dvh overscroll-contain items-center justify-center bg-black/90 p-2 backdrop-blur-[2px] sm:p-4"
-          >
-            <m.div
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              transition={{ duration: 0.26, ease: EDITORIAL_EASE }}
-              className="pointer-events-none relative flex flex-col items-center gap-2.5"
-            >
-              <div className="pointer-events-none relative flex h-[84dvh] w-[min(94vw,80rem)] items-center justify-center">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation()
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {lightboxIndex !== null && (
+              <m.div
+                ref={lightboxRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Galeria de fotos do imóvel"
+                tabIndex={-1}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.22, ease: EDITORIAL_EASE }}
+                onClick={(e) => {
+                  if (e.target === e.currentTarget) {
                     setLightboxIndex(null)
-                  }}
-                  aria-label="Fechar galeria"
-                  className="pointer-events-auto absolute top-3 right-3 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition-all duration-200 hover:bg-black/80 active:scale-95"
-                >
-                  <X strokeWidth={2} absoluteStrokeWidth className="h-5 w-5" />
-                </button>
-
-                {images.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      setLightboxIndex(
-                        (prev) =>
-                          ((prev ?? 0) - 1 + images.length) % images.length,
-                      )
-                    }}
-                    aria-label="Foto anterior do modal"
-                    className="pointer-events-auto absolute top-1/2 left-3 z-10 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition-all duration-200 hover:bg-black/80 active:scale-95"
-                  >
-                    <ChevronLeft
-                      strokeWidth={2}
-                      absoluteStrokeWidth
-                      className="h-6 w-6"
-                    />
-                  </button>
-                )}
-
-                <m.img
-                  key={images[lightboxIndex]}
-                  src={images[lightboxIndex]}
-                  alt={`${property.headline} — foto ${lightboxIndex + 1}`}
-                  initial={{ opacity: 0.45 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.22, ease: EDITORIAL_EASE }}
-                  onClick={(e) => e.stopPropagation()}
-                  onLoad={(e) => {
-                    const { naturalWidth, naturalHeight } = e.currentTarget
-                    if (naturalWidth > 0 && naturalHeight > 0) {
-                      setLightboxRatio({
-                        src: images[lightboxIndex],
-                        ratio: naturalWidth / naturalHeight,
-                      })
-                    }
-                  }}
-                  style={
-                    activeLightboxRatio
-                      ? ({
-                          '--lightbox-ratio': activeLightboxRatio,
-                        } as CSSProperties)
-                      : undefined
                   }
-                  className={
-                    activeLightboxRatio
-                      ? 'pointer-events-auto h-auto max-h-full w-[min(100%,calc(84dvh*var(--lightbox-ratio)))] rounded-xl object-contain outline-1 -outline-offset-1 outline-white/10'
-                      : 'pointer-events-auto max-h-full max-w-full w-auto rounded-xl object-contain outline-1 -outline-offset-1 outline-white/10'
-                  }
-                />
-
-                {images.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      setLightboxIndex(
-                        (prev) => ((prev ?? 0) + 1) % images.length,
-                      )
-                    }}
-                    aria-label="Próxima foto do modal"
-                    className="pointer-events-auto absolute top-1/2 right-3 z-10 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition-all duration-200 hover:bg-black/80 active:scale-95"
-                  >
-                    <ChevronRight
-                      strokeWidth={2}
-                      absoluteStrokeWidth
-                      className="h-6 w-6"
-                    />
-                  </button>
-                )}
-              </div>
-
-              <span
-                onClick={(e) => e.stopPropagation()}
-                className="pointer-events-auto text-center text-xs font-medium text-white/85 tabular-nums"
+                }}
+                onTouchStart={handleLightboxTouchStart}
+                onTouchEnd={handleLightboxTouchEnd}
+                className="fixed inset-0 z-50 flex h-dvh overscroll-contain items-center justify-center bg-black/90 p-2 backdrop-blur-[2px] focus:outline-none sm:p-4"
               >
-                {lightboxIndex + 1} / {images.length}
-              </span>
-            </m.div>
-          </m.div>
+                <m.div
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={{ duration: 0.26, ease: EDITORIAL_EASE }}
+                  className="pointer-events-none relative flex flex-col items-center gap-2.5"
+                >
+                  <div className="pointer-events-none relative flex h-[84dvh] w-[min(94vw,80rem)] items-center justify-center">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setLightboxIndex(null)
+                      }}
+                      aria-label="Fechar galeria"
+                      className="pointer-events-auto absolute top-3 right-3 z-10 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition-all duration-200 hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-95"
+                    >
+                      <X
+                        strokeWidth={2}
+                        absoluteStrokeWidth
+                        className="h-5 w-5"
+                        aria-hidden="true"
+                      />
+                    </button>
+
+                    {images.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setLightboxIndex(
+                            (prev) =>
+                              ((prev ?? 0) - 1 + images.length) % images.length,
+                          )
+                        }}
+                        aria-label="Foto anterior do modal"
+                        className="pointer-events-auto absolute top-1/2 left-3 z-10 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition-all duration-200 hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-95"
+                      >
+                        <ChevronLeft
+                          strokeWidth={2}
+                          absoluteStrokeWidth
+                          className="h-6 w-6"
+                          aria-hidden="true"
+                        />
+                      </button>
+                    )}
+
+                    <m.img
+                      key={images[lightboxIndex]}
+                      src={images[lightboxIndex]}
+                      alt={`${displayHeadline} — foto ${lightboxIndex + 1}`}
+                      initial={{ opacity: 0.45 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ duration: 0.22, ease: EDITORIAL_EASE }}
+                      onClick={(e) => e.stopPropagation()}
+                      onLoad={(e) => {
+                        const { naturalWidth, naturalHeight } = e.currentTarget
+                        if (naturalWidth > 0 && naturalHeight > 0) {
+                          setLightboxRatio({
+                            src: images[lightboxIndex],
+                            ratio: naturalWidth / naturalHeight,
+                          })
+                        }
+                      }}
+                      style={
+                        activeLightboxRatio
+                          ? ({
+                              '--lightbox-ratio': activeLightboxRatio,
+                            } as CSSProperties)
+                          : undefined
+                      }
+                      className={
+                        activeLightboxRatio
+                          ? 'pointer-events-auto h-auto max-h-full w-[min(100%,calc(84dvh*var(--lightbox-ratio)))] rounded-xl object-contain outline-1 -outline-offset-1 outline-white/10'
+                          : 'pointer-events-auto max-h-full max-w-full w-auto rounded-xl object-contain outline-1 -outline-offset-1 outline-white/10'
+                      }
+                    />
+
+                    {images.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setLightboxIndex(
+                            (prev) => ((prev ?? 0) + 1) % images.length,
+                          )
+                        }}
+                        aria-label="Próxima foto do modal"
+                        className="pointer-events-auto absolute top-1/2 right-3 z-10 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition-all duration-200 hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-95"
+                      >
+                        <ChevronRight
+                          strokeWidth={2}
+                          absoluteStrokeWidth
+                          className="h-6 w-6"
+                          aria-hidden="true"
+                        />
+                      </button>
+                    )}
+                  </div>
+
+                  <span
+                    onClick={(e) => e.stopPropagation()}
+                    className="pointer-events-auto text-center text-xs font-medium text-white/85 tabular-nums"
+                  >
+                    {lightboxIndex + 1} / {images.length}
+                  </span>
+                </m.div>
+              </m.div>
+            )}
+          </AnimatePresence>,
+          document.body,
         )}
-      </AnimatePresence>
     </div>
   )
 }

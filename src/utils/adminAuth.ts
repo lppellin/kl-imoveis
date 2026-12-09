@@ -13,6 +13,9 @@ export function getUploadWorkerUrl(): string {
 }
 
 function getExpectedCredentials(): { username: string; password: string } {
+  if (import.meta.env.PROD && import.meta.env.MODE !== 'test') {
+    return { username: '', password: '' }
+  }
   const username = (import.meta.env.VITE_ADMIN_USER ?? 'admin').trim() || 'admin'
   const password = import.meta.env.VITE_ADMIN_PASS ?? 'admin'
   return { username, password }
@@ -84,7 +87,16 @@ export async function loginAdmin(
     return false
   }
   if (!response.ok) {
-    throw new Error('Erro ao autenticar no painel administrativo.')
+    let message = 'Erro ao autenticar no painel administrativo.'
+    try {
+      const payload = (await response.json()) as { error?: unknown }
+      if (typeof payload.error === 'string' && payload.error.trim()) {
+        message = payload.error
+      }
+    } catch {
+      // Non-JSON error response
+    }
+    throw new Error(message)
   }
 
   const data = (await response.json()) as Partial<AdminTokenSession>

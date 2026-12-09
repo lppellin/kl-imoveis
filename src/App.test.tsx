@@ -78,7 +78,7 @@ describe('App Home Page & Navigation', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: /Apartamentos/i }))
     fireEvent.click(screen.getByRole('button', { name: /Avançar/i }))
-    fireEvent.click(screen.getByRole('button', { name: 'Cidade' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Cidade:/i }))
     fireEvent.click(
       within(screen.getByRole('listbox', { name: 'Cidade' })).getByRole(
         'option',
@@ -252,7 +252,7 @@ describe('App Home Page & Navigation', () => {
       'aria-selected',
       'true',
     )
-    expect(screen.getByRole('button', { name: 'Cidade' })).toHaveTextContent(
+    expect(screen.getByRole('button', { name: /^Cidade:/i })).toHaveTextContent(
       'Itapema',
     )
     expect(
@@ -388,7 +388,7 @@ describe('App Home Page & Navigation', () => {
       behavior: 'smooth',
     })
 
-    fireEvent.click(within(mainNav).getByRole('button', { name: 'Favoritos' }))
+    fireEvent.click(within(mainNav).getByRole('link', { name: 'Favoritos' }))
     expect(window.location.pathname).toBe('/favoritos')
 
     const footer = screen.getByRole('contentinfo')
@@ -421,7 +421,7 @@ describe('App Home Page & Navigation', () => {
       screen.getByRole('heading', { name: 'Imóveis em destaque' }),
     ).toBeInTheDocument()
 
-    fireEvent.click(within(mainNav).getByRole('button', { name: 'Favoritos' }))
+    fireEvent.click(within(mainNav).getByRole('link', { name: 'Favoritos' }))
     expect(window.location.pathname).toBe('/favoritos')
 
     const footer = screen.getByRole('contentinfo')
@@ -459,12 +459,12 @@ describe('App Home Page & Navigation', () => {
     ).toBeInTheDocument()
   })
 
-  it('renders isolated /admin login without public header or footer', () => {
+  it('renders isolated /admin login without public header or footer', async () => {
     window.history.pushState({}, '', '/admin')
     render(<App />)
 
     expect(
-      screen.getByRole('heading', { name: 'Painel Administrativo' }),
+      await screen.findByRole('heading', { name: 'Painel Administrativo' }),
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Entrar' })).toBeInTheDocument()
     expect(
@@ -477,7 +477,7 @@ describe('App Home Page & Navigation', () => {
     window.history.pushState({}, '', '/admin')
     render(<App />)
 
-    fireEvent.change(screen.getByLabelText('Usuário'), {
+    fireEvent.change(await screen.findByLabelText('Usuário'), {
       target: { value: 'admin' },
     })
     fireEvent.change(screen.getByLabelText('Senha'), {
@@ -571,7 +571,7 @@ describe('App Home Page & Navigation', () => {
     expect(reloadedSaveButtons[0]).toHaveAttribute('aria-pressed', 'true')
 
     const footer = screen.getByRole('contentinfo')
-    fireEvent.click(within(footer).getByRole('button', { name: 'Favoritos' }))
+    fireEvent.click(within(footer).getByRole('link', { name: 'Favoritos' }))
 
     expect(window.location.pathname).toBe('/favoritos')
     expect(
@@ -602,7 +602,7 @@ describe('App Home Page & Navigation', () => {
     const mainNav = screen.getByRole('navigation', {
       name: 'Navegação principal',
     })
-    fireEvent.click(within(mainNav).getByRole('button', { name: 'Favoritos' }))
+    fireEvent.click(within(mainNav).getByRole('link', { name: 'Favoritos' }))
     expect(window.location.pathname).toBe('/favoritos')
     expect(
       screen.getByRole('heading', { name: 'Imóveis favoritos' }),
@@ -619,7 +619,7 @@ describe('App Home Page & Navigation', () => {
     window.history.pushState({}, '', '/admin')
     render(<App />)
 
-    fireEvent.change(screen.getByLabelText('Usuário'), {
+    fireEvent.change(await screen.findByLabelText('Usuário'), {
       target: { value: 'admin' },
     })
     fireEvent.change(screen.getByLabelText('Senha'), {
@@ -679,7 +679,7 @@ describe('App Home Page & Navigation', () => {
       screen.getByRole('heading', { name: 'Imóveis à venda' }),
     ).toBeInTheDocument()
 
-    const sortButton = screen.getByRole('button', { name: 'Ordenar imóveis' })
+    const sortButton = screen.getByRole('button', { name: /^Ordenar imóveis/i })
     expect(sortButton).toHaveTextContent('Ordenar: Mais recentes')
 
     fireEvent.click(sortButton)
@@ -808,7 +808,7 @@ describe('App Home Page & Navigation', () => {
       ).not.toBeInTheDocument()
 
       // Changing sort resets visible items back to 12
-      fireEvent.click(screen.getByRole('button', { name: 'Ordenar imóveis' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Ordenar imóveis/i }))
       fireEvent.click(
         within(
           screen.getByRole('listbox', { name: 'Ordenar imóveis' }),
@@ -867,7 +867,7 @@ describe('App Home Page & Navigation', () => {
       screen.getByRole('button', { name: /Remover dos favoritos/i }),
     ).toHaveAttribute('aria-pressed', 'true')
 
-    fireEvent.click(screen.getAllByRole('button', { name: 'Favoritos' })[0])
+    fireEvent.click(screen.getAllByRole('link', { name: 'Favoritos' })[0])
     expect(
       screen.getByRole('heading', { name: 'Imóveis favoritos' }),
     ).toBeInTheDocument()

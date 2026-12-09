@@ -68,7 +68,13 @@ function createMockDb(
           if (options?.fail) throw new Error('D1 unavailable')
           if (upper.includes('WHERE CODE = ?')) {
             const code = String(bindings[0])
-            const found = rows.find((r) => r.code === code && r.is_hidden === 0)
+            const caseInsensitive = upper.includes('COLLATE NOCASE')
+            const found = rows.find((r) => {
+              const matchesCode = caseInsensitive
+                ? r.code.toLowerCase() === code.toLowerCase()
+                : r.code === code
+              return matchesCode && r.is_hidden === 0
+            })
             return (found ?? null) as T | null
           }
           return null
@@ -382,5 +388,21 @@ describe('seo.ts', () => {
 
     const failRes = await handleSitemapXml(createMockDb([], { fail: true }), SITE_URL)
     expect(failRes.status).toBe(503)
+  })
+
+  it('matches property codes case-insensitively and adds security headers to HTML responses', async () => {
+    const db = createMockDb([makeRow({ code: 'KL-101' })])
+    const meta = await resolveRouteSeo(new URL(`${SITE_URL}/imovel/kl-101`), SITE_URL, db)
+    expect(meta.status).toBe(200)
+    expect(meta.canonical).toBe(`${SITE_URL}/imovel/KL-101`)
+
+    const res = applySeoToHtml(new Response(SAMPLE_HTML), meta)
+    expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff')
+    expect(res.headers.get('X-Frame-Options')).toBe('DENY')
+    expect(res.headers.get('Referrer-Policy')).toBe('strict-origin-when-cross-origin')
+    expect(res.headers.get('Permissions-Policy')).toBe('camera=(), microphone=(), geolocation=()')
+    expect(res.headers.get('Strict-Transport-Security')).toBe(
+      'max-age=31536000; includeSubDomains',
+    )
   })
 })

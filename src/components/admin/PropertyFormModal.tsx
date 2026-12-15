@@ -743,7 +743,7 @@ export function PropertyFormModal({
       aria-labelledby="property-modal-title"
     >
       <div className="animate-scale-in flex h-dvh w-full max-w-3xl flex-col overflow-hidden rounded-none bg-white shadow-xl sm:h-auto sm:max-h-[90dvh] sm:rounded-2xl">
-        <div className="flex items-center justify-between border-b border-neutral-200 px-4 py-3.5 sm:px-6 sm:py-4">
+        <div className="flex shrink-0 items-center justify-between border-b border-neutral-200 px-4 py-3.5 sm:px-6 sm:py-4">
           <h2
             id="property-modal-title"
             className="text-lg font-semibold text-neutral-900"
@@ -772,9 +772,9 @@ export function PropertyFormModal({
             }
           }}
           noValidate
-          className="flex flex-1 flex-col overflow-hidden"
+          className="flex min-h-0 flex-1 flex-col overflow-hidden"
         >
-          <div className="flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6">
+          <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6">
             {error && (
               <p
                 id="prop-form-error"
@@ -1664,7 +1664,7 @@ export function PropertyFormModal({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5 border-t border-neutral-200 bg-[#F6F2EA] px-4 py-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex sm:items-center sm:justify-end sm:gap-3 sm:px-6 sm:py-4 sm:pb-4">
+          <div className="grid shrink-0 grid-cols-2 gap-2.5 border-t border-neutral-200 bg-[#F6F2EA] px-4 py-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex sm:items-center sm:justify-end sm:gap-3 sm:px-6 sm:py-4 sm:pb-4">
             <button
               type="button"
               onClick={handleClose}

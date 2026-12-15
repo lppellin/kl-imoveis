@@ -23,7 +23,17 @@ export function isUploadWorkerConfigured(): boolean {
   return isApiConfigured()
 }
 
-async function readErrorMessage(response: Response): Promise<string> {
+interface UploadMediaConfig {
+  endpoint: '/images' | '/videos'
+  notConfiguredMessage: string
+  networkErrorMessage: string
+  fallbackHttpPrefix: string
+}
+
+async function readErrorMessage(
+  response: Response,
+  fallbackHttpPrefix: string,
+): Promise<string> {
   try {
     const payload = (await response.json()) as { error?: unknown }
     if (typeof payload.error === 'string' && payload.error.trim()) {
@@ -32,14 +42,15 @@ async function readErrorMessage(response: Response): Promise<string> {
   } catch {
     // Non-JSON error response
   }
-  return `Falha ao enviar imagem (HTTP ${response.status}).`
+  return `${fallbackHttpPrefix} (HTTP ${response.status}).`
 }
 
-export async function uploadPropertyImage(
+async function uploadPropertyMedia(
   file: File,
+  config: UploadMediaConfig,
 ): Promise<UploadedImageResult> {
   if (!isApiConfigured()) {
-    throw new Error('Serviço de upload de imagens não está configurado.')
+    throw new Error(config.notConfiguredMessage)
   }
   const workerUrl = getUploadWorkerUrl()
 
@@ -54,13 +65,13 @@ export async function uploadPropertyImage(
 
   let response: Response
   try {
-    response = await fetch(`${workerUrl}/images`, {
+    response = await fetch(`${workerUrl}${config.endpoint}`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}` },
       body: formData,
     })
   } catch {
-    throw new Error('Não foi possível conectar ao servidor de upload de imagens.')
+    throw new Error(config.networkErrorMessage)
   }
 
   if (response.status === 401) {
@@ -69,7 +80,7 @@ export async function uploadPropertyImage(
   }
 
   if (!response.ok) {
-    throw new Error(await readErrorMessage(response))
+    throw new Error(await readErrorMessage(response, config.fallbackHttpPrefix))
   }
 
   let data: Partial<UploadedImageResult>
@@ -89,6 +100,30 @@ export async function uploadPropertyImage(
   }
 
   return { key: data.key, url: data.url }
+}
+
+export async function uploadPropertyImage(
+  file: File,
+): Promise<UploadedImageResult> {
+  return uploadPropertyMedia(file, {
+    endpoint: '/images',
+    notConfiguredMessage: 'Serviço de upload de imagens não está configurado.',
+    networkErrorMessage:
+      'Não foi possível conectar ao servidor de upload de imagens.',
+    fallbackHttpPrefix: 'Falha ao enviar imagem',
+  })
+}
+
+export async function uploadPropertyVideo(
+  file: File,
+): Promise<UploadedImageResult> {
+  return uploadPropertyMedia(file, {
+    endpoint: '/videos',
+    notConfiguredMessage: 'Serviço de upload de vídeos não está configurado.',
+    networkErrorMessage:
+      'Não foi possível conectar ao servidor de upload de vídeos.',
+    fallbackHttpPrefix: 'Falha ao enviar vídeo',
+  })
 }
 
 export async function deletePropertyImages(urls: string[]): Promise<void> {

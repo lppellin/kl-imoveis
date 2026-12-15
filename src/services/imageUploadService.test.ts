@@ -8,6 +8,7 @@ import {
   deletePropertyImages,
   isUploadWorkerConfigured,
   uploadPropertyImage,
+  uploadPropertyVideo,
 } from './imageUploadService'
 
 function seedAdminSession(token = 'valid.jwt.token', expiresAt = Date.now() + 60_000) {
@@ -190,6 +191,125 @@ describe('imageUploadService', () => {
       vi.spyOn(globalThis, 'fetch').mockRejectedValueOnce(new Error('Failed to fetch'))
 
       await expect(uploadPropertyImage(file)).rejects.toThrow(
+        /não foi possível conectar/i,
+      )
+    })
+  })
+
+  describe('uploadPropertyVideo', () => {
+    it('sends POST /videos with Bearer token and FormData containing file, returning { key, url }', async () => {
+      vi.stubEnv('VITE_UPLOAD_WORKER_URL', 'https://upload.kelwim.workers.dev/')
+      seedAdminSession('signed.token')
+
+      const file = new File(['mp4-bytes'], 'tour.mp4', { type: 'video/mp4' })
+      const expected = {
+        key: 'properties/videos/2026/12/tour.mp4',
+        url: 'https://cdn.kelwim.com.br/properties/videos/2026/12/tour.mp4',
+      }
+
+      const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+        new Response(JSON.stringify(expected), {
+          status: 201,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      )
+
+      const result = await uploadPropertyVideo(file)
+
+      expect(result).toEqual(expected)
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+      const [url, init] = fetchMock.mock.calls[0]
+      expect(url).toBe('https://upload.kelwim.workers.dev/videos')
+      expect(init?.method).toBe('POST')
+      expect(init?.headers).toEqual({ Authorization: 'Bearer signed.token' })
+      expect(init?.body).toBeInstanceOf(FormData)
+      if (init?.body instanceof FormData) {
+        expect(init.body.get('file')).toBe(file)
+      }
+    })
+
+    it('clears admin session and throws AdminSessionExpiredError when token is missing', async () => {
+      vi.stubEnv('VITE_UPLOAD_WORKER_URL', 'https://upload.kelwim.workers.dev')
+      window.sessionStorage.setItem(ADMIN_SESSION_KEY, 'true')
+
+      const fetchMock = vi.spyOn(globalThis, 'fetch')
+      const file = new File(['mp4-bytes'], 'tour.mp4', { type: 'video/mp4' })
+
+      await expect(uploadPropertyVideo(file)).rejects.toBeInstanceOf(
+        AdminSessionExpiredError,
+      )
+      expect(fetchMock).not.toHaveBeenCalled()
+      expect(window.sessionStorage.getItem(ADMIN_SESSION_KEY)).toBeNull()
+      expect(window.sessionStorage.getItem(ADMIN_TOKEN_SESSION_KEY)).toBeNull()
+    })
+
+    it('clears admin session and throws AdminSessionExpiredError when Worker responds 401', async () => {
+      vi.stubEnv('VITE_UPLOAD_WORKER_URL', 'https://upload.kelwim.workers.dev')
+      seedAdminSession('expired-or-revoked.token')
+
+      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: 'Sessão expirada ou não autorizada.' }), {
+          status: 401,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      )
+
+      const file = new File(['mp4-bytes'], 'tour.mp4', { type: 'video/mp4' })
+      try {
+        await uploadPropertyVideo(file)
+        expect.unreachable('Expected AdminSessionExpiredError')
+      } catch (error) {
+        expect(error).toBeInstanceOf(AdminSessionExpiredError)
+        expect((error as Error).message).toMatch(/faça login novamente/i)
+      }
+      expect(window.sessionStorage.getItem(ADMIN_SESSION_KEY)).toBeNull()
+      expect(window.sessionStorage.getItem(ADMIN_TOKEN_SESSION_KEY)).toBeNull()
+    })
+
+    it('surfaces Worker JSON { error } on 413/415 responses and falls back cleanly on non-JSON errors', async () => {
+      vi.stubEnv('VITE_UPLOAD_WORKER_URL', 'https://upload.kelwim.workers.dev')
+      seedAdminSession()
+      const file = new File(['mp4-bytes'], 'tour.mp4', { type: 'video/mp4' })
+
+      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ error: 'Vídeo excede o limite permitido de 50 MB.' }),
+          { status: 413, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      await expect(uploadPropertyVideo(file)).rejects.toThrow(
+        'Vídeo excede o limite permitido de 50 MB.',
+      )
+
+      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ error: 'Formato não suportado. Envie vídeos MP4 ou WebM.' }),
+          { status: 415, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      await expect(uploadPropertyVideo(file)).rejects.toThrow(
+        'Formato não suportado. Envie vídeos MP4 ou WebM.',
+      )
+
+      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+        new Response('Internal Server Error', { status: 500 }),
+      )
+      await expect(uploadPropertyVideo(file)).rejects.toThrow(
+        'Falha ao enviar vídeo (HTTP 500).',
+      )
+    })
+
+    it('throws a clean error on network failure or unconfigured Worker URL', async () => {
+      const file = new File(['mp4-bytes'], 'tour.mp4', { type: 'video/mp4' })
+
+      vi.stubEnv('VITE_UPLOAD_WORKER_URL', '')
+      await expect(uploadPropertyVideo(file)).rejects.toThrow(/não está configurado/i)
+
+      vi.stubEnv('VITE_UPLOAD_WORKER_URL', 'https://upload.kelwim.workers.dev')
+      seedAdminSession()
+      vi.spyOn(globalThis, 'fetch').mockRejectedValueOnce(new Error('Failed to fetch'))
+
+      await expect(uploadPropertyVideo(file)).rejects.toThrow(
         /não foi possível conectar/i,
       )
     })

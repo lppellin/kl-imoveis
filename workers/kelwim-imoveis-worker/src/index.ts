@@ -47,7 +47,7 @@ export interface WorkerEnv {
 
 export const TOKEN_TTL_SECONDS = 86_400 // 24 hours
 const MAX_UPLOAD_BYTES = 1_572_864 // 1.5 MB
-const MAX_VIDEO_UPLOAD_BYTES = 26_214_400 // 25 MB
+const MAX_VIDEO_UPLOAD_BYTES = 36_700_160 // 35 MB
 const MAX_DELETE_IMAGE_URLS = 100
 const MIME_TO_EXT: Record<string, string> = {
   'image/webp': 'webp',
@@ -387,7 +387,7 @@ export default {
 
         if (file.size <= 0 || file.size > MAX_VIDEO_UPLOAD_BYTES) {
           return jsonResponse(
-            { error: 'Vídeo excede o limite permitido de 25 MB.' },
+            { error: 'Vídeo excede o limite permitido de 35 MB.' },
             413,
             corsHeaders,
           )

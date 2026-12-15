@@ -192,7 +192,7 @@ describe('videoCompression', () => {
 
   it('exposes expected size and dimension constants', () => {
     expect(MAX_VIDEO_INPUT_BYTES).toBe(314_572_800)
-    expect(MAX_VIDEO_OUTPUT_BYTES).toBe(26_214_400)
+    expect(MAX_VIDEO_OUTPUT_BYTES).toBe(36_700_160)
     expect(MAX_VIDEO_SHORT_SIDE_PX).toBe(720)
   })
 
@@ -323,11 +323,60 @@ describe('videoCompression', () => {
       expect(mockState.inputDispose).toHaveBeenCalledTimes(1)
     })
 
-    it('rejects when output MP4 buffer exceeds MAX_VIDEO_OUTPUT_BYTES and still disposes input', async () => {
+    it('runs a second more aggressive pass (480p + lower bitrate) when first pass exceeds 35 MB', async () => {
+      let passCount = 0
+      const originalExecute = mockState.conversionExecute
+      mockState.conversionExecute = vi.fn(async () => {
+        passCount += 1
+        mockState.outputBuffer =
+          passCount === 1
+            ? new ArrayBuffer(MAX_VIDEO_OUTPUT_BYTES + 1)
+            : new ArrayBuffer(18_000_000)
+        await originalExecute()
+      })
+      mockState.getPrimaryVideoTrack.mockResolvedValueOnce({
+        getDisplayWidth: vi.fn().mockResolvedValue(1920),
+        getDisplayHeight: vi.fn().mockResolvedValue(1080),
+        computeDuration: vi.fn().mockResolvedValue(240),
+      })
+
+      try {
+        const videoFile = createMockFile('tour-completo.mp4', 'video/mp4', 120_000_000)
+        const result = await compressPropertyVideo(videoFile)
+
+        expect(mockState.conversionInit).toHaveBeenCalledTimes(2)
+        expect(mockState.conversionInit).toHaveBeenNthCalledWith(
+          2,
+          expect.objectContaining({
+            video: expect.objectContaining({
+              codec: 'avc',
+              width: 854,
+              height: 480,
+              fit: 'fill',
+            }),
+            audio: {
+              codec: 'aac',
+              bitrate: 64_000,
+            },
+          }),
+        )
+        const secondPassBitrate = mockState.conversionInit.mock.calls[1][0].video.bitrate as number
+        expect(secondPassBitrate).toBeLessThan(1_500_000)
+        expect(secondPassBitrate).toBeGreaterThanOrEqual(400_000)
+        expect(result.compressedSize).toBe(18_000_000)
+        expect(mockState.inputDispose).toHaveBeenCalledTimes(1)
+      } finally {
+        mockState.conversionExecute = originalExecute
+      }
+    })
+
+    it('rejects when output MP4 buffer still exceeds 35 MB after second pass and disposes input', async () => {
       mockState.outputBuffer = new ArrayBuffer(MAX_VIDEO_OUTPUT_BYTES + 1)
       const videoFile = createMockFile('tour-longo.mp4', 'video/mp4', 80_000_000)
 
-      await expect(compressPropertyVideo(videoFile)).rejects.toThrow(/25 MB/i)
+      await expect(compressPropertyVideo(videoFile)).rejects.toThrow(/35 MB/i)
+      expect(MAX_VIDEO_OUTPUT_BYTES).toBe(36_700_160)
+      expect(mockState.conversionInit).toHaveBeenCalledTimes(2)
       expect(mockState.inputDispose).toHaveBeenCalledTimes(1)
     })
   })

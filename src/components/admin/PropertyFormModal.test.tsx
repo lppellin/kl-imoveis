@@ -470,11 +470,11 @@ describe('PropertyFormModal', () => {
       />,
     )
 
-    const videoInput = screen.getByLabelText(/Selecionar vídeos para upload/i)
+    const mediaInput = screen.getByLabelText(/Enviar fotos e vídeos/i)
     const videoFile = new File(['video-bytes'], 'tour.mov', {
       type: 'video/quicktime',
     })
-    fireEvent.change(videoInput, { target: { files: [videoFile] } })
+    fireEvent.change(mediaInput, { target: { files: [videoFile] } })
 
     const submitButton = screen.getByRole('button', { name: 'Salvar imóvel' })
     await waitFor(() => expect(submitButton).toBeDisabled())
@@ -600,7 +600,7 @@ describe('PropertyFormModal', () => {
     )
 
     fireEvent.change(
-      screen.getByLabelText(/Selecionar vídeos para upload/i),
+      screen.getByLabelText(/Enviar fotos e vídeos/i),
       {
         target: {
           files: [new File(['v'], 'cancel.mov', { type: 'video/quicktime' })],
@@ -711,7 +711,7 @@ describe('PropertyFormModal', () => {
 
     // Try uploading 2 videos when 9 already exist -> only 1 should be accepted
     fireEvent.change(
-      screen.getByLabelText(/Selecionar vídeos para upload/i),
+      screen.getByLabelText(/Enviar fotos e vídeos/i),
       {
         target: {
           files: [
@@ -761,5 +761,76 @@ describe('PropertyFormModal', () => {
     expect(
       screen.getByText('https://externo.example.com/tour.mp4'),
     ).toBeInTheDocument()
+  })
+
+  it('accepts mixed photos and videos in the unified upload input and renders them in separate lists', async () => {
+    vi.mocked(isUploadWorkerConfigured).mockReturnValue(true)
+    const compressedImg = new File(['webp'], 'sala.webp', { type: 'image/webp' })
+    const compressedMp4 = new File(['mp4'], 'tour.mp4', { type: 'video/mp4' })
+    const posterWebp = new File(['poster'], 'tour-poster.webp', {
+      type: 'image/webp',
+    })
+
+    vi.mocked(compressPropertyImage).mockResolvedValueOnce({
+      file: compressedImg,
+      originalSize: 2_000_000,
+      compressedSize: 250_000,
+    })
+    vi.mocked(compressPropertyVideo).mockResolvedValueOnce({
+      file: compressedMp4,
+      posterFile: posterWebp,
+      originalSize: 20_000_000,
+      compressedSize: 6_000_000,
+    })
+    vi.mocked(uploadPropertyImage)
+      .mockResolvedValueOnce({
+        key: 'properties/2026/12/sala.webp',
+        url: 'https://media.kelwimimoveis.com/properties/2026/12/sala.webp',
+      })
+      .mockResolvedValueOnce({
+        key: 'properties/2026/12/tour-poster.webp',
+        url: 'https://media.kelwimimoveis.com/properties/2026/12/tour-poster.webp',
+      })
+    vi.mocked(uploadPropertyVideo).mockResolvedValueOnce({
+      key: 'properties/videos/2026/12/tour.mp4',
+      url: 'https://media.kelwimimoveis.com/properties/videos/2026/12/tour.mp4',
+    })
+
+    const onSubmit = vi.fn().mockResolvedValue(undefined)
+    render(
+      <PropertyFormModal
+        property={EXISTING_PROPERTY}
+        onClose={vi.fn()}
+        onSubmit={onSubmit}
+      />,
+    )
+
+    const mediaInput = screen.getByLabelText(/Enviar fotos e vídeos/i)
+    expect(mediaInput).toHaveAttribute('accept', 'image/*,video/*')
+
+    const photoFile = new File(['jpg'], 'sala.jpg', { type: 'image/jpeg' })
+    const videoFile = new File(['mov'], 'tour.mov', { type: 'video/quicktime' })
+    fireEvent.change(mediaInput, { target: { files: [photoFile, videoFile] } })
+
+    expect(
+      await screen.findByText(
+        'https://media.kelwimimoveis.com/properties/2026/12/sala.webp',
+      ),
+    ).toBeInTheDocument()
+    expect(await screen.findByText('Vídeo 1')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar imóvel' }))
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+
+    expect(onSubmit.mock.calls[0][0].images).toContain(
+      'https://media.kelwimimoveis.com/properties/2026/12/sala.webp',
+    )
+    expect(onSubmit.mock.calls[0][0].videos).toEqual([
+      {
+        url: 'https://media.kelwimimoveis.com/properties/videos/2026/12/tour.mp4',
+        posterUrl:
+          'https://media.kelwimimoveis.com/properties/2026/12/tour-poster.webp',
+      },
+    ])
   })
 })

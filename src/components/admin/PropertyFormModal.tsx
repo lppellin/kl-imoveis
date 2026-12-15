@@ -179,7 +179,6 @@ export function PropertyFormModal({
   >([])
   const [videoLimitNotice, setVideoLimitNotice] = useState<string | null>(null)
   const [isDragging, setIsDragging] = useState(false)
-  const [isDraggingVideo, setIsDraggingVideo] = useState(false)
   const modalRef = useRef<HTMLDivElement>(null)
   const priceInputRef = useRef<HTMLInputElement>(null)
   const pendingPriceCaretRef = useRef<number | null>(null)
@@ -322,9 +321,46 @@ export function PropertyFormModal({
     pumpUploadQueue()
   }
 
+  const enqueueMediaFiles = (fileList: FileList | File[]) => {
+    if (!uploadEnabled) return
+    const files = Array.from(fileList)
+    if (files.length === 0) return
+
+    const imageFiles: File[] = []
+    const videoFiles: File[] = []
+    const unsupportedItems: UploadQueueItem[] = []
+
+    for (const file of files) {
+      if (file.type.startsWith('video/')) {
+        videoFiles.push(file)
+      } else if (file.type.startsWith('image/')) {
+        imageFiles.push(file)
+      } else {
+        nextQueueIdRef.current += 1
+        unsupportedItems.push({
+          id: nextQueueIdRef.current,
+          file,
+          fileName: file.name,
+          status: 'error',
+          error: 'Formato não suportado. Selecione fotos ou vídeos válidos.',
+        })
+      }
+    }
+
+    if (unsupportedItems.length > 0) {
+      setUploadQueue((prev) => [...prev, ...unsupportedItems])
+    }
+    if (videoFiles.length > 0) {
+      enqueueVideoFiles(videoFiles)
+    }
+    if (imageFiles.length > 0) {
+      enqueueFiles(imageFiles)
+    }
+  }
+
   const handleFileInputChange = (event: ChangeEvent<HTMLInputElement>) => {
     if (event.target.files) {
-      enqueueFiles(event.target.files)
+      enqueueMediaFiles(event.target.files)
     }
     event.target.value = ''
   }
@@ -345,7 +381,7 @@ export function PropertyFormModal({
     event.preventDefault()
     setIsDragging(false)
     if (uploadEnabled && event.dataTransfer.files.length > 0) {
-      enqueueFiles(event.dataTransfer.files)
+      enqueueMediaFiles(event.dataTransfer.files)
     }
   }
 
@@ -500,33 +536,6 @@ export function PropertyFormModal({
     pendingVideoUploadsRef.current.push(...newItems)
     setVideoUploadQueue((prev) => [...prev, ...newItems])
     pumpVideoUploadQueue()
-  }
-
-  const handleVideoFileInputChange = (event: ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files) {
-      enqueueVideoFiles(event.target.files)
-    }
-    event.target.value = ''
-  }
-
-  const handleVideoDropZoneDragOver = (event: DragEvent<HTMLDivElement>) => {
-    event.preventDefault()
-    if (uploadEnabled) {
-      setIsDraggingVideo(true)
-    }
-  }
-
-  const handleVideoDropZoneDragLeave = (event: DragEvent<HTMLDivElement>) => {
-    event.preventDefault()
-    setIsDraggingVideo(false)
-  }
-
-  const handleVideoDropZoneDrop = (event: DragEvent<HTMLDivElement>) => {
-    event.preventDefault()
-    setIsDraggingVideo(false)
-    if (uploadEnabled && event.dataTransfer.files.length > 0) {
-      enqueueVideoFiles(event.dataTransfer.files)
-    }
   }
 
   const handleDismissVideoUploadError = (id: number) => {
@@ -1271,42 +1280,32 @@ export function PropertyFormModal({
               />
             </section>
 
-            <section className="space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-xs font-semibold tracking-wider text-neutral-500 uppercase">
-                  Vídeos do imóvel
-                </h3>
-                <span className="text-xs text-neutral-500 tabular-nums">
-                  {form.videos.length}/{MAX_VIDEOS_PER_PROPERTY}
-                </span>
-              </div>
+            <section className="space-y-4">
+              <h3 className="text-xs font-semibold tracking-wider text-neutral-500 uppercase">
+                Mídias do imóvel
+              </h3>
 
               {uploadEnabled ? (
                 <div
-                  onDragOver={handleVideoDropZoneDragOver}
-                  onDragLeave={handleVideoDropZoneDragLeave}
-                  onDrop={handleVideoDropZoneDrop}
+                  onDragOver={handleDropZoneDragOver}
+                  onDragLeave={handleDropZoneDragLeave}
+                  onDrop={handleDropZoneDrop}
                   className={`rounded-xl border-2 border-dashed p-4 text-center transition ${
-                    isDraggingVideo
+                    isDragging
                       ? 'border-[#E95D13] bg-[#E95D13]/5'
                       : 'border-neutral-300 bg-[#F6F2EA] hover:border-neutral-400'
                   }`}
                 >
                   <input
-                    id="prop-upload-videos"
+                    id="prop-upload-media"
                     type="file"
-                    accept="video/*"
+                    accept="image/*,video/*"
                     multiple
-                    aria-label="Selecionar vídeos para upload"
-                    disabled={
-                      form.videos.length + activeVideoUploadsCount >=
-                      MAX_VIDEOS_PER_PROPERTY
-                    }
-                    onChange={handleVideoFileInputChange}
+                    onChange={handleFileInputChange}
                     className="sr-only"
                   />
                   <label
-                    htmlFor="prop-upload-videos"
+                    htmlFor="prop-upload-media"
                     className="flex cursor-pointer flex-col items-center gap-1.5 text-sm text-neutral-700"
                   >
                     <Upload
@@ -1314,51 +1313,21 @@ export function PropertyFormModal({
                       aria-hidden="true"
                     />
                     <span className="font-medium text-neutral-900">
-                      Enviar vídeos
+                      Enviar fotos e vídeos
                     </span>
                     <span className="text-xs text-neutral-500">
-                      Vídeos curtos (30s–1 min) são comprimidos automaticamente
-                      para 720p MP4 (até 25 MB) e aparecem primeiro na galeria.
+                      Selecione ou arraste fotos (WebP até 1 MB) e vídeos
+                      (720p MP4 até 35 MB) juntos — vídeos aparecem primeiro na
+                      galeria.
                     </span>
                   </label>
                 </div>
               ) : (
-                <>
-                  <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
-                    Upload direto de vídeos desativado neste ambiente. Configure{' '}
-                    <code className="font-semibold">VITE_UPLOAD_WORKER_URL</code>{' '}
-                    ou adicione URLs externas abaixo.
-                  </div>
-                  <div className="flex flex-col gap-2 sm:flex-row">
-                    <div className="flex-1">
-                      <label htmlFor="prop-new-video-url" className="sr-only">
-                        URL do vídeo
-                      </label>
-                      <ClearableField
-                        hasValue={Boolean(newVideoUrl)}
-                        label="URL do vídeo"
-                        onClear={() => setNewVideoUrl('')}
-                      >
-                        <input
-                          id="prop-new-video-url"
-                          type="url"
-                          placeholder="https://... (ou cole a URL externa do vídeo MP4)"
-                          value={newVideoUrl}
-                          onChange={(e) => setNewVideoUrl(e.target.value)}
-                          className={INPUT_CLASS}
-                        />
-                      </ClearableField>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleAddVideo}
-                      className="inline-flex min-h-10 w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-neutral-300 bg-[#F6F2EA] px-3 py-2 text-sm font-medium text-neutral-800 transition-colors hover:bg-[#1E1E40]/10 sm:w-auto"
-                    >
-                      <Plus className="h-4 w-4" aria-hidden="true" />
-                      Adicionar vídeo
-                    </button>
-                  </div>
-                </>
+                <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
+                  Upload direto para R2 desativado neste ambiente. Configure{' '}
+                  <code className="font-semibold">VITE_UPLOAD_WORKER_URL</code>{' '}
+                  ou adicione URLs externas abaixo.
+                </div>
               )}
 
               {videoLimitNotice && (
@@ -1420,123 +1389,6 @@ export function PropertyFormModal({
                 </ul>
               )}
 
-              {form.videos.length === 0 ? (
-                <p className="text-xs text-neutral-500">
-                  Nenhum vídeo adicionado ainda.
-                </p>
-              ) : (
-                <ul className="space-y-2">
-                  {form.videos.map((video, index) => (
-                    <li
-                      key={`${video.url}-${index}`}
-                      className="flex items-center gap-2.5 rounded-lg border border-neutral-200 bg-[#F6F2EA] p-2 sm:gap-3"
-                    >
-                      <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded bg-[#1E1E40] outline-1 -outline-offset-1 outline-black/10">
-                        {video.posterUrl && (
-                          <img
-                            src={video.posterUrl}
-                            alt={`Miniatura do vídeo ${index + 1}`}
-                            className="h-full w-full object-cover"
-                          />
-                        )}
-                        <span className="absolute inset-0 flex items-center justify-center bg-black/30">
-                          <Play
-                            className="h-4 w-4 fill-white text-white"
-                            aria-hidden="true"
-                          />
-                        </span>
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <span className="block text-xs font-medium text-neutral-900">
-                          Vídeo {index + 1}
-                        </span>
-                        <span className="block truncate text-[11px] text-neutral-600">
-                          {video.url}
-                        </span>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => handleMoveVideo(index, -1)}
-                          disabled={index === 0}
-                          aria-label={`Mover vídeo ${index + 1} para cima`}
-                          className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-neutral-600 transition-colors hover:bg-[#1E1E40]/10 disabled:cursor-not-allowed disabled:opacity-30"
-                        >
-                          <ArrowUp className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleMoveVideo(index, 1)}
-                          disabled={index === form.videos.length - 1}
-                          aria-label={`Mover vídeo ${index + 1} para baixo`}
-                          className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-neutral-600 transition-colors hover:bg-[#1E1E40]/10 disabled:cursor-not-allowed disabled:opacity-30"
-                        >
-                          <ArrowDown className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveVideo(index)}
-                          aria-label={`Remover vídeo ${index + 1}`}
-                          className="flex h-9 w-9 items-center justify-center rounded-lg text-red-600 transition hover:bg-red-50"
-                        >
-                          <Trash2 className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-
-            <section className="space-y-3">
-              <h3 className="text-xs font-semibold tracking-wider text-neutral-500 uppercase">
-                Fotos
-              </h3>
-
-              {uploadEnabled ? (
-                <div
-                  onDragOver={handleDropZoneDragOver}
-                  onDragLeave={handleDropZoneDragLeave}
-                  onDrop={handleDropZoneDrop}
-                  className={`rounded-xl border-2 border-dashed p-4 text-center transition ${
-                    isDragging
-                      ? 'border-[#E95D13] bg-[#E95D13]/5'
-                      : 'border-neutral-300 bg-[#F6F2EA] hover:border-neutral-400'
-                  }`}
-                >
-                  <input
-                    id="prop-upload-images"
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    onChange={handleFileInputChange}
-                    className="sr-only"
-                  />
-                  <label
-                    htmlFor="prop-upload-images"
-                    className="flex cursor-pointer flex-col items-center gap-1.5 text-sm text-neutral-700"
-                  >
-                    <Upload
-                      className="h-5 w-5 text-[#E95D13]"
-                      aria-hidden="true"
-                    />
-                    <span className="font-medium text-neutral-900">
-                      Enviar fotos
-                    </span>
-                    <span className="text-xs text-neutral-500">
-                      Toque para escolher fotos ou arraste imagens aqui
-                      (conversão automática para WebP)
-                    </span>
-                  </label>
-                </div>
-              ) : (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
-                  Upload direto para R2 desativado neste ambiente. Configure{' '}
-                  <code className="font-semibold">VITE_UPLOAD_WORKER_URL</code>{' '}
-                  ou adicione URLs externas abaixo.
-                </div>
-              )}
-
               {uploadQueue.length > 0 && (
                 <ul className="space-y-2" aria-label="Fila de envio de fotos">
                   {uploadQueue.map((item) => (
@@ -1589,94 +1441,210 @@ export function PropertyFormModal({
                 </ul>
               )}
 
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <div className="flex-1">
-                  <label htmlFor="prop-new-image-url" className="sr-only">
-                    URL da foto
-                  </label>
-                  <ClearableField
-                    hasValue={Boolean(newImageUrl)}
-                    label="URL da foto"
-                    onClear={() => setNewImageUrl('')}
-                  >
-                    <input
-                      id="prop-new-image-url"
-                      type="url"
-                      placeholder="https://... (ou cole a URL externa da foto)"
-                      value={newImageUrl}
-                      onChange={(e) => setNewImageUrl(e.target.value)}
-                      className={INPUT_CLASS}
-                    />
-                  </ClearableField>
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="text-xs font-semibold tracking-wider text-neutral-500 uppercase">
+                    Vídeos
+                  </h4>
+                  <span className="text-xs text-neutral-500 tabular-nums">
+                    {form.videos.length}/{MAX_VIDEOS_PER_PROPERTY}
+                  </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleAddImage}
-                  className="inline-flex min-h-10 w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-neutral-300 bg-[#F6F2EA] px-3 py-2 text-sm font-medium text-neutral-800 transition-colors hover:bg-[#1E1E40]/10 sm:w-auto"
-                >
-                  <Plus className="h-4 w-4" aria-hidden="true" />
-                  Adicionar foto
-                </button>
+
+                {!uploadEnabled && (
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <div className="flex-1">
+                      <label htmlFor="prop-new-video-url" className="sr-only">
+                        URL do vídeo
+                      </label>
+                      <ClearableField
+                        hasValue={Boolean(newVideoUrl)}
+                        label="URL do vídeo"
+                        onClear={() => setNewVideoUrl('')}
+                      >
+                        <input
+                          id="prop-new-video-url"
+                          type="url"
+                          placeholder="https://... (ou cole a URL externa do vídeo MP4)"
+                          value={newVideoUrl}
+                          onChange={(e) => setNewVideoUrl(e.target.value)}
+                          className={INPUT_CLASS}
+                        />
+                      </ClearableField>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleAddVideo}
+                      className="inline-flex min-h-10 w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-neutral-300 bg-[#F6F2EA] px-3 py-2 text-sm font-medium text-neutral-800 transition-colors hover:bg-[#1E1E40]/10 sm:w-auto"
+                    >
+                      <Plus className="h-4 w-4" aria-hidden="true" />
+                      Adicionar vídeo
+                    </button>
+                  </div>
+                )}
+
+                {form.videos.length === 0 ? (
+                  <p className="text-xs text-neutral-500">
+                    Nenhum vídeo adicionado ainda.
+                  </p>
+                ) : (
+                  <ul className="space-y-2">
+                    {form.videos.map((video, index) => (
+                      <li
+                        key={`${video.url}-${index}`}
+                        className="flex items-center gap-2.5 rounded-lg border border-neutral-200 bg-[#F6F2EA] p-2 sm:gap-3"
+                      >
+                        <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded bg-[#1E1E40] outline-1 -outline-offset-1 outline-black/10">
+                          {video.posterUrl && (
+                            <img
+                              src={video.posterUrl}
+                              alt={`Miniatura do vídeo ${index + 1}`}
+                              className="h-full w-full object-cover"
+                            />
+                          )}
+                          <span className="absolute inset-0 flex items-center justify-center bg-black/30">
+                            <Play
+                              className="h-4 w-4 fill-white text-white"
+                              aria-hidden="true"
+                            />
+                          </span>
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <span className="block text-xs font-medium text-neutral-900">
+                            Vídeo {index + 1}
+                          </span>
+                          <span className="block truncate text-[11px] text-neutral-600">
+                            {video.url}
+                          </span>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleMoveVideo(index, -1)}
+                            disabled={index === 0}
+                            aria-label={`Mover vídeo ${index + 1} para cima`}
+                            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-neutral-600 transition-colors hover:bg-[#1E1E40]/10 disabled:cursor-not-allowed disabled:opacity-30"
+                          >
+                            <ArrowUp className="h-4 w-4" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleMoveVideo(index, 1)}
+                            disabled={index === form.videos.length - 1}
+                            aria-label={`Mover vídeo ${index + 1} para baixo`}
+                            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-neutral-600 transition-colors hover:bg-[#1E1E40]/10 disabled:cursor-not-allowed disabled:opacity-30"
+                          >
+                            <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveVideo(index)}
+                            aria-label={`Remover vídeo ${index + 1}`}
+                            className="flex h-9 w-9 items-center justify-center rounded-lg text-red-600 transition hover:bg-red-50"
+                          >
+                            <Trash2 className="h-4 w-4" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
 
-              {form.images.length === 0 ? (
-                <p className="text-xs text-neutral-500">
-                  Nenhuma foto adicionada ainda.
-                </p>
-              ) : (
-                <ul className="space-y-2">
-                  {form.images.map((url, index) => (
-                    <li
-                      key={`${url}-${index}`}
-                      className="flex items-center gap-2.5 rounded-lg border border-neutral-200 bg-[#F6F2EA] p-2 sm:gap-3"
+              <div className="space-y-2.5">
+                <h4 className="text-xs font-semibold tracking-wider text-neutral-500 uppercase">
+                  Fotos
+                </h4>
+
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <div className="flex-1">
+                    <label htmlFor="prop-new-image-url" className="sr-only">
+                      URL da foto
+                    </label>
+                    <ClearableField
+                      hasValue={Boolean(newImageUrl)}
+                      label="URL da foto"
+                      onClear={() => setNewImageUrl('')}
                     >
-                      <img
-                        src={url}
-                        alt={`Foto ${index + 1}`}
-                        className="h-12 w-16 shrink-0 rounded bg-[#F6F2EA] object-cover outline-1 -outline-offset-1 outline-black/10"
+                      <input
+                        id="prop-new-image-url"
+                        type="url"
+                        placeholder="https://... (ou cole a URL externa da foto)"
+                        value={newImageUrl}
+                        onChange={(e) => setNewImageUrl(e.target.value)}
+                        className={INPUT_CLASS}
                       />
-                      <div className="min-w-0 flex-1">
-                        {index === 0 && (
-                          <span className="mb-0.5 inline-block rounded bg-[#E95D13]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#E95D13] uppercase">
-                            Capa
+                    </ClearableField>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleAddImage}
+                    className="inline-flex min-h-10 w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-neutral-300 bg-[#F6F2EA] px-3 py-2 text-sm font-medium text-neutral-800 transition-colors hover:bg-[#1E1E40]/10 sm:w-auto"
+                  >
+                    <Plus className="h-4 w-4" aria-hidden="true" />
+                    Adicionar foto
+                  </button>
+                </div>
+
+                {form.images.length === 0 ? (
+                  <p className="text-xs text-neutral-500">
+                    Nenhuma foto adicionada ainda.
+                  </p>
+                ) : (
+                  <ul className="space-y-2">
+                    {form.images.map((url, index) => (
+                      <li
+                        key={`${url}-${index}`}
+                        className="flex items-center gap-2.5 rounded-lg border border-neutral-200 bg-[#F6F2EA] p-2 sm:gap-3"
+                      >
+                        <img
+                          src={url}
+                          alt={`Foto ${index + 1}`}
+                          className="h-12 w-16 shrink-0 rounded bg-[#F6F2EA] object-cover outline-1 -outline-offset-1 outline-black/10"
+                        />
+                        <div className="min-w-0 flex-1">
+                          {index === 0 && (
+                            <span className="mb-0.5 inline-block rounded bg-[#E95D13]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#E95D13] uppercase">
+                              Capa
+                            </span>
+                          )}
+                          <span className="block truncate text-xs text-neutral-700">
+                            {url}
                           </span>
-                        )}
-                        <span className="block truncate text-xs text-neutral-700">
-                          {url}
-                        </span>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => handleMoveImage(index, -1)}
-                          disabled={index === 0}
-                          aria-label="Subir foto"
-                          className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-neutral-600 transition-colors hover:bg-[#1E1E40]/10 disabled:cursor-not-allowed disabled:opacity-30"
-                        >
-                          <ArrowUp className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleMoveImage(index, 1)}
-                          disabled={index === form.images.length - 1}
-                          aria-label="Descer foto"
-                          className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-neutral-600 transition-colors hover:bg-[#1E1E40]/10 disabled:cursor-not-allowed disabled:opacity-30"
-                        >
-                          <ArrowDown className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveImage(index)}
-                          aria-label="Remover foto"
-                          className="flex h-9 w-9 items-center justify-center rounded-lg text-red-600 transition hover:bg-red-50"
-                        >
-                          <Trash2 className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleMoveImage(index, -1)}
+                            disabled={index === 0}
+                            aria-label="Subir foto"
+                            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-neutral-600 transition-colors hover:bg-[#1E1E40]/10 disabled:cursor-not-allowed disabled:opacity-30"
+                          >
+                            <ArrowUp className="h-4 w-4" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleMoveImage(index, 1)}
+                            disabled={index === form.images.length - 1}
+                            aria-label="Descer foto"
+                            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-neutral-600 transition-colors hover:bg-[#1E1E40]/10 disabled:cursor-not-allowed disabled:opacity-30"
+                          >
+                            <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveImage(index)}
+                            aria-label="Remover foto"
+                            className="flex h-9 w-9 items-center justify-center rounded-lg text-red-600 transition hover:bg-red-50"
+                          >
+                            <Trash2 className="h-4 w-4" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
             </section>
 
             <div>

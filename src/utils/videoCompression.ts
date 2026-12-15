@@ -1,11 +1,17 @@
 import type { InputVideoTrack, VideoSampleSink as VideoSampleSinkClass } from 'mediabunny'
 
 export const MAX_VIDEO_INPUT_BYTES = 314_572_800 // 300 MB
-export const MAX_VIDEO_OUTPUT_BYTES = 26_214_400 // 25 MB
+export const MAX_VIDEO_OUTPUT_BYTES = 36_700_160 // 35 MB
 export const MAX_VIDEO_SHORT_SIDE_PX = 720
 
 const VIDEO_TARGET_BITRATE_BPS = 1_500_000
 const AUDIO_TARGET_BITRATE_BPS = 96_000
+const SECOND_PASS_TARGET_BYTES = 32_000_000
+const SECOND_PASS_MAX_SHORT_SIDE_PX = 480
+const SECOND_PASS_AUDIO_BITRATE_BPS = 64_000
+const SECOND_PASS_MIN_VIDEO_BITRATE_BPS = 400_000
+const SECOND_PASS_MAX_VIDEO_BITRATE_BPS = 950_000
+const SECOND_PASS_FALLBACK_VIDEO_BITRATE_BPS = 750_000
 const POSTER_MAX_LONG_SIDE_PX = 1280
 const POSTER_WEBP_QUALITY = 0.8
 
@@ -131,8 +137,21 @@ async function extractPosterFrame(
   }
 }
 
+function computeSecondPassVideoBitrate(durationSeconds: number): number {
+  if (!Number.isFinite(durationSeconds) || durationSeconds <= 0) {
+    return SECOND_PASS_FALLBACK_VIDEO_BITRATE_BPS
+  }
+  const targetTotalBps = (SECOND_PASS_TARGET_BYTES * 8) / durationSeconds
+  const targetVideoBps = Math.floor(targetTotalBps - SECOND_PASS_AUDIO_BITRATE_BPS)
+  return Math.min(
+    SECOND_PASS_MAX_VIDEO_BITRATE_BPS,
+    Math.max(SECOND_PASS_MIN_VIDEO_BITRATE_BPS, targetVideoBps),
+  )
+}
+
 /**
- * Compresses a property video to 720p H.264/AAC MP4 (<= 25 MB) and extracts a WebP poster frame.
+ * Compresses a property video to 720p H.264/AAC MP4 (<= 35 MB) with an automatic
+ * second pass at 480p/lower bitrate if needed, and extracts a WebP poster frame.
  */
 export async function compressPropertyVideo(
   file: File,
@@ -168,18 +187,11 @@ export async function compressPropertyVideo(
     source: new BlobSource(file),
   })
 
-  try {
-    const videoTrack = await input.getPrimaryVideoTrack()
-    if (!videoTrack) {
-      throw new Error('Não foi possível encontrar uma faixa de vídeo válida no arquivo.')
-    }
-
-    const [displayWidth, displayHeight] = await Promise.all([
-      videoTrack.getDisplayWidth(),
-      videoTrack.getDisplayHeight(),
-    ])
-    const targetDimensions = computeTargetDimensions(displayWidth, displayHeight)
-
+  const runPass = async (
+    dimensions: { width: number; height: number } | null,
+    videoBitrate: number,
+    audioBitrate: number,
+  ): Promise<ArrayBuffer> => {
     const target = new BufferTarget()
     const output = new Output({
       format: new Mp4OutputFormat({ fastStart: 'in-memory' }),
@@ -191,12 +203,12 @@ export async function compressPropertyVideo(
       output,
       video: {
         codec: 'avc',
-        bitrate: VIDEO_TARGET_BITRATE_BPS,
-        ...(targetDimensions ? { ...targetDimensions, fit: 'fill' as const } : {}),
+        bitrate: videoBitrate,
+        ...(dimensions ? { ...dimensions, fit: 'fill' as const } : {}),
       },
       audio: {
         codec: 'aac',
-        bitrate: AUDIO_TARGET_BITRATE_BPS,
+        bitrate: audioBitrate,
       },
     })
 
@@ -214,9 +226,44 @@ export async function compressPropertyVideo(
     if (!buffer || buffer.byteLength === 0) {
       throw new Error('A compressão do vídeo falhou ao gerar o arquivo MP4.')
     }
+    return buffer
+  }
+
+  try {
+    const videoTrack = await input.getPrimaryVideoTrack()
+    if (!videoTrack) {
+      throw new Error('Não foi possível encontrar uma faixa de vídeo válida no arquivo.')
+    }
+
+    const [displayWidth, displayHeight] = await Promise.all([
+      videoTrack.getDisplayWidth(),
+      videoTrack.getDisplayHeight(),
+    ])
+    const firstPassDimensions = computeTargetDimensions(displayWidth, displayHeight)
+
+    let buffer = await runPass(
+      firstPassDimensions,
+      VIDEO_TARGET_BITRATE_BPS,
+      AUDIO_TARGET_BITRATE_BPS,
+    )
 
     if (buffer.byteLength > MAX_VIDEO_OUTPUT_BYTES) {
-      throw new Error('O vídeo comprimido ainda excede o limite de 25 MB. Tente um vídeo mais curto.')
+      const duration = await videoTrack.computeDuration().catch(() => 0)
+      const secondPassDimensions = computeTargetDimensions(
+        displayWidth,
+        displayHeight,
+        SECOND_PASS_MAX_SHORT_SIDE_PX,
+      )
+      const secondPassBitrate = computeSecondPassVideoBitrate(duration)
+      buffer = await runPass(
+        secondPassDimensions,
+        secondPassBitrate,
+        SECOND_PASS_AUDIO_BITRATE_BPS,
+      )
+    }
+
+    if (buffer.byteLength > MAX_VIDEO_OUTPUT_BYTES) {
+      throw new Error('O vídeo comprimido ainda excede o limite de 35 MB. Tente um vídeo mais curto.')
     }
 
     const posterFile = await extractPosterFrame(VideoSampleSink, videoTrack, file.name)

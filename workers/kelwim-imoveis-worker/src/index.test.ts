@@ -1320,7 +1320,7 @@ describe('kelwim-imoveis worker', () => {
     )
   })
 
-  it('rejects POST /videos when unauthenticated, non-MP4 MIME, invalid magic bytes, or oversized (>25 MB)', async () => {
+  it('rejects POST /videos when unauthenticated, non-MP4 MIME, invalid magic bytes, or oversized (>35 MB)', async () => {
     const { env, put } = createMockEnv()
     const { token } = await loginAndGetToken(env)
 
@@ -1384,9 +1384,9 @@ describe('kelwim-imoveis worker', () => {
     )
     expect(spoofedRes.status).toBe(415)
 
-    // Exceeding 25 MB (26_214_400 bytes) -> 413
+    // Exceeding 35 MB (36_700_160 bytes) -> 413
     const oversizedFile = new File([new Uint8Array(20)], 'huge.mp4', { type: 'video/mp4' })
-    Object.defineProperty(oversizedFile, 'size', { value: 26_214_401 })
+    Object.defineProperty(oversizedFile, 'size', { value: 36_700_161 })
     const oversizedReq = new Request('https://worker.test/videos', {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}` },

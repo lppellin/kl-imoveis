@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowDown,
   ArrowUp,
@@ -14,8 +14,10 @@ import {
   Plus,
   Search,
   Trash2,
+  X,
 } from 'lucide-react'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
+import { useModalFocusTrap } from '../../hooks/useModalFocusTrap'
 import { isApiConfigured } from '../../lib/api'
 import {
   AdminSessionExpiredError,
@@ -38,7 +40,7 @@ interface AdminDashboardProps {
   onPropertiesUpdated?: (properties: Property[]) => void
 }
 
-type AdminSortColumn = 'code' | 'purpose' | 'location' | 'price' | 'status'
+type AdminSortColumn = 'code' | 'type' | 'location' | 'price' | 'status'
 type SortDirection = 'asc' | 'desc'
 type AdminStatusFilter = 'all' | 'visible' | 'hidden'
 
@@ -61,8 +63,8 @@ const MOBILE_SORT_OPTIONS: Array<{ value: string; label: string }> = [
   { value: 'price-desc', label: 'Ordenar: Maior valor' },
   { value: 'location-asc', label: 'Ordenar: Localização (A-Z)' },
   { value: 'location-desc', label: 'Ordenar: Localização (Z-A)' },
-  { value: 'purpose-asc', label: 'Ordenar: Finalidade (A-Z)' },
-  { value: 'purpose-desc', label: 'Ordenar: Finalidade (Z-A)' },
+  { value: 'type-asc', label: 'Ordenar: Tipo (A-Z)' },
+  { value: 'type-desc', label: 'Ordenar: Tipo (Z-A)' },
   { value: 'status-asc', label: 'Ordenar: Visíveis primeiro' },
   { value: 'status-desc', label: 'Ordenar: Ocultos primeiro' },
 ]
@@ -71,7 +73,7 @@ const ITEMS_PER_PAGE = 10
 
 const SORTABLE_COLUMNS: Array<{ key: AdminSortColumn; label: string }> = [
   { key: 'code', label: 'Imóvel' },
-  { key: 'purpose', label: 'Tipo / Finalidade' },
+  { key: 'type', label: 'Tipo' },
   { key: 'location', label: 'Localização' },
   { key: 'price', label: 'Valor' },
   { key: 'status', label: 'Status' },
@@ -86,9 +88,7 @@ const COLUMN_COMPARATORS: Record<
       numeric: true,
       sensitivity: 'base',
     }) || a.title.localeCompare(b.title, 'pt-BR'),
-  purpose: (a, b) =>
-    a.purpose.localeCompare(b.purpose, 'pt-BR') ||
-    a.type.localeCompare(b.type, 'pt-BR'),
+  type: (a, b) => a.type.localeCompare(b.type, 'pt-BR'),
   location: (a, b) =>
     a.city.localeCompare(b.city, 'pt-BR') ||
     a.neighborhood.localeCompare(b.neighborhood, 'pt-BR') ||
@@ -119,6 +119,8 @@ export function AdminDashboard({
   const [pendingDelete, setPendingDelete] = useState<Property | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [togglingId, setTogglingId] = useState<string | null>(null)
+  const deleteDialogRef = useRef<HTMLDivElement>(null)
+  useModalFocusTrap(Boolean(pendingDelete), deleteDialogRef)
 
   const apiActive = isApiConfigured()
 
@@ -246,7 +248,7 @@ export function AdminDashboard({
         )
         setFeedback({
           type: 'success',
-          message: `Imóvel ${updated.code} atualizado com sucesso.`,
+          message: `Imóvel ${updated.code} atualizado.`,
         })
       } else {
         const created = await createProperty(input)
@@ -254,7 +256,7 @@ export function AdminDashboard({
         setCurrentPage(1)
         setFeedback({
           type: 'success',
-          message: `Imóvel ${created.code} cadastrado com sucesso.`,
+          message: `Imóvel ${created.code} cadastrado.`,
         })
       }
       setModalState({ open: false })
@@ -304,7 +306,12 @@ export function AdminDashboard({
 
   const handleConfirmDelete = async () => {
     if (!pendingDelete) return
-    const deletedImages = [...pendingDelete.images]
+    const deletedMedia = [
+      ...pendingDelete.images,
+      ...(pendingDelete.videos ?? []).flatMap((v) =>
+        v.posterUrl ? [v.url, v.posterUrl] : [v.url],
+      ),
+    ]
     try {
       setDeleting(true)
       await deleteProperty(pendingDelete.id)
@@ -313,10 +320,10 @@ export function AdminDashboard({
       setPendingDelete(null)
       setFeedback({
         type: 'success',
-        message: `Imóvel ${deletedCode} excluído com sucesso.`,
+        message: `Imóvel ${deletedCode} excluído.`,
       })
-      if (deletedImages.length > 0) {
-        void Promise.resolve(deletePropertyImages(deletedImages)).catch(() => {})
+      if (deletedMedia.length > 0) {
+        void Promise.resolve(deletePropertyImages(deletedMedia)).catch(() => {})
       }
     } catch (err) {
       if (err instanceof AdminSessionExpiredError) {
@@ -388,14 +395,25 @@ export function AdminDashboard({
           </div>
         )}
 
-        {feedback && (
+        <div role="status" aria-live="polite">
+          {feedback && feedback.type === 'success' && (
+            <div className="animate-fade-up flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+              <span>{feedback.message}</span>
+              <button
+                type="button"
+                onClick={() => setFeedback(null)}
+                className="shrink-0 rounded px-2 py-1 text-xs font-medium underline"
+              >
+                Fechar
+              </button>
+            </div>
+          )}
+        </div>
+
+        {feedback && feedback.type === 'error' && (
           <div
-            role="status"
-            className={`animate-fade-up flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${
-              feedback.type === 'success'
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                : 'border-red-200 bg-red-50 text-red-700'
-            }`}
+            role="alert"
+            className="animate-fade-up flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
           >
             <span>{feedback.message}</span>
             <button
@@ -411,31 +429,55 @@ export function AdminDashboard({
         <div className="flex flex-col gap-3 rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative flex-1">
+              <label htmlFor="admin-search" className="sr-only">
+                Buscar imóveis
+              </label>
               <Search
-                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-neutral-400"
+                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-neutral-500"
                 aria-hidden="true"
               />
               <input
+                id="admin-search"
                 type="search"
                 value={searchTerm}
                 onChange={(e) => {
                   setSearchTerm(e.target.value)
                   setCurrentPage(1)
                 }}
-                placeholder="Buscar por código, título, bairro ou cidade..."
-                className="w-full rounded-lg border border-neutral-300 py-2.5 pr-3 pl-9 text-base text-neutral-900 outline-none transition focus:border-[#E95D13] focus:ring-2 focus:ring-[#E95D13]/20 sm:py-2 sm:text-sm"
+                placeholder="Buscar por código, título, bairro ou cidade…"
+                className="w-full rounded-lg border border-[#1E1E40]/50 py-2.5 pr-9 pl-9 text-base text-neutral-900 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E95D13] sm:py-2 sm:text-sm [&::-webkit-search-cancel-button]:appearance-none"
               />
+              {searchTerm && (
+                <button
+                  type="button"
+                  aria-label="Limpar busca"
+                  title="Limpar busca"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => {
+                    setSearchTerm('')
+                    setCurrentPage(1)
+                  }}
+                  className="absolute top-1/2 right-2 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-neutral-400 transition-colors hover:bg-[#F6F2EA] hover:text-neutral-700 focus-visible:outline-2 focus-visible:outline-[#E95D13]"
+                >
+                  <X
+                    strokeWidth={2}
+                    absoluteStrokeWidth
+                    className="h-3.5 w-3.5"
+                    aria-hidden="true"
+                  />
+                </button>
+              )}
             </div>
 
             <div className="flex items-center justify-between gap-4 sm:justify-end">
-              <span className="text-sm text-neutral-500">
+              <span className="text-sm text-neutral-600 tabular-nums">
                 {filteredProperties.length}{' '}
                 {filteredProperties.length === 1 ? 'imóvel' : 'imóveis'}
               </span>
               <button
                 type="button"
                 onClick={() => setModalState({ open: true, property: null })}
-                className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-[#E95D13] px-4 py-2 text-sm font-medium text-white transition-all duration-200 hover:bg-[#E95D13]/90 active:scale-[0.98]"
+                className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-[#E95D13] px-4 py-2 text-sm font-medium text-white transition-[background-color,transform] duration-150 ease-out hover:bg-[#E95D13]/90 enabled:active:scale-[0.96]"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 Novo imóvel
@@ -460,10 +502,10 @@ export function AdminDashboard({
                       setStatusFilter(option.value)
                       setCurrentPage(1)
                     }}
-                    className={`min-h-9 cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                    className={`min-h-9 cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
                       isSelected
                         ? 'bg-[#E95D13] text-white'
-                        : 'bg-[#F6F2EA] text-neutral-700 hover:bg-[#F6F2EA]'
+                        : 'bg-[#F6F2EA] text-neutral-700 hover:bg-[#1E1E40]/10'
                     }`}
                   >
                     {option.label}
@@ -477,7 +519,7 @@ export function AdminDashboard({
                 aria-label="Ordenar imóveis"
                 value={mobileSortValue}
                 onChange={(e) => handleMobileSortChange(e.target.value)}
-                className="min-h-10 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-base font-medium text-neutral-800 outline-none focus:border-[#E95D13] focus:ring-2 focus:ring-[#E95D13]/20"
+                className="min-h-10 w-full rounded-lg border border-[#1E1E40]/50 bg-white px-3 py-2 text-base font-medium text-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E95D13]"
               >
                 {MOBILE_SORT_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -499,14 +541,20 @@ export function AdminDashboard({
             className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]"
           >
             <div
+              ref={deleteDialogRef}
               role="alertdialog"
               aria-modal="true"
-              aria-label="Confirmação de exclusão"
-              className="animate-scale-in w-full max-w-md rounded-2xl border border-red-200 bg-white p-5 shadow-xl"
+              aria-labelledby="delete-dialog-title"
+              aria-describedby="delete-dialog-desc"
+              tabIndex={-1}
+              className="animate-scale-in w-full max-w-md rounded-2xl border border-red-200 bg-white p-5 shadow-xl focus:outline-none"
             >
-              <p className="text-sm font-medium text-red-900">
+              <p id="delete-dialog-title" className="text-sm font-semibold text-red-900">
                 Confirmar exclusão do imóvel {pendingDelete.code} (
                 {pendingDelete.title})?
+              </p>
+              <p id="delete-dialog-desc" className="mt-1.5 text-xs text-neutral-600">
+                Esta ação não pode ser desfeita e removerá permanentemente o imóvel e suas fotos.
               </p>
               <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                 <button
@@ -531,12 +579,34 @@ export function AdminDashboard({
         )}
 
         {loading ? (
-          <div className="rounded-xl border border-neutral-200 bg-white p-10 text-center text-sm text-neutral-500">
-            Carregando imóveis...
+          <div className="rounded-xl border border-neutral-200 bg-white p-10 text-center text-sm text-neutral-600">
+            Carregando imóveis…
           </div>
         ) : filteredProperties.length === 0 ? (
-          <div className="rounded-xl border border-neutral-200 bg-white p-10 text-center text-sm text-neutral-500">
-            Nenhum imóvel encontrado.
+          <div className="rounded-xl border border-neutral-200 bg-white p-10 text-center text-sm text-neutral-600">
+            <p className="font-medium text-neutral-800">Nenhum imóvel encontrado.</p>
+            {(searchTerm.trim() !== '' || statusFilter !== 'all') ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchTerm('')
+                  setStatusFilter('all')
+                  setCurrentPage(1)
+                }}
+                className="mt-3 inline-flex min-h-9 cursor-pointer items-center rounded-lg border border-neutral-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-neutral-700 transition-colors hover:bg-[#F6F2EA]"
+              >
+                Limpar filtros
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setModalState({ open: true, property: null })}
+                className="mt-3 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-[#E95D13] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#E95D13]/90"
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                Cadastrar primeiro imóvel
+              </button>
+            )}
           </div>
         ) : (
           <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
@@ -557,7 +627,7 @@ export function AdminDashboard({
                         <img
                           src={property.images[0]}
                           alt={property.title}
-                          className="h-16 w-20 shrink-0 rounded-lg bg-[#F6F2EA] object-cover"
+                          className="h-16 w-20 shrink-0 rounded-lg bg-[#F6F2EA] object-cover outline-1 -outline-offset-1 outline-black/10"
                         />
                       ) : (
                         <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-lg bg-[#F6F2EA] text-neutral-400">
@@ -584,13 +654,13 @@ export function AdminDashboard({
                           {property.title}
                         </p>
                         <p className="mt-0.5 text-xs text-neutral-600">
-                          {property.type} · {property.purpose}
+                          {property.type}
                         </p>
                         <p className="text-xs text-neutral-500">
                           {property.neighborhood} - {property.city}/
                           {property.state}
                         </p>
-                        <p className="mt-1.5 text-base font-semibold text-[#E95D13]">
+                        <p className="mt-1.5 text-base font-semibold text-[#E95D13] tabular-nums">
                           {formatPrice(property.price)}
                         </p>
                       </div>
@@ -698,7 +768,7 @@ export function AdminDashboard({
                               <img
                                 src={property.images[0]}
                                 alt={property.title}
-                                className="h-12 w-16 shrink-0 rounded-lg bg-[#F6F2EA] object-cover"
+                                className="h-12 w-16 shrink-0 rounded-lg bg-[#F6F2EA] object-cover outline-1 -outline-offset-1 outline-black/10"
                               />
                             ) : (
                               <div className="flex h-12 w-16 shrink-0 items-center justify-center rounded-lg bg-[#F6F2EA] text-neutral-400">
@@ -719,13 +789,13 @@ export function AdminDashboard({
                           </div>
                         </td>
                         <td className="px-4 py-3 text-neutral-700">
-                          {property.type} · {property.purpose}
+                          {property.type}
                         </td>
                         <td className="px-4 py-3 text-neutral-600">
                           {property.neighborhood} - {property.city}/
                           {property.state}
                         </td>
-                        <td className="px-4 py-3 font-medium text-neutral-900">
+                        <td className="px-4 py-3 font-medium text-neutral-900 tabular-nums">
                           {formatPrice(property.price)}
                         </td>
                         <td className="px-4 py-3">

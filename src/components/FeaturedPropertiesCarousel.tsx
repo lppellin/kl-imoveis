@@ -14,6 +14,7 @@ export interface FeaturedPropertiesCarouselProps {
   onSelectProperty: (property: Property) => void
   onToggleFavorite: (property: Property) => void
   onViewAll: () => void
+  onRetry?: () => void
 }
 
 export function FeaturedPropertiesCarousel({
@@ -24,6 +25,7 @@ export function FeaturedPropertiesCarousel({
   onSelectProperty,
   onToggleFavorite,
   onViewAll,
+  onRetry,
 }: FeaturedPropertiesCarouselProps) {
   const featured = properties
     .filter((property) => !property.isHidden)
@@ -104,13 +106,29 @@ export function FeaturedPropertiesCarousel({
           role="alert"
           className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-sm text-red-700"
         >
-          {loadError}
+          <p>{loadError}</p>
+          {onRetry && (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="cta-primary mt-4 cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E95D13]"
+            >
+              Tentar novamente
+            </button>
+          )}
         </div>
       ) : featured.length === 0 ? (
         <div className="rounded-2xl border border-[#1E1E40]/10 bg-white p-10 text-center shadow-sm">
           <p className="text-base text-[#1E1E40]/75">
             Nenhum imóvel disponível no momento.
           </p>
+          <button
+            type="button"
+            onClick={onViewAll}
+            className="cta-outline mt-4 cursor-pointer rounded-xl border border-[#E95D13]/25 bg-white px-5 py-2.5 text-sm font-semibold text-[#E95D13] shadow-xs hover:border-[#E95D13] hover:bg-[#E95D13] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E95D13]"
+          >
+            Ver catálogo completo
+          </button>
         </div>
       ) : (
         <Reveal y={20} delay={0.08} className="relative">

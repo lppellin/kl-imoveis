@@ -99,7 +99,7 @@ describe('FeaturedPropertiesCarousel', () => {
         onViewAll={vi.fn()}
       />,
     )
-    expect(screen.getByText('Carregando imóveis...')).toBeInTheDocument()
+    expect(screen.getByText('Carregando imóveis…')).toBeInTheDocument()
 
     rerender(
       <FeaturedPropertiesCarousel

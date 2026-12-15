@@ -4,8 +4,7 @@ import { SearchAdvancedPanel } from './SearchAdvancedPanel'
 import { SearchFilterBar } from './SearchFilterBar'
 
 const mockOptions = {
-  purposeCounts: { Venda: 4, Aluguel: 2 },
-  typeCounts: { Casa: 2, Apartamento: 2, Cobertura: 1, Terreno: 1 },
+  typeCounts: { Casa: 2, Apartamento: 2, Terreno: 1 },
   cities: ['Balneário Camboriú', 'Itapema'],
   neighborhoods: ['Barra Sul', 'Centro'],
   furnishedStatuses: ['Mobiliado', 'Sem mobília'],
@@ -19,14 +18,12 @@ describe('SearchFilterBar', () => {
 
     render(
       <SearchFilterBar
-        criteria={{ purpose: 'Venda', types: ['Casa'] }}
+        criteria={{ types: ['Casa'] }}
         options={mockOptions}
-        compact={false}
         showAdvanced={false}
         activeAdvancedCount={2}
         onChangeCriteria={onChangeCriteria}
         onToggleAdvanced={onToggleAdvanced}
-        onEditStep={vi.fn()}
         onSubmit={onSubmit}
       />,
     )
@@ -56,6 +53,11 @@ describe('SearchFilterBar', () => {
     })
 
     fireEvent.change(screen.getByLabelText('Preço máximo'), {
+      target: { value: '50' },
+    })
+    expect(onChangeCriteria).toHaveBeenCalledWith({ maxPrice: 50000 })
+
+    fireEvent.change(screen.getByLabelText('Preço máximo'), {
       target: { value: '1000000' },
     })
     expect(onChangeCriteria).toHaveBeenCalledWith({ maxPrice: 1000000 })
@@ -71,187 +73,108 @@ describe('SearchFilterBar', () => {
     expect(onSubmit).toHaveBeenCalledTimes(1)
   })
 
-  it('supports compact purpose tabs including Todos, step edit chips, and price presets', () => {
+  it('supports multi-select Tipo dropdown defaulting to Todos os tipos and price suggestion comboboxes', () => {
     const onChangeCriteria = vi.fn()
-    const onSelectCompactPurpose = vi.fn()
-    const onEditStep = vi.fn()
 
     const { rerender } = render(
       <SearchFilterBar
-        criteria={{ purpose: 'Venda', types: ['Casa', 'Terreno'] }}
+        criteria={{}}
         options={mockOptions}
-        compact={false}
         showAdvanced={false}
         activeAdvancedCount={0}
         onChangeCriteria={onChangeCriteria}
-        onSelectCompactPurpose={onSelectCompactPurpose}
         onToggleAdvanced={vi.fn()}
-        onEditStep={onEditStep}
         onSubmit={vi.fn()}
       />,
     )
 
-    expect(screen.getByText(/Passo 3 de 3/i)).toBeInTheDocument()
+    const typeTrigger = screen.getByRole('button', { name: /^Tipo:/i })
+    expect(typeTrigger).toHaveTextContent('Todos os tipos')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Comprar' }))
-    expect(onEditStep).toHaveBeenCalledWith(1)
-
-    fireEvent.click(screen.getByRole('button', { name: 'Casas, Terrenos' }))
-    expect(onEditStep).toHaveBeenCalledWith(2)
-
-    fireEvent.click(screen.getByRole('button', { name: 'Voltar' }))
-    expect(onEditStep).toHaveBeenCalledWith(2)
-
-    const presetsBar = screen.getByTestId('price-presets-bar')
-    const priceGroup = screen.getByTestId('price-range-group')
-    expect(
-      within(priceGroup).queryByRole('button', { name: 'Até R$ 1 mi' }),
-    ).not.toBeInTheDocument()
-
-    const presetOneMillion = within(presetsBar).getByRole('button', {
-      name: 'Até R$ 1 mi',
-    })
-    expect(presetOneMillion).toHaveAttribute('aria-pressed', 'false')
-    fireEvent.click(presetOneMillion)
+    fireEvent.click(typeTrigger)
+    const typeListbox = screen.getByRole('listbox', { name: 'Tipo' })
+    expect(typeListbox).toHaveAttribute('aria-multiselectable', 'true')
+    fireEvent.click(within(typeListbox).getByRole('option', { name: 'Casa' }))
     expect(onChangeCriteria).toHaveBeenCalledWith({
-      minPrice: undefined,
-      maxPrice: 1000000,
+      types: ['Casa'],
     })
 
-    rerender(
-      <SearchFilterBar
-        criteria={{ purpose: 'Venda', types: ['Casa'], maxPrice: 1000000 }}
-        options={mockOptions}
-        compact={true}
-        showAdvanced={false}
-        activeAdvancedCount={0}
-        onChangeCriteria={onChangeCriteria}
-        onSelectCompactPurpose={onSelectCompactPurpose}
-        onToggleAdvanced={vi.fn()}
-        onEditStep={onEditStep}
-        onSubmit={vi.fn()}
-      />,
-    )
-
-    expect(
-      screen.queryByText(/Passo 3 de 3/i),
-    ).not.toBeInTheDocument()
-    const compactPresetsBar = screen.getByTestId('price-presets-bar')
-    expect(
-      within(compactPresetsBar).getByRole('button', {
-        name: 'Até R$ 1 mi',
-      }),
-    ).toHaveAttribute('aria-pressed', 'true')
-    expect(
-      within(compactPresetsBar).getByRole('button', {
-        name: 'Até R$ 350 mil',
-      }),
-    ).toHaveAttribute('aria-pressed', 'false')
-    expect(
-      within(compactPresetsBar).getByRole('button', {
-        name: 'Até R$ 600 mil',
-      }),
-    ).toHaveAttribute('aria-pressed', 'false')
-    expect(
-      within(compactPresetsBar).getByRole('button', {
-        name: 'Até R$ 2 mi',
-      }),
-    ).toHaveAttribute('aria-pressed', 'false')
-
-    expect(screen.getByRole('tab', { name: 'Todos' })).toHaveAttribute(
-      'aria-selected',
-      'false',
-    )
-
-    fireEvent.click(screen.getByRole('tab', { name: 'Alugar' }))
-    expect(onSelectCompactPurpose).toHaveBeenCalledWith('Aluguel')
-
-    fireEvent.click(screen.getByRole('tab', { name: 'Todos' }))
-    expect(onSelectCompactPurpose).toHaveBeenCalledWith('')
-
-    rerender(
-      <SearchFilterBar
-        criteria={{ purpose: '', types: [] }}
-        options={mockOptions}
-        compact={true}
-        showAdvanced={false}
-        activeAdvancedCount={0}
-        onChangeCriteria={onChangeCriteria}
-        onSelectCompactPurpose={onSelectCompactPurpose}
-        onToggleAdvanced={vi.fn()}
-        onEditStep={onEditStep}
-        onSubmit={vi.fn()}
-      />,
-    )
-
-    expect(screen.getByRole('tab', { name: 'Todos' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    )
     expect(screen.queryByTestId('price-presets-bar')).not.toBeInTheDocument()
 
+    // Opening Preço máximo shows quick-pick suggestions
+    fireEvent.focus(screen.getByLabelText('Preço máximo'))
+    const maxListbox = screen.getByRole('listbox', {
+      name: 'Sugestões de Preço máximo',
+    })
+    fireEvent.click(within(maxListbox).getByRole('option', { name: 'R$ 1 mi' }))
+    expect(onChangeCriteria).toHaveBeenCalledWith({ maxPrice: 1000000 })
+
+    // Opening Preço mínimo shows quick-pick suggestions
+    fireEvent.focus(screen.getByLabelText('Preço mínimo'))
+    const minListbox = screen.getByRole('listbox', {
+      name: 'Sugestões de Preço mínimo',
+    })
+    fireEvent.click(within(minListbox).getByRole('option', { name: 'R$ 400 mil' }))
+    expect(onChangeCriteria).toHaveBeenCalledWith({ minPrice: 400000 })
+
     rerender(
       <SearchFilterBar
-        criteria={{ purpose: 'Aluguel', maxPrice: 2200 }}
+        criteria={{
+          types: ['Casa', 'Terreno'],
+          minPrice: 500000,
+          maxPrice: 1000000,
+        }}
         options={mockOptions}
-        compact={true}
         showAdvanced={false}
         activeAdvancedCount={0}
         onChangeCriteria={onChangeCriteria}
-        onSelectCompactPurpose={onSelectCompactPurpose}
         onToggleAdvanced={vi.fn()}
-        onEditStep={onEditStep}
         onSubmit={vi.fn()}
       />,
     )
 
-    const rentPresetsBar = screen.getByTestId('price-presets-bar')
-    expect(
-      within(rentPresetsBar).getByRole('button', { name: 'Até R$ 1.500' }),
-    ).toHaveAttribute('aria-pressed', 'false')
-    expect(
-      within(rentPresetsBar).getByRole('button', { name: 'Até R$ 2.200' }),
-    ).toHaveAttribute('aria-pressed', 'true')
-    expect(
-      within(rentPresetsBar).getByRole('button', { name: 'Até R$ 3.500' }),
-    ).toHaveAttribute('aria-pressed', 'false')
-    expect(
-      within(rentPresetsBar).getByRole('button', { name: 'Até R$ 5.000' }),
-    ).toHaveAttribute('aria-pressed', 'false')
-  })
-
-  it('navigates Voltar to step 1 when no purpose is selected in step 3', () => {
-    const onEditStep = vi.fn()
-    render(
-      <SearchFilterBar
-        criteria={{ purpose: '', types: [] }}
-        options={mockOptions}
-        compact={false}
-        showAdvanced={false}
-        activeAdvancedCount={0}
-        onChangeCriteria={vi.fn()}
-        onToggleAdvanced={vi.fn()}
-        onEditStep={onEditStep}
-        onSubmit={vi.fn()}
-      />,
+    expect(screen.getByRole('button', { name: /^Tipo:/i })).toHaveTextContent(
+      'Casa +1',
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Voltar' }))
-    expect(onEditStep).toHaveBeenCalledWith(1)
+    // Preço máximo filters out presets smaller than minPrice (500000) and marks active preset
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Limpar Preço mínimo' }),
+    )
+    expect(onChangeCriteria).toHaveBeenCalledWith({ minPrice: undefined })
+
+    fireEvent.focus(screen.getByLabelText('Preço máximo'))
+    const filteredMaxListbox = screen.getByRole('listbox', {
+      name: 'Sugestões de Preço máximo',
+    })
+    expect(
+      within(filteredMaxListbox).queryByRole('option', { name: 'R$ 350 mil' }),
+    ).not.toBeInTheDocument()
+    expect(
+      within(filteredMaxListbox).getByRole('option', { name: 'R$ 1 mi' }),
+    ).toHaveAttribute('aria-selected', 'true')
+
+    // Quartos selector in Row 2
+    fireEvent.click(screen.getByRole('button', { name: /^Quartos:/i }))
+    fireEvent.click(
+      within(screen.getByRole('listbox', { name: 'Quartos' })).getByRole(
+        'option',
+        { name: '2 quartos' },
+      ),
+    )
+    expect(onChangeCriteria).toHaveBeenCalledWith({ minBedrooms: 2 })
   })
 
   it('closes location dropdowns on Escape, outside click, or switching to another dropdown', () => {
     render(
       <div>
         <SearchFilterBar
-          criteria={{ purpose: 'Venda', types: ['Casa'] }}
+          criteria={{ types: ['Casa'] }}
           options={mockOptions}
-          compact={true}
           showAdvanced={false}
           activeAdvancedCount={0}
           onChangeCriteria={vi.fn()}
           onToggleAdvanced={vi.fn()}
-          onEditStep={vi.fn()}
           onSubmit={vi.fn()}
         />
         <button type="button">Outside</button>
@@ -288,17 +211,14 @@ describe('SearchFilterBar', () => {
     const { rerender } = render(
       <SearchFilterBar
         criteria={{
-          purpose: 'Venda',
           cities: ['Balneário Camboriú'],
           neighborhoods: ['Centro'],
         }}
         options={mockOptions}
-        compact={true}
         showAdvanced={false}
         activeAdvancedCount={0}
         onChangeCriteria={onChangeCriteria}
         onToggleAdvanced={vi.fn()}
-        onEditStep={vi.fn()}
         onSubmit={vi.fn()}
       />,
     )
@@ -315,17 +235,14 @@ describe('SearchFilterBar', () => {
     rerender(
       <SearchFilterBar
         criteria={{
-          purpose: 'Venda',
           cities: ['Balneário Camboriú', 'Itapema'],
           neighborhoods: ['Centro'],
         }}
         options={mockOptions}
-        compact={true}
         showAdvanced={false}
         activeAdvancedCount={0}
         onChangeCriteria={onChangeCriteria}
         onToggleAdvanced={vi.fn()}
-        onEditStep={vi.fn()}
         onSubmit={vi.fn()}
       />,
     )
@@ -346,79 +263,67 @@ describe('SearchFilterBar', () => {
     expect(onChangeCriteria).toHaveBeenLastCalledWith({ neighborhoods: [] })
   })
 
-  it('renders Limpar filtros in the top bar right slot, live previewCount on CTA, and dedicated price presets strip below the form', () => {
+  it('renders Limpar filtros inside the actions group without a top bar and live previewCount on CTA', () => {
     const onClearFilters = vi.fn()
     const { rerender } = render(
       <SearchFilterBar
         criteria={{}}
         options={mockOptions}
-        compact={true}
         showAdvanced={false}
         activeAdvancedCount={0}
         previewCount={7}
         onChangeCriteria={vi.fn()}
         onClearFilters={onClearFilters}
         onToggleAdvanced={vi.fn()}
-        onEditStep={vi.fn()}
         onSubmit={vi.fn()}
       />,
     )
 
-    const topBar = screen.getByTestId('filter-top-bar')
+    expect(
+      screen.queryByTestId('filter-top-bar'),
+    ).not.toBeInTheDocument()
     expect(
       screen.queryByRole('button', { name: 'Limpar filtros' }),
     ).not.toBeInTheDocument()
 
     const actionsGroup = screen.getByTestId('filter-actions-group')
-    expect(actionsGroup.closest('form')).toHaveClass('items-end')
     expect(
       within(actionsGroup).getByRole('button', { name: /Buscar imóveis/i }),
     ).toHaveTextContent('7')
 
     rerender(
       <SearchFilterBar
-        criteria={{ purpose: 'Venda', cities: ['Itapema'] }}
+        criteria={{ cities: ['Itapema'] }}
         options={mockOptions}
-        compact={true}
         showAdvanced={false}
         activeAdvancedCount={0}
         previewCount={2}
         onChangeCriteria={vi.fn()}
         onClearFilters={onClearFilters}
         onToggleAdvanced={vi.fn()}
-        onEditStep={vi.fn()}
         onSubmit={vi.fn()}
       />,
     )
 
-    expect(
-      within(screen.getByTestId('filter-actions-group')).queryByRole(
-        'button',
-        { name: 'Limpar filtros' },
-      ),
-    ).not.toBeInTheDocument()
-
-    const clearButton = within(topBar).getByRole('button', {
-      name: 'Limpar filtros',
-    })
+    expect(screen.queryByTestId('filter-top-bar')).not.toBeInTheDocument()
+    const clearButton = within(screen.getByTestId('filter-actions-group')).getByRole(
+      'button',
+      { name: 'Limpar filtros' },
+    )
     fireEvent.click(clearButton)
     expect(onClearFilters).toHaveBeenCalledTimes(1)
-
-    const presetsBar = screen.getByTestId('price-presets-bar')
-    expect(within(topBar).queryByTestId('price-presets-bar')).not.toBeInTheDocument()
-    expect(presetsBar).toHaveTextContent('Atalhos de valor:')
   })
 })
 
 describe('SearchAdvancedPanel', () => {
-  it('allows selecting bedrooms, parking spaces, area, furnished status, code, and clearing/applying', () => {
+  it('allows selecting suites, parking spaces, area, furnished status, code, and clearing/applying', () => {
     const onChangeCriteria = vi.fn()
     const onClearAdvanced = vi.fn()
     const onApply = vi.fn()
 
     const { rerender } = render(
       <SearchAdvancedPanel
-        criteria={{ purpose: 'Venda', types: ['Casa'] }}
+        criteria={{ types: ['Casa'] }}
         furnishedStatuses={mockOptions.furnishedStatuses}
         previewCount={3}
         onChangeCriteria={onChangeCriteria}
@@ -428,14 +333,9 @@ describe('SearchAdvancedPanel', () => {
     )
 
     expect(screen.getByText('3 imóveis encontrados')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Casa' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
-    expect(screen.getByRole('button', { name: '3+ quartos' })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    )
+    expect(
+      screen.getByRole('button', { name: 'Limpar mais filtros' }),
+    ).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Mobiliado' })).toHaveAttribute(
       'aria-pressed',
       'false',
@@ -444,20 +344,6 @@ describe('SearchAdvancedPanel', () => {
       'aria-pressed',
       'true',
     )
-
-    fireEvent.click(screen.getByRole('button', { name: 'Cobertura' }))
-    expect(onChangeCriteria).toHaveBeenCalledWith({
-      types: ['Casa', 'Cobertura'],
-    })
-
-    fireEvent.click(screen.getByRole('button', { name: 'Casa' }))
-    expect(onChangeCriteria).toHaveBeenCalledWith({ types: [] })
-
-    fireEvent.click(screen.getByRole('button', { name: 'Todos' }))
-    expect(onChangeCriteria).toHaveBeenCalledWith({ types: [] })
-
-    fireEvent.click(screen.getByRole('button', { name: '3+ quartos' }))
-    expect(onChangeCriteria).toHaveBeenCalledWith({ minBedrooms: 3 })
 
     fireEvent.click(screen.getByRole('button', { name: '2+ vagas' }))
     expect(onChangeCriteria).toHaveBeenCalledWith({ minParkingSpaces: 2 })
@@ -475,9 +361,8 @@ describe('SearchAdvancedPanel', () => {
     rerender(
       <SearchAdvancedPanel
         criteria={{
-          purpose: 'Venda',
-          types: ['Cobertura'],
-          minBedrooms: 3,
+          types: ['Terreno'],
+          minParkingSpaces: 2,
           furnishedStatus: 'Mobiliado',
         }}
         furnishedStatuses={mockOptions.furnishedStatuses}
@@ -488,15 +373,10 @@ describe('SearchAdvancedPanel', () => {
       />,
     )
 
-    expect(screen.getByRole('button', { name: 'Cobertura' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
-    expect(screen.getByRole('button', { name: 'Casa' })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    )
-    expect(screen.getByRole('button', { name: '3+ quartos' })).toHaveAttribute(
+    expect(
+      screen.getByRole('button', { name: 'Limpar mais filtros' }),
+    ).not.toBeDisabled()
+    expect(screen.getByRole('button', { name: '2+ vagas' })).toHaveAttribute(
       'aria-pressed',
       'true',
     )

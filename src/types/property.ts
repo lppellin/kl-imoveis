@@ -1,6 +1,6 @@
-export type PropertyPurpose = 'Venda' | 'Aluguel'
+export type PropertyPurpose = 'Venda'
 
-export type PropertyType = 'Casa' | 'Apartamento' | 'Cobertura' | 'Terreno'
+export type PropertyType = 'Casa' | 'Apartamento' | 'Terreno'
 
 export type PropertySortOption =
   | 'recent'
@@ -8,6 +8,11 @@ export type PropertySortOption =
   | 'price-desc'
   | 'area-desc'
   | 'area-asc'
+
+export interface PropertyVideo {
+  url: string
+  posterUrl?: string
+}
 
 export interface Property {
   id: string
@@ -30,6 +35,7 @@ export interface Property {
   iptu?: number
   price: number
   images: string[]
+  videos?: PropertyVideo[]
   description?: string
   latitude?: number
   longitude?: number
@@ -37,7 +43,6 @@ export interface Property {
 }
 
 export interface SearchCriteria {
-  purpose?: PropertyPurpose | ''
   types?: PropertyType[]
   cities?: string[]
   neighborhoods?: string[]

@@ -2,14 +2,10 @@
 
 :root {
   --color-primary: #E95D13;
-  --color-primary-hover: #E95D13;
-  --color-accent-light: #E95D13;
   --color-bg: #F6F2EA;
-  --color-surface-soft: #F6F2EA;
   --color-ink: #1E1E40;
   --color-dark: #131741;
   --color-footer: #FEFEFD;
-  --color-rent: #1E1E40;
 }
 
 @layer base {
@@ -29,16 +25,17 @@
     color: var(--color-ink);
     margin: 0;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 }
 
 .font-display {
-  font-family: 'Area Neu', 'General Sans', system-ui, sans-serif;
+  font-family: 'General Sans', system-ui, sans-serif;
   letter-spacing: -0.02em;
 }
 
 .font-tagline {
-  font-family: 'Nineteenth', 'General Sans', system-ui, sans-serif;
+  font-family: 'General Sans', system-ui, sans-serif;
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
@@ -86,14 +83,12 @@
 
 .animate-slide-down {
   transform-origin: top center;
-  animation: slideDownOverlay 340ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform, opacity, clip-path;
+  animation: slideDownOverlay 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .animate-slide-up {
   transform-origin: top center;
-  animation: slideUpOverlay 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  will-change: transform, opacity, clip-path;
+  animation: slideUpOverlay 340ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes fadeIn {
@@ -128,15 +123,53 @@
 }
 
 .animate-fade-in {
-  animation: fadeIn 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fadeIn 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-fade-up {
-  animation: fadeUp 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fadeUp 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-scale-in {
-  animation: scaleIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: scaleIn 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@layer components {
+  .cta-primary {
+    background-color: #e95d13;
+    color: #ffffff;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 150ms ease-out;
+  }
+
+  @media (hover: hover) {
+    .cta-primary:hover {
+      transform: scale(1.03);
+    }
+  }
+
+  .cta-primary:not(:disabled):active {
+    transform: scale(0.96);
+  }
+
+  .cta-outline {
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform 150ms ease-out,
+      background-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (hover: hover) {
+    .cta-outline:hover {
+      transform: scale(1.03);
+    }
+  }
+
+  .cta-outline:not(:disabled):active {
+    transform: scale(0.96);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -146,5 +179,20 @@
   .animate-fade-up,
   .animate-scale-in {
     animation: none;
+  }
+
+  .cta-primary,
+  .cta-outline {
+    transition:
+      background-color 180ms ease-out,
+      border-color 180ms ease-out,
+      color 180ms ease-out;
+  }
+
+  .cta-primary:hover,
+  .cta-primary:active,
+  .cta-outline:hover,
+  .cta-outline:active {
+    transform: none;
   }
 }

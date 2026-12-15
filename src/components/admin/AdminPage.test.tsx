@@ -79,7 +79,7 @@ describe('AdminPage', () => {
       target: { value: 'KL-900' },
     })
     fireEvent.change(screen.getByLabelText(/^Título/i), {
-      target: { value: 'Cobertura Nova' },
+      target: { value: 'Apartamento Novo' },
     })
     fireEvent.change(screen.getByLabelText(/Bairro/i), {
       target: { value: 'Centro' },
@@ -96,18 +96,18 @@ describe('AdminPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Salvar imóvel' }))
 
     expect(await screen.findByText('KL-900')).toBeInTheDocument()
-    expect(screen.getByText('Cobertura Nova')).toBeInTheDocument()
+    expect(screen.getByText('Apartamento Novo')).toBeInTheDocument()
     expect(onPropertiesUpdated).toHaveBeenCalled()
 
     // Edit KL-900 (first row because created properties are prepended)
     const editButtons = screen.getAllByRole('button', { name: /Editar KL-900/i })
     fireEvent.click(editButtons[0])
     fireEvent.change(screen.getByLabelText(/^Título/i), {
-      target: { value: 'Cobertura Atualizada' },
+      target: { value: 'Apartamento Atualizado' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Salvar imóvel' }))
 
-    expect(await screen.findByText('Cobertura Atualizada')).toBeInTheDocument()
+    expect(await screen.findByText('Apartamento Atualizado')).toBeInTheDocument()
 
     // Delete with confirmation
     fireEvent.click(screen.getByRole('button', { name: /Excluir KL-900/i }))
@@ -197,7 +197,60 @@ describe('AdminPage', () => {
     deleteImagesSpy.mockRestore()
   })
 
-  it('sorts properties by finalidade, localização (cidade -> bairro), and valor with 3-state cycle and search compatibility', async () => {
+  it('calls deletePropertyImages with image, video, and poster URLs when deleting a property with videos', async () => {
+    await createProperty({
+      code: 'KL-950',
+      title: 'Casa com Vídeo',
+      type: 'Casa',
+      purpose: 'Venda',
+      neighborhood: 'Centro',
+      city: 'Itajaí',
+      state: 'SC',
+      areaM2: 200,
+      bedrooms: 3,
+      bathrooms: 2,
+      parkingSpaces: 2,
+      price: 950000,
+      images: ['https://media.kelwimimoveis.com/img1.webp'],
+      videos: [
+        {
+          url: 'https://media.kelwimimoveis.com/tour1.mp4',
+          posterUrl: 'https://media.kelwimimoveis.com/tour1-poster.webp',
+        },
+        {
+          url: 'https://media.kelwimimoveis.com/tour2.mp4',
+        },
+      ],
+    })
+
+    const deleteImagesSpy = vi
+      .spyOn(imageUploadService, 'deletePropertyImages')
+      .mockResolvedValue(undefined)
+
+    render(<AdminPage onNavigateHome={vi.fn()} />)
+    authenticateThroughLogin()
+    await screen.findByText('KL-950')
+
+    fireEvent.click(screen.getByRole('button', { name: /Excluir KL-950/i }))
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Excluir definitivamente' }),
+    )
+
+    await waitFor(() =>
+      expect(screen.queryByText('KL-950')).not.toBeInTheDocument(),
+    )
+    expect(deleteImagesSpy).toHaveBeenCalledTimes(1)
+    expect(deleteImagesSpy).toHaveBeenCalledWith([
+      'https://media.kelwimimoveis.com/img1.webp',
+      'https://media.kelwimimoveis.com/tour1.mp4',
+      'https://media.kelwimimoveis.com/tour1-poster.webp',
+      'https://media.kelwimimoveis.com/tour2.mp4',
+    ])
+
+    deleteImagesSpy.mockRestore()
+  })
+
+  it('sorts properties by tipo, localização (cidade -> bairro), and valor with 3-state cycle and search compatibility', async () => {
     render(<AdminPage onNavigateHome={vi.fn()} />)
     authenticateThroughLogin()
     await screen.findByText('KL-101')
@@ -222,20 +275,20 @@ describe('AdminPage', () => {
     ]
     expect(getRowCodes()).toEqual(defaultCodes)
 
-    const purposeHeader = screen.getByRole('columnheader', {
-      name: /Tipo \/ Finalidade/i,
+    const typeHeader = screen.getByRole('columnheader', {
+      name: /^Tipo$/i,
     })
     const locationHeader = screen.getByRole('columnheader', {
       name: /Localização/i,
     })
     const priceHeader = screen.getByRole('columnheader', { name: /Valor/i })
 
-    expect(purposeHeader).toHaveAttribute('aria-sort', 'none')
+    expect(typeHeader).toHaveAttribute('aria-sort', 'none')
     expect(locationHeader).toHaveAttribute('aria-sort', 'none')
     expect(priceHeader).toHaveAttribute('aria-sort', 'none')
 
-    const purposeButton = screen.getByRole('button', {
-      name: /Ordenar por Tipo \/ Finalidade/i,
+    const typeButton = screen.getByRole('button', {
+      name: /Ordenar por Tipo/i,
     })
     const locationButton = screen.getByRole('button', {
       name: /Ordenar por Localização/i,
@@ -244,39 +297,39 @@ describe('AdminPage', () => {
       name: /Ordenar por Valor/i,
     })
 
-    // 1. Sort by Tipo / Finalidade (purpose asc -> desc -> default)
-    fireEvent.click(purposeButton)
-    expect(purposeHeader).toHaveAttribute('aria-sort', 'ascending')
+    // 1. Sort by Tipo (asc -> desc -> default)
+    fireEvent.click(typeButton)
+    expect(typeHeader).toHaveAttribute('aria-sort', 'ascending')
     expect(getRowCodes()).toEqual([
-      'KL-104',
-      'KL-107',
-      'KL-110',
       'KL-102',
+      'KL-104',
+      'KL-105',
+      'KL-107',
       'KL-101',
       'KL-103',
       'KL-106',
       'KL-108',
-      'KL-105',
+      'KL-110',
       'KL-109',
     ])
 
-    fireEvent.click(purposeButton)
-    expect(purposeHeader).toHaveAttribute('aria-sort', 'descending')
+    fireEvent.click(typeButton)
+    expect(typeHeader).toHaveAttribute('aria-sort', 'descending')
     expect(getRowCodes()).toEqual([
       'KL-109',
-      'KL-105',
       'KL-101',
       'KL-103',
       'KL-106',
       'KL-108',
-      'KL-102',
       'KL-110',
+      'KL-102',
       'KL-104',
+      'KL-105',
       'KL-107',
     ])
 
-    fireEvent.click(purposeButton)
-    expect(purposeHeader).toHaveAttribute('aria-sort', 'none')
+    fireEvent.click(typeButton)
+    expect(typeHeader).toHaveAttribute('aria-sort', 'none')
     expect(getRowCodes()).toEqual(defaultCodes)
 
     // 2. Sort by Localização (city -> neighborhood)
@@ -315,13 +368,13 @@ describe('AdminPage', () => {
     expect(locationHeader).toHaveAttribute('aria-sort', 'none')
     expect(priceHeader).toHaveAttribute('aria-sort', 'ascending')
     expect(getRowCodes()).toEqual([
-      'KL-110',
-      'KL-107',
-      'KL-104',
       'KL-101',
       'KL-109',
       'KL-106',
+      'KL-110',
+      'KL-107',
       'KL-102',
+      'KL-104',
       'KL-108',
       'KL-103',
       'KL-105',
@@ -334,12 +387,12 @@ describe('AdminPage', () => {
       'KL-103',
       'KL-108',
       'KL-102',
-      'KL-106',
-      'KL-109',
-      'KL-101',
       'KL-104',
       'KL-107',
+      'KL-106',
       'KL-110',
+      'KL-109',
+      'KL-101',
     ])
 
     // 4. Combines active sort with search filter
@@ -351,8 +404,8 @@ describe('AdminPage', () => {
       'KL-105',
       'KL-108',
       'KL-102',
-      'KL-109',
       'KL-104',
+      'KL-109',
     ])
   })
 
@@ -538,12 +591,16 @@ describe('AdminPage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Excluir KL-101/i }))
     expect(
-      screen.getByRole('alertdialog', { name: 'Confirmação de exclusão' }),
+      screen.getByRole('alertdialog', {
+        name: /Confirmar exclusão do imóvel KL-101/i,
+      }),
     ).toBeInTheDocument()
 
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(
-      screen.queryByRole('alertdialog', { name: 'Confirmação de exclusão' }),
+      screen.queryByRole('alertdialog', {
+        name: /Confirmar exclusão do imóvel KL-101/i,
+      }),
     ).not.toBeInTheDocument()
   })
 

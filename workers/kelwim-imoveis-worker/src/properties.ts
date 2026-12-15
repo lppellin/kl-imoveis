@@ -1,5 +1,5 @@
-export type PropertyType = 'Casa' | 'Apartamento' | 'Cobertura' | 'Terreno'
-export type PropertyPurpose = 'Venda' | 'Aluguel'
+export type PropertyType = 'Casa' | 'Apartamento' | 'Terreno'
+export type PropertyPurpose = 'Venda'
 
 export interface D1RunResult {
   success?: boolean
@@ -17,6 +17,11 @@ export interface D1PreparedStatementLike {
 
 export interface D1DatabaseLike {
   prepare(query: string): D1PreparedStatementLike
+}
+
+export interface PropertyVideo {
+  url: string
+  posterUrl?: string
 }
 
 export interface PropertyRow {
@@ -40,6 +45,7 @@ export interface PropertyRow {
   iptu: number | null
   price: number
   images: string
+  videos?: string | null
   description: string | null
   latitude: number | null
   longitude: number | null
@@ -68,6 +74,7 @@ export interface PropertyPayload {
   iptu?: number
   price: number
   images: string[]
+  videos: PropertyVideo[]
   description?: string
   latitude?: number
   longitude?: number
@@ -78,12 +85,13 @@ export interface PropertyResponse extends PropertyPayload {
   id: string
 }
 
-const VALID_TYPES = new Set<PropertyType>(['Casa', 'Apartamento', 'Cobertura', 'Terreno'])
-const VALID_PURPOSES = new Set<PropertyPurpose>(['Venda', 'Aluguel'])
+const VALID_TYPES = new Set<PropertyType>(['Casa', 'Apartamento', 'Terreno'])
+const VALID_PURPOSES = new Set<PropertyPurpose>(['Venda'])
 const PUBLIC_CACHE_CONTROL = 'public, max-age=60, s-maxage=300'
 const DUPLICATE_CODE_MESSAGE = 'Já existe um imóvel cadastrado com este código.'
 const MAX_IMAGES_PER_PROPERTY = 50
-const MAX_IMAGE_URL_LENGTH = 2048
+const MAX_VIDEOS_PER_PROPERTY = 10
+const MAX_MEDIA_URL_LENGTH = 2048
 
 function getDefaultEdgeCache(): Cache | null {
   const cacheStorage = (globalThis as { caches?: { default?: Cache } }).caches
@@ -130,6 +138,30 @@ function parseImagesJson(raw: string | null | undefined): string[] {
   }
 }
 
+function parseVideosJson(raw: string | null | undefined): PropertyVideo[] {
+  if (!raw) return []
+  try {
+    const parsed = JSON.parse(raw) as unknown
+    if (!Array.isArray(parsed)) return []
+    const videos: PropertyVideo[] = []
+    for (const item of parsed) {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) continue
+      const candidate = item as Record<string, unknown>
+      if (typeof candidate.url !== 'string') continue
+      const url = candidate.url.trim()
+      if (!url) continue
+      const posterUrl =
+        typeof candidate.posterUrl === 'string' && candidate.posterUrl.trim().length > 0
+          ? candidate.posterUrl.trim()
+          : undefined
+      videos.push(posterUrl ? { url, posterUrl } : { url })
+    }
+    return videos
+  } catch {
+    return []
+  }
+}
+
 function optionalText(value: string | null | undefined): string | undefined {
   const trimmed = value?.trim()
   return trimmed ? trimmed : undefined
@@ -161,6 +193,7 @@ export function mapRowToProperty(row: PropertyRow): PropertyResponse {
     iptu: optionalFiniteNumber(row.iptu),
     price: Number(row.price),
     images: parseImagesJson(row.images),
+    videos: parseVideosJson(row.videos),
     description: optionalText(row.description),
     latitude: optionalFiniteNumber(row.latitude),
     longitude: optionalFiniteNumber(row.longitude),
@@ -200,8 +233,8 @@ function parseOptionalString(
   return { ok: true, value: trimmed }
 }
 
-function isAllowedImageUrl(value: string): boolean {
-  if (value.length > MAX_IMAGE_URL_LENGTH) return false
+function isAllowedMediaUrl(value: string): boolean {
+  if (value.length > MAX_MEDIA_URL_LENGTH) return false
   try {
     const parsed = new URL(value)
     return parsed.protocol === 'https:' || parsed.protocol === 'http:'
@@ -272,7 +305,8 @@ export function validatePropertyPayload(
   if (typeof obj.type !== 'string' || !VALID_TYPES.has(obj.type as PropertyType)) {
     return { ok: false, error: 'Campo "type" inválido.' }
   }
-  if (typeof obj.purpose !== 'string' || !VALID_PURPOSES.has(obj.purpose as PropertyPurpose)) {
+  const purposeValue = obj.purpose === undefined ? 'Venda' : obj.purpose
+  if (typeof purposeValue !== 'string' || !VALID_PURPOSES.has(purposeValue as PropertyPurpose)) {
     return { ok: false, error: 'Campo "purpose" inválido.' }
   }
 
@@ -318,10 +352,49 @@ export function validatePropertyPayload(
     }
     const trimmed = item.trim()
     if (!trimmed) continue
-    if (!isAllowedImageUrl(trimmed)) {
+    if (!isAllowedMediaUrl(trimmed)) {
       return { ok: false, error: 'URLs de imagem devem usar protocolo http:// ou https://.' }
     }
     images.push(trimmed)
+  }
+
+  if (obj.videos !== undefined && !Array.isArray(obj.videos)) {
+    return { ok: false, error: 'Campo "videos" deve ser um array de vídeos.' }
+  }
+  const rawVideos = Array.isArray(obj.videos) ? obj.videos : []
+  if (rawVideos.length > MAX_VIDEOS_PER_PROPERTY) {
+    return {
+      ok: false,
+      error: `Limite máximo de ${MAX_VIDEOS_PER_PROPERTY} vídeos por imóvel.`,
+    }
+  }
+  const videos: PropertyVideo[] = []
+  for (const item of rawVideos) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      return { ok: false, error: 'Cada item em "videos" deve ser um objeto válido.' }
+    }
+    const videoObj = item as Record<string, unknown>
+    if (typeof videoObj.url !== 'string') {
+      return { ok: false, error: 'Todas as URLs em "videos" devem ser strings válidas.' }
+    }
+    const trimmedUrl = videoObj.url.trim()
+    if (!trimmedUrl || !isAllowedMediaUrl(trimmedUrl)) {
+      return { ok: false, error: 'URLs de vídeo devem usar protocolo http:// ou https://.' }
+    }
+    if (videoObj.posterUrl !== undefined && videoObj.posterUrl !== null) {
+      if (typeof videoObj.posterUrl !== 'string') {
+        return { ok: false, error: 'Campo "posterUrl" em "videos" deve ser string.' }
+      }
+      const trimmedPoster = videoObj.posterUrl.trim()
+      if (trimmedPoster) {
+        if (!isAllowedMediaUrl(trimmedPoster)) {
+          return { ok: false, error: 'URLs de capa de vídeo devem usar protocolo http:// ou https://.' }
+        }
+        videos.push({ url: trimmedUrl, posterUrl: trimmedPoster })
+        continue
+      }
+    }
+    videos.push({ url: trimmedUrl })
   }
 
   return {
@@ -331,7 +404,7 @@ export function validatePropertyPayload(
       title: title.value,
       headline: headline.value,
       type: obj.type as PropertyType,
-      purpose: obj.purpose as PropertyPurpose,
+      purpose: purposeValue as PropertyPurpose,
       neighborhood: neighborhood.value,
       city: city.value,
       state: state.value.toUpperCase(),
@@ -346,6 +419,7 @@ export function validatePropertyPayload(
       iptu: iptu.value,
       price: price.value,
       images,
+      videos,
       description: description.value,
       latitude: latitude.value,
       longitude: longitude.value,
@@ -440,9 +514,9 @@ export async function handleCreateProperty(
         `INSERT INTO properties (
           id, code, title, headline, type, purpose, neighborhood, city, state,
           area_m2, built_area_m2, land_area_m2, suites, bedrooms, bathrooms,
-          parking_spaces, furnished_status, iptu, price, images, description,
+          parking_spaces, furnished_status, iptu, price, images, videos, description,
           latitude, longitude, is_hidden, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(
         id,
@@ -465,6 +539,7 @@ export async function handleCreateProperty(
         data.iptu ?? null,
         data.price,
         JSON.stringify(data.images),
+        JSON.stringify(data.videos),
         data.description ?? null,
         data.latitude ?? null,
         data.longitude ?? null,
@@ -516,7 +591,7 @@ export async function handleUpdateProperty(
           neighborhood = ?, city = ?, state = ?, area_m2 = ?,
           built_area_m2 = ?, land_area_m2 = ?, suites = ?, bedrooms = ?,
           bathrooms = ?, parking_spaces = ?, furnished_status = ?, iptu = ?,
-          price = ?, images = ?, description = ?, latitude = ?, longitude = ?,
+          price = ?, images = ?, videos = ?, description = ?, latitude = ?, longitude = ?,
           is_hidden = ?, updated_at = ?
         WHERE id = ?`,
       )
@@ -540,6 +615,7 @@ export async function handleUpdateProperty(
         data.iptu ?? null,
         data.price,
         JSON.stringify(data.images),
+        JSON.stringify(data.videos),
         data.description ?? null,
         data.latitude ?? null,
         data.longitude ?? null,

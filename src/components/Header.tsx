@@ -3,14 +3,13 @@ import { AnimatePresence } from 'motion/react'
 import * as m from 'motion/react-m'
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { trackWhatsAppClick } from '../lib/analytics'
-import type { PropertyPurpose } from '../types/property'
 import { BROKER_WHATSAPP_URL } from '../config/broker'
 import { EDITORIAL_EASE } from './motion/motionTokens'
 
 interface HeaderProps {
   activeRoute?: 'home' | 'listings' | 'favorites' | 'property'
   onNavigateHome?: () => void
-  onFilterPurpose?: (purpose: PropertyPurpose) => void
+  onNavigateListings?: () => void
   onNavigateFavorites?: () => void
   onNavigateSection?: (sectionId: string) => void
 }
@@ -18,7 +17,7 @@ interface HeaderProps {
 export function Header({
   activeRoute,
   onNavigateHome,
-  onFilterPurpose,
+  onNavigateListings,
   onNavigateFavorites,
   onNavigateSection,
 }: HeaderProps) {
@@ -63,21 +62,19 @@ export function Header({
     setMobileMenuOpen(false)
   }
 
-  const handlePurposeClick = (
-    e: MouseEvent<HTMLAnchorElement>,
-    purpose: PropertyPurpose,
-  ) => {
+  const handleListingsClick = (e: MouseEvent<HTMLAnchorElement>) => {
     if (
       e.button === 0 &&
       !e.metaKey &&
       !e.ctrlKey &&
       !e.shiftKey &&
-      !e.altKey
+      !e.altKey &&
+      onNavigateListings
     ) {
       e.preventDefault()
-      setMobileMenuOpen(false)
-      onFilterPurpose?.(purpose)
+      onNavigateListings()
     }
+    setMobileMenuOpen(false)
   }
 
   const handleFavoritesClick = (e: MouseEvent<HTMLAnchorElement>) => {
@@ -108,9 +105,9 @@ export function Header({
 
   const navLinkClass =
     "relative cursor-pointer py-1 transition-colors duration-300 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E95D13] rounded-md after:pointer-events-none after:absolute after:right-0 after:bottom-0 after:left-0 after:h-[1.5px] after:origin-left after:scale-x-0 after:bg-[#E95D13] after:transition-transform after:duration-300 after:ease-[cubic-bezier(0.22,1,0.36,1)] [@media(hover:hover)]:hover:after:scale-x-100"
-  const activeNavLinkClass = 'font-semibold text-white after:scale-x-100'
+  const activeNavLinkClass = 'font-semibold text-white after:hidden'
   const mobileLinkClass =
-    'flex min-h-11 w-full cursor-pointer items-center rounded-lg px-2 py-3 text-left transition-colors hover:bg-white/10 hover:text-white active:scale-[0.99]'
+    'flex min-h-11 w-full cursor-pointer items-center rounded-lg px-2 py-3 text-left transition-[background-color,color,transform] duration-150 ease-out hover:bg-white/10 hover:text-white active:scale-[0.96]'
 
   return (
     <header
@@ -144,20 +141,21 @@ export function Header({
             }`}
           >
             Início
+            {activeRoute === 'home' && (
+              <m.span
+                layoutId="header-active-indicator"
+                transition={{ duration: 0.36, ease: EDITORIAL_EASE }}
+                className="pointer-events-none absolute right-0 bottom-0 left-0 h-[1.5px] bg-[#E95D13]"
+                aria-hidden="true"
+              />
+            )}
           </a>
           <a
-            href="/imoveis?finalidade=Venda"
-            onClick={(e) => handlePurposeClick(e, 'Venda')}
+            href="/imoveis"
+            onClick={handleListingsClick}
             className={navLinkClass}
           >
             Comprar
-          </a>
-          <a
-            href="/imoveis?finalidade=Aluguel"
-            onClick={(e) => handlePurposeClick(e, 'Aluguel')}
-            className={navLinkClass}
-          >
-            Alugar
           </a>
           <a
             href="#como-funciona"
@@ -182,6 +180,14 @@ export function Header({
             }`}
           >
             Favoritos
+            {activeRoute === 'favorites' && (
+              <m.span
+                layoutId="header-active-indicator"
+                transition={{ duration: 0.36, ease: EDITORIAL_EASE }}
+                className="pointer-events-none absolute right-0 bottom-0 left-0 h-[1.5px] bg-[#E95D13]"
+                aria-hidden="true"
+              />
+            )}
           </a>
         </nav>
 
@@ -191,9 +197,14 @@ export function Header({
             target="_blank"
             rel="noreferrer"
             onClick={() => trackWhatsAppClick('header')}
-            className="inline-flex h-11 items-center gap-2 rounded-full bg-[#E95D13] px-4 text-sm font-semibold text-white shadow-sm transition-all duration-300 hover:bg-[#E95D13]/90 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-[0.98] sm:h-10 sm:px-5"
+            className="cta-primary inline-flex h-11 items-center gap-2 rounded-xl ps-3.5 pe-4 text-sm font-semibold shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:h-10 sm:ps-4 sm:pe-5"
           >
-            <MessageCircle className="h-4 w-4" aria-hidden="true" />
+            <MessageCircle
+              strokeWidth={2}
+              absoluteStrokeWidth
+              className="h-4 w-4"
+              aria-hidden="true"
+            />
             <span className="hidden sm:inline">Fale com o corretor</span>
             <span className="sm:hidden">Contato</span>
           </a>
@@ -205,7 +216,7 @@ export function Header({
             aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-menu-nav"
-            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#F6F2EA]/25 text-[#F6F2EA] transition-all duration-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E95D13] active:scale-95 lg:hidden"
+            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#F6F2EA]/25 text-[#F6F2EA] transition-[background-color,transform] duration-150 ease-out hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E95D13] active:scale-[0.96] lg:hidden"
           >
             <AnimatePresence mode="wait" initial={false}>
               {mobileMenuOpen ? (
@@ -272,24 +283,11 @@ export function Header({
                 transition={{ duration: 0.28, delay: 0.07, ease: EDITORIAL_EASE }}
               >
                 <a
-                  href="/imoveis?finalidade=Venda"
-                  onClick={(e) => handlePurposeClick(e, 'Venda')}
+                  href="/imoveis"
+                  onClick={handleListingsClick}
                   className={mobileLinkClass}
                 >
                   Comprar
-                </a>
-              </m.div>
-              <m.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.28, delay: 0.11, ease: EDITORIAL_EASE }}
-              >
-                <a
-                  href="/imoveis?finalidade=Aluguel"
-                  onClick={(e) => handlePurposeClick(e, 'Aluguel')}
-                  className={mobileLinkClass}
-                >
-                  Alugar
                 </a>
               </m.div>
               <m.div

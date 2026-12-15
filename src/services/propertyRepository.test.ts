@@ -239,4 +239,79 @@ describe('propertyRepository', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(fetchMock).toHaveBeenCalledWith('/properties')
   })
+
+  it('normalizes, preserves, and cleanly clones videos on createProperty and updateProperty', async () => {
+    const inputVideos = [
+      {
+        url: '  https://cdn.example.com/properties/videos/2026/12/a.mp4  ',
+        posterUrl: '  https://cdn.example.com/properties/2026/12/a.webp  ',
+      },
+      {
+        url: '   ',
+        posterUrl: 'https://cdn.example.com/properties/2026/12/ignored.webp',
+      },
+      {
+        url: 'https://cdn.example.com/properties/videos/2026/12/b.mp4',
+        posterUrl: '   ',
+      },
+    ]
+
+    const created = await createProperty(
+      {
+        ...SAMPLE_INPUT,
+        code: 'KL-VID-REPO',
+        videos: inputVideos,
+      },
+      '',
+    )
+
+    expect(created.videos).toEqual([
+      {
+        url: 'https://cdn.example.com/properties/videos/2026/12/a.mp4',
+        posterUrl: 'https://cdn.example.com/properties/2026/12/a.webp',
+      },
+      {
+        url: 'https://cdn.example.com/properties/videos/2026/12/b.mp4',
+      },
+    ])
+
+    // Mutating returned array/objects must not corrupt stored fallback state
+    created.videos![0].url = 'https://mutated.example.com/x.mp4'
+    created.videos!.push({ url: 'https://mutated.example.com/y.mp4' })
+
+    const snapshotAfterCreate = getFallbackPropertiesSnapshot()
+    const storedAfterCreate = snapshotAfterCreate.find((p) => p.id === created.id)
+    expect(storedAfterCreate?.videos).toEqual([
+      {
+        url: 'https://cdn.example.com/properties/videos/2026/12/a.mp4',
+        posterUrl: 'https://cdn.example.com/properties/2026/12/a.webp',
+      },
+      {
+        url: 'https://cdn.example.com/properties/videos/2026/12/b.mp4',
+      },
+    ])
+
+    // Update videos and verify normalization & cloning
+    const updated = await updateProperty(
+      created.id,
+      {
+        ...SAMPLE_INPUT,
+        code: 'KL-VID-REPO',
+        videos: [
+          { url: '  https://cdn.example.com/properties/videos/2026/12/c.mp4  ' },
+          { url: '' },
+        ],
+      },
+      '',
+    )
+    expect(updated.videos).toEqual([
+      { url: 'https://cdn.example.com/properties/videos/2026/12/c.mp4' },
+    ])
+
+    updated.videos![0].url = 'https://mutated.example.com/z.mp4'
+    const snapshotAfterUpdate = getFallbackPropertiesSnapshot()
+    expect(snapshotAfterUpdate.find((p) => p.id === created.id)?.videos).toEqual([
+      { url: 'https://cdn.example.com/properties/videos/2026/12/c.mp4' },
+    ])
+  })
 })

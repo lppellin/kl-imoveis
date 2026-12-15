@@ -26,6 +26,7 @@ const AdminPage = lazy(() =>
 import {
   MotionProvider,
   PropertyCardSkeletonGrid,
+  StaggerCard,
 } from './components/motion/MotionPrimitives'
 import { EDITORIAL_EASE } from './components/motion/motionTokens'
 import { SingleSelect } from './components/search/SearchSelect'
@@ -38,7 +39,6 @@ import {
 } from './services/propertyRepository'
 import type {
   Property,
-  PropertyPurpose,
   PropertySortOption,
   SearchCriteria,
 } from './types/property'
@@ -53,7 +53,6 @@ import {
   sortProperties,
 } from './utils/filterProperties'
 import {
-  areSearchCriteriaEqual,
   parseSearchCriteria,
   serializeSearchCriteria,
 } from './utils/searchQueryParams'
@@ -140,13 +139,7 @@ function parseRoute(pathname: string, search = ''): AppRoute {
 function getListingsTitle(criteria: SearchCriteria): string {
   const { sort: _sort, ...filterCriteria } = criteria
   if (!hasAnySearchCriteria(filterCriteria)) {
-    return 'Todos os imóveis'
-  }
-  if (areSearchCriteriaEqual(filterCriteria, { purpose: 'Venda' })) {
     return 'Imóveis à venda'
-  }
-  if (areSearchCriteriaEqual(filterCriteria, { purpose: 'Aluguel' })) {
-    return 'Imóveis para alugar'
   }
   return 'Resultados da busca'
 }
@@ -187,6 +180,7 @@ export function App() {
   )
   const [isLoading, setIsLoading] = useState<boolean>(() => isApiConfigured())
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [reloadToken, setReloadToken] = useState(0)
   const [favoriteIds, setFavoriteIds] = useState<string[]>(() =>
     loadFavoriteIds(),
   )
@@ -272,6 +266,10 @@ export function App() {
     return () => {
       cancelled = true
     }
+  }, [reloadToken])
+
+  const retryCatalogLoad = useCallback(() => {
+    setReloadToken((prev) => prev + 1)
   }, [])
 
   useEffect(() => {
@@ -351,10 +349,6 @@ export function App() {
 
   const handleSearch = (nextCriteria: SearchCriteria) => {
     navigateToListings(nextCriteria)
-  }
-
-  const handleFilterPurpose = (purpose: PropertyPurpose) => {
-    navigateToListings({ purpose })
   }
 
   const handleSortChange = (nextSort: PropertySortOption) => {
@@ -535,7 +529,7 @@ export function App() {
       <Suspense
         fallback={
           <div className="flex min-h-dvh items-center justify-center bg-[#F6F2EA] text-sm text-[#1E1E40]/70">
-            Carregando painel administrativo...
+            Carregando painel administrativo…
           </div>
         }
       >
@@ -562,7 +556,14 @@ export function App() {
           role="alert"
           className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-sm text-red-700"
         >
-          {loadError}
+          <p>{loadError}</p>
+          <button
+            type="button"
+            onClick={retryCatalogLoad}
+            className="cta-primary mt-4 cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E95D13]"
+          >
+            Tentar novamente
+          </button>
         </div>
       )
     }
@@ -573,7 +574,7 @@ export function App() {
           <button
             type="button"
             onClick={onEmptyAction}
-            className="mt-4 cursor-pointer rounded-xl bg-[#E95D13] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#E95D13]/90"
+            className="cta-primary mt-4 cursor-pointer rounded-xl px-5 py-2.5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E95D13]"
           >
             {emptyActionLabel}
           </button>
@@ -582,14 +583,15 @@ export function App() {
     }
     return (
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((property) => (
-          <PropertyCard
-            key={property.id}
-            property={property}
-            onSelect={navigateToProperty}
-            isSaved={favoriteIdSet.has(property.id)}
-            onToggleFavorite={handleToggleFavorite}
-          />
+        {items.map((property, index) => (
+          <StaggerCard key={property.id} index={index}>
+            <PropertyCard
+              property={property}
+              onSelect={navigateToProperty}
+              isSaved={favoriteIdSet.has(property.id)}
+              onToggleFavorite={handleToggleFavorite}
+            />
+          </StaggerCard>
         ))}
       </div>
     )
@@ -608,7 +610,7 @@ export function App() {
         <Header
           activeRoute={route.view}
           onNavigateHome={navigateToHome}
-          onFilterPurpose={handleFilterPurpose}
+          onNavigateListings={() => navigateToListings()}
           onNavigateFavorites={navigateToFavorites}
           onNavigateSection={navigateToSection}
         />
@@ -618,7 +620,7 @@ export function App() {
             key={routeMotionKey}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
+            transition={{ duration: 0.38, ease: EDITORIAL_EASE }}
           >
         {route.view === 'favorites' && (
           <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:py-16">
@@ -633,7 +635,7 @@ export function App() {
               </div>
 
               <div className="flex items-center gap-4">
-                <span className="text-sm font-medium text-[#1E1E40]/60">
+                <span className="text-sm font-medium text-[#1E1E40]/65 tabular-nums">
                   {favoriteProperties.length}{' '}
                   {favoriteProperties.length === 1 ? 'imóvel' : 'imóveis'}
                 </span>
@@ -665,7 +667,6 @@ export function App() {
               onSearch={handleSearch}
               compact
               collapsibleOnMobile
-              selectedPurpose={activeCriteria.purpose}
               activeCriteria={activeCriteria}
             />
 
@@ -686,7 +687,7 @@ export function App() {
                       <span
                         role="status"
                         aria-live="polite"
-                        className="text-sm font-medium text-[#1E1E40]/60"
+                        className="text-sm font-medium text-[#1E1E40]/65 tabular-nums"
                       >
                         {filteredProperties.length}{' '}
                         {filteredProperties.length === 1 ? 'imóvel' : 'imóveis'}
@@ -728,14 +729,14 @@ export function App() {
                   ref={loadMoreSentinelRef}
                   className="mt-10 flex flex-col items-center gap-3"
                 >
-                  <span className="text-xs font-medium text-[#1E1E40]/55">
+                  <span className="text-xs font-medium text-[#1E1E40]/65 tabular-nums">
                     Mostrando {displayedListings.length} de{' '}
                     {filteredProperties.length} imóveis
                   </span>
                   <button
                     type="button"
                     onClick={loadMoreListings}
-                    className="cursor-pointer rounded-xl border border-[#E95D13]/25 bg-white px-5 py-2.5 text-sm font-semibold text-[#E95D13] shadow-xs transition-colors hover:border-[#E95D13] hover:bg-[#E95D13] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E95D13]"
+                    className="cta-outline cursor-pointer rounded-xl border border-[#E95D13]/25 bg-white px-5 py-2.5 text-sm font-semibold text-[#E95D13] shadow-xs hover:border-[#E95D13] hover:bg-[#E95D13] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E95D13]"
                   >
                     Carregar mais imóveis
                   </button>
@@ -761,7 +762,7 @@ export function App() {
                 aria-live="polite"
                 className="mx-auto max-w-5xl px-4 py-16 text-center text-sm text-[#1E1E40]/70 sm:px-6"
               >
-                Carregando imóvel...
+                Carregando imóvel…
               </div>
             ) : selectedProperty ? (
               <PropertyDetails
@@ -785,7 +786,7 @@ export function App() {
                 <button
                   type="button"
                   onClick={navigateToHome}
-                  className="mt-4 cursor-pointer rounded-xl bg-[#E95D13] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#E95D13]/90"
+                  className="cta-primary mt-4 cursor-pointer rounded-xl px-5 py-2.5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E95D13]"
                 >
                   Voltar para a página inicial
                 </button>
@@ -815,6 +816,7 @@ export function App() {
               onSelectProperty={navigateToProperty}
               onToggleFavorite={handleToggleFavorite}
               onViewAll={() => navigateToListings()}
+              onRetry={retryCatalogLoad}
             />
 
             <HowItWorks />
@@ -826,7 +828,7 @@ export function App() {
 
         <Footer
           onNavigateHome={navigateToHome}
-          onFilterPurpose={handleFilterPurpose}
+          onNavigateListings={() => navigateToListings()}
           onNavigateFavorites={navigateToFavorites}
           onNavigateSection={navigateToSection}
         />

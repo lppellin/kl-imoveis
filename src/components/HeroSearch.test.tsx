@@ -4,7 +4,7 @@ import { MOCK_PROPERTIES } from '../data/properties'
 import { HeroSearch } from './HeroSearch'
 
 describe('HeroSearch', () => {
-  it('walks through wizard steps 1 -> 2 -> 3 and submits location, price, and advanced filters', () => {
+  it('selects Tipo dropdown, location, price, and advanced filters directly in the unified bar', () => {
     const onSearch = vi.fn()
     render(<HeroSearch properties={MOCK_PROPERTIES} onSearch={onSearch} />)
 
@@ -15,14 +15,17 @@ describe('HeroSearch', () => {
       screen.getByRole('heading', { name: /O imóvel ideal/i }),
     ).toBeInTheDocument()
 
-    // Step 1: choose Comprar or Alugar
-    fireEvent.click(screen.getByRole('button', { name: /Alugar/i }))
+    expect(screen.getByRole('button', { name: /^Tipo:/i })).toHaveTextContent(
+      'Todos os tipos',
+    )
+    fireEvent.click(screen.getByRole('button', { name: /^Tipo:/i }))
+    fireEvent.click(
+      within(screen.getByRole('listbox', { name: 'Tipo' })).getByRole(
+        'option',
+        { name: 'Apartamento' },
+      ),
+    )
 
-    // Step 2: choose Casa, Apartamento, Terreno and click Avançar
-    fireEvent.click(screen.getByRole('button', { name: /Apartamentos/i }))
-    fireEvent.click(screen.getByRole('button', { name: /Avançar/i }))
-
-    // Step 3: City, optional Neighborhood, Price, and Mais filtros
     fireEvent.click(screen.getByRole('button', { name: /^Cidade:/i }))
     fireEvent.click(
       within(screen.getByRole('listbox', { name: 'Cidade' })).getByRole(
@@ -37,114 +40,72 @@ describe('HeroSearch', () => {
       ).getByRole('option', { name: 'Meia Praia' }),
     )
     fireEvent.change(screen.getByLabelText('Preço máximo'), {
-      target: { value: '5000' },
+      target: { value: '900000' },
     })
 
+    fireEvent.click(screen.getByRole('button', { name: /^Quartos:/i }))
+    fireEvent.click(
+      within(screen.getByRole('listbox', { name: 'Quartos' })).getByRole(
+        'option',
+        { name: '2 quartos' },
+      ),
+    )
+
     fireEvent.click(screen.getByRole('button', { name: /Mais filtros/i }))
-    fireEvent.click(screen.getByRole('button', { name: '2+ quartos' }))
     fireEvent.click(screen.getByRole('button', { name: '1+ vagas' }))
 
     fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
 
     expect(onSearch).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        purpose: 'Aluguel',
         types: ['Apartamento'],
         cities: ['Itapema'],
         neighborhoods: ['Meia Praia'],
-        maxPrice: 5000,
+        maxPrice: 900000,
         minBedrooms: 2,
         minParkingSpaces: 1,
       }),
     )
   })
 
-  it('skips step 2 when clicking Todos in step 1 and advances to step 3 when clicking Todos in step 2', () => {
+  it('allows selecting multiple property types in Tipo dropdown and clearing via Desmarcar todos', () => {
     const onSearch = vi.fn()
     render(<HeroSearch properties={MOCK_PROPERTIES} onSearch={onSearch} />)
 
-    // Step 1 -> Todos skips step 2 and goes directly to step 3
-    fireEvent.click(screen.getByRole('button', { name: /^Todos/i }))
+    fireEvent.click(screen.getByRole('button', { name: /^Tipo:/i }))
+    const typeListbox = screen.getByRole('listbox', { name: 'Tipo' })
+    fireEvent.click(within(typeListbox).getByRole('option', { name: 'Casa' }))
+    fireEvent.click(within(typeListbox).getByRole('option', { name: 'Terreno' }))
 
-    expect(onSearch).not.toHaveBeenCalled()
-    expect(screen.getByText(/Passo 3 de 3/i)).toBeInTheDocument()
-    expect(
-      screen.getByRole('button', { name: 'Comprar ou Alugar' }),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('button', { name: 'Todos os tipos' }),
-    ).toBeInTheDocument()
-    expect(screen.getByLabelText('Cidade')).toBeInTheDocument()
-
-    // Voltar from step 3 without purpose returns to step 1
-    fireEvent.click(screen.getByRole('button', { name: /Voltar/i }))
-    expect(screen.getByText(/Passo 1 de 3/i)).toBeInTheDocument()
-
-    // Step 1 -> Comprar -> Step 2 -> Todos goes to step 3 with Todos os tipos
-    fireEvent.click(screen.getByRole('button', { name: /Comprar/i }))
-    fireEvent.click(screen.getByRole('button', { name: /^Todos/i }))
-
-    expect(onSearch).not.toHaveBeenCalled()
-    expect(screen.getByRole('button', { name: 'Comprar' })).toBeInTheDocument()
-    expect(
-      screen.getByRole('button', { name: 'Todos os tipos' }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Tipo:/i })).toHaveTextContent(
+      'Casa +1',
+    )
 
     fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
     expect(onSearch).toHaveBeenCalledWith({
-      purpose: 'Venda',
+      types: ['Casa', 'Terreno'],
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: /^Tipo:/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Desmarcar todos/i }))
+    expect(screen.getByRole('button', { name: /^Tipo:/i })).toHaveTextContent(
+      'Todos os tipos',
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
+    expect(onSearch).toHaveBeenLastCalledWith({
       types: [],
     })
   })
 
-  it('allows selecting multiple property types in step 2, updates Todos to Avançar, and preserves selection when going back', () => {
-    const onSearch = vi.fn()
-    render(<HeroSearch properties={MOCK_PROPERTIES} onSearch={onSearch} />)
-
-    fireEvent.click(screen.getByRole('button', { name: /Comprar/i }))
-    expect(screen.getByRole('button', { name: /^Todos/i })).toBeInTheDocument()
-
-    fireEvent.click(screen.getByRole('button', { name: /Casas/i }))
-    fireEvent.click(screen.getByRole('button', { name: /Terrenos/i }))
-
-    expect(
-      screen.queryByRole('button', { name: /^Todos/i }),
-    ).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /Avançar/i }))
-
-    expect(screen.getByText(/Passo 3 de 3/i)).toBeInTheDocument()
-    const typeChip = screen.getByRole('button', { name: 'Casas, Terrenos' })
-    expect(typeChip).toBeInTheDocument()
-
-    // Returning to step 2 keeps previous multi-type selection
-    fireEvent.click(typeChip)
-    expect(screen.getByRole('button', { name: /Casas/i })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
-    expect(screen.getByRole('button', { name: /Terrenos/i })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
-    fireEvent.click(screen.getByRole('button', { name: /Avançar/i }))
-
-    fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
-    expect(onSearch).toHaveBeenCalledWith({
-      purpose: 'Venda',
-      types: ['Casa', 'Terreno'],
-    })
-  })
-
-  it('triggers immediate search when switching purpose tabs including Todos in compact mode', () => {
+  it('clears filters in compact mode', () => {
     const onSearch = vi.fn()
     render(
       <HeroSearch
         properties={MOCK_PROPERTIES}
         onSearch={onSearch}
         compact
-        selectedPurpose="Venda"
         activeCriteria={{
-          purpose: 'Venda',
           cities: ['Balneário Camboriú'],
           maxPrice: 1000000,
         }}
@@ -153,24 +114,6 @@ describe('HeroSearch', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Mais filtros/i }))
     expect(screen.getByLabelText('Código do imóvel')).toBeInTheDocument()
-
-    fireEvent.click(screen.getByRole('tab', { name: 'Todos' }))
-
-    expect(screen.queryByLabelText('Código do imóvel')).not.toBeInTheDocument()
-    expect(onSearch).toHaveBeenLastCalledWith({
-      purpose: '',
-      cities: ['Balneário Camboriú'],
-      minPrice: undefined,
-      maxPrice: undefined,
-    })
-
-    fireEvent.click(screen.getByRole('tab', { name: 'Alugar' }))
-    expect(onSearch).toHaveBeenLastCalledWith({
-      purpose: 'Aluguel',
-      cities: ['Balneário Camboriú'],
-      minPrice: undefined,
-      maxPrice: undefined,
-    })
 
     fireEvent.click(screen.getByRole('button', { name: 'Limpar filtros' }))
     expect(onSearch).toHaveBeenLastCalledWith({})
@@ -205,108 +148,44 @@ describe('HeroSearch', () => {
     ).toBeInTheDocument()
   })
 
-  it('syncs external selectedPurpose to step 2 and resets to step 1 when activeCriteria is cleared', () => {
+  it('resets draft when activeCriteria is cleared', () => {
     const onSearch = vi.fn()
     const { rerender } = render(
       <HeroSearch
         properties={MOCK_PROPERTIES}
         onSearch={onSearch}
-        selectedPurpose={undefined}
+        activeCriteria={{ cities: ['Itapema'] }}
+      />,
+    )
+
+    expect(screen.getByRole('button', { name: /^Cidade:/i })).toHaveTextContent(
+      'Itapema',
+    )
+
+    rerender(
+      <HeroSearch
+        properties={MOCK_PROPERTIES}
+        onSearch={onSearch}
         activeCriteria={{}}
       />,
     )
 
-    rerender(
-      <HeroSearch
-        properties={MOCK_PROPERTIES}
-        onSearch={onSearch}
-        selectedPurpose="Venda"
-        activeCriteria={{ purpose: 'Venda' }}
-      />,
+    expect(screen.getByRole('button', { name: /^Cidade:/i })).toHaveTextContent(
+      'Todas as cidades',
     )
-
-    expect(screen.getByText(/Passo 2 de 3 · Comprar/i)).toBeInTheDocument()
-
-    rerender(
-      <HeroSearch
-        properties={MOCK_PROPERTIES}
-        onSearch={onSearch}
-        selectedPurpose={undefined}
-        activeCriteria={{}}
-      />,
-    )
-
-    expect(screen.getByText(/Passo 1 de 3/i)).toBeInTheDocument()
-  })
-
-  it('preserves min/max price when selectedPurpose echoes wizard choice, but clears price on external purpose switch', () => {
-    const onSearch = vi.fn()
-    const { rerender } = render(
-      <HeroSearch
-        properties={MOCK_PROPERTIES}
-        onSearch={onSearch}
-        selectedPurpose={undefined}
-        activeCriteria={{}}
-      />,
-    )
-
-    fireEvent.click(screen.getByRole('button', { name: /Alugar/i }))
-    fireEvent.click(screen.getByRole('button', { name: /Apartamentos/i }))
-    fireEvent.click(screen.getByRole('button', { name: /Avançar/i }))
-    fireEvent.change(screen.getByLabelText('Preço mínimo'), {
-      target: { value: '2000' },
-    })
-    fireEvent.change(screen.getByLabelText('Preço máximo'), {
-      target: { value: '4000' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
-
-    const submitted = onSearch.mock.calls[0][0]
-    rerender(
-      <HeroSearch
-        properties={MOCK_PROPERTIES}
-        onSearch={onSearch}
-        selectedPurpose="Aluguel"
-        activeCriteria={submitted}
-      />,
-    )
-
-    expect(screen.getByLabelText('Preço mínimo')).toHaveValue('2000')
-    expect(screen.getByLabelText('Preço máximo')).toHaveValue('4000')
-
-    fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
-    expect(onSearch).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        purpose: 'Aluguel',
-        minPrice: 2000,
-        maxPrice: 4000,
-      }),
-    )
-
-    fireEvent.click(screen.getByRole('button', { name: /Mais filtros/i }))
-    expect(screen.getByLabelText('Código do imóvel')).toBeInTheDocument()
-
-    rerender(
-      <HeroSearch
-        properties={MOCK_PROPERTIES}
-        onSearch={onSearch}
-        selectedPurpose="Venda"
-        activeCriteria={{ ...submitted, purpose: 'Venda' }}
-      />,
-    )
-
-    expect(screen.getByLabelText('Preço mínimo')).toHaveValue('')
-    expect(screen.getByLabelText('Preço máximo')).toHaveValue('')
-    expect(screen.queryByLabelText('Código do imóvel')).not.toBeInTheDocument()
   })
 
   it('clears stale city and neighborhood when switching type in Mais filtros narrows catalog options', () => {
     const onSearch = vi.fn()
     render(<HeroSearch properties={MOCK_PROPERTIES} onSearch={onSearch} />)
 
-    fireEvent.click(screen.getByRole('button', { name: /Comprar/i }))
-    fireEvent.click(screen.getByRole('button', { name: /Casas/i }))
-    fireEvent.click(screen.getByRole('button', { name: /Avançar/i }))
+    fireEvent.click(screen.getByRole('button', { name: /^Tipo:/i }))
+    fireEvent.click(
+      within(screen.getByRole('listbox', { name: 'Tipo' })).getByRole(
+        'option',
+        { name: 'Casa' },
+      ),
+    )
 
     fireEvent.click(screen.getByRole('button', { name: /^Cidade:/i }))
     fireEvent.click(
@@ -328,11 +207,12 @@ describe('HeroSearch', () => {
       screen.getByRole('button', { name: /^Bairro \(opcional\):/i }),
     ).toHaveTextContent('Cruzeiro')
 
-    fireEvent.click(screen.getByRole('button', { name: /Mais filtros/i }))
-    expect(screen.getByText('1 imóvel encontrado')).toBeInTheDocument()
-
-    fireEvent.click(screen.getByRole('button', { name: 'Casa' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Apartamento' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Tipo:/i }))
+    const typeListbox = screen.getByRole('listbox', { name: 'Tipo' })
+    fireEvent.click(within(typeListbox).getByRole('option', { name: 'Casa' }))
+    fireEvent.click(
+      within(typeListbox).getByRole('option', { name: 'Apartamento' }),
+    )
 
     expect(screen.getByRole('button', { name: /^Cidade:/i })).toHaveTextContent(
       'Todas as cidades',
@@ -340,12 +220,13 @@ describe('HeroSearch', () => {
     expect(
       screen.getByRole('button', { name: /^Bairro \(opcional\):/i }),
     ).toHaveTextContent('Todos os bairros')
-    expect(screen.getByText('1 imóvel encontrado')).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /Buscar imóveis/i }),
+    ).toHaveTextContent('4')
 
     fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
     expect(onSearch).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        purpose: 'Venda',
         types: ['Apartamento'],
         cities: [],
         neighborhoods: [],
@@ -407,11 +288,9 @@ describe('HeroSearch', () => {
         properties={MOCK_PROPERTIES}
         onSearch={onSearch}
         compact
-        selectedPurpose="Aluguel"
         activeCriteria={{
-          purpose: 'Aluguel',
           cities: ['Itapema'],
-          maxPrice: 5000,
+          maxPrice: 800000,
         }}
       />,
     )
@@ -419,16 +298,14 @@ describe('HeroSearch', () => {
     expect(screen.getByRole('button', { name: /^Cidade:/i })).toHaveTextContent(
       'Itapema',
     )
-    expect(screen.getByLabelText('Preço máximo')).toHaveValue('5000')
+    expect(screen.getByLabelText('Preço máximo')).toHaveValue('800.000')
 
     rerender(
       <HeroSearch
         properties={MOCK_PROPERTIES}
         onSearch={onSearch}
         compact
-        selectedPurpose="Venda"
         activeCriteria={{
-          purpose: 'Venda',
           cities: ['Balneário Camboriú'],
         }}
       />,
@@ -540,7 +417,7 @@ describe('HeroSearch', () => {
           onSearch={onSearch}
           compact
           collapsibleOnMobile
-          activeCriteria={{ purpose: 'Venda' }}
+          activeCriteria={{ cities: ['Itapema'] }}
         />,
       )
 

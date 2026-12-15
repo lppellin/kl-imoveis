@@ -36,7 +36,7 @@ describe('App Home Page & Navigation', () => {
     ).toBeInTheDocument()
     expect(
       screen.getByRole('heading', {
-        name: 'Tem um imóvel para vender ou alugar?',
+        name: 'Tem um imóvel para vender?',
       }),
     ).toBeInTheDocument()
     expect(
@@ -60,7 +60,7 @@ describe('App Home Page & Navigation', () => {
     expect(window.location.pathname).toBe('/imoveis')
     expect(window.location.search).toBe('')
     expect(
-      screen.getByRole('heading', { name: 'Todos os imóveis' }),
+      screen.getByRole('heading', { name: 'Imóveis à venda' }),
     ).toBeInTheDocument()
     expect(
       screen.getByRole('heading', {
@@ -70,14 +70,16 @@ describe('App Home Page & Navigation', () => {
     expect(screen.getAllByRole('article')).toHaveLength(10)
   })
 
-  it('navigates to /imoveis with query params through the search wizard and allows clearing filters', () => {
+  it('navigates to /imoveis with query params through the unified search bar and allows clearing filters', () => {
     render(<App />)
 
+    fireEvent.click(screen.getByRole('button', { name: /^Tipo:/i }))
     fireEvent.click(
-      screen.getByRole('button', { name: /Alugar.*Opções selecionadas/i }),
+      within(screen.getByRole('listbox', { name: 'Tipo' })).getByRole(
+        'option',
+        { name: 'Apartamento' },
+      ),
     )
-    fireEvent.click(screen.getByRole('button', { name: /Apartamentos/i }))
-    fireEvent.click(screen.getByRole('button', { name: /Avançar/i }))
     fireEvent.click(screen.getByRole('button', { name: /^Cidade:/i }))
     fireEvent.click(
       within(screen.getByRole('listbox', { name: 'Cidade' })).getByRole(
@@ -89,7 +91,6 @@ describe('App Home Page & Navigation', () => {
 
     expect(window.location.pathname).toBe('/imoveis')
     const params = new URLSearchParams(window.location.search)
-    expect(params.get('finalidade')).toBe('Aluguel')
     expect(params.get('tipo')).toBe('Apartamento')
     expect(params.getAll('cidade')).toEqual(['Itapema'])
     expect(
@@ -124,7 +125,7 @@ describe('App Home Page & Navigation', () => {
     expect(window.location.pathname).toBe('/imoveis')
     expect(window.location.search).toBe('')
     expect(
-      screen.getByRole('heading', { name: 'Todos os imóveis' }),
+      screen.getByRole('heading', { name: 'Imóveis à venda' }),
     ).toBeInTheDocument()
     expect(
       screen.getByRole('heading', {
@@ -134,23 +135,25 @@ describe('App Home Page & Navigation', () => {
     expect(screen.getAllByRole('article')).toHaveLength(10)
   })
 
-  it('preserves price filters in compact bar on /imoveis after submitting a wizard search', () => {
+  it('preserves price filters in compact bar on /imoveis after submitting a search from home', () => {
     render(<App />)
 
+    fireEvent.click(screen.getByRole('button', { name: /^Tipo:/i }))
     fireEvent.click(
-      screen.getByRole('button', { name: /Alugar.*Opções selecionadas/i }),
+      within(screen.getByRole('listbox', { name: 'Tipo' })).getByRole(
+        'option',
+        { name: 'Apartamento' },
+      ),
     )
-    fireEvent.click(screen.getByRole('button', { name: /Apartamentos/i }))
-    fireEvent.click(screen.getByRole('button', { name: /Avançar/i }))
 
     fireEvent.change(screen.getByLabelText('Preço máximo'), {
-      target: { value: '4000' },
+      target: { value: '800000' },
     })
     fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
 
     expect(window.location.pathname).toBe('/imoveis')
     expect(new URLSearchParams(window.location.search).get('precoMax')).toBe(
-      '4000',
+      '800000',
     )
     expect(
       screen.getByRole('heading', {
@@ -159,11 +162,11 @@ describe('App Home Page & Navigation', () => {
     ).toBeInTheDocument()
     expect(
       screen.queryByRole('heading', {
-        name: 'Apartamento para locação no bairro Pioneiros',
+        name: 'Apartamento mobiliado no bairro Pioneiros',
       }),
     ).not.toBeInTheDocument()
 
-    expect(screen.getByLabelText('Preço máximo')).toHaveValue('4000')
+    expect(screen.getByLabelText('Preço máximo')).toHaveValue('800.000')
 
     fireEvent.click(screen.getByRole('button', { name: /Mais filtros/i }))
     fireEvent.click(screen.getByRole('button', { name: /Aplicar filtros/i }))
@@ -175,21 +178,23 @@ describe('App Home Page & Navigation', () => {
     ).toBeInTheDocument()
     expect(
       screen.queryByRole('heading', {
-        name: 'Apartamento para locação no bairro Pioneiros',
+        name: 'Apartamento mobiliado no bairro Pioneiros',
       }),
     ).not.toBeInTheDocument()
   })
 
-  it('navigates to /imoveis?finalidade=... from header and footer and clears incompatible filters', () => {
+  it('navigates to /imoveis from header and footer and clears active filters', () => {
     render(<App />)
 
+    fireEvent.click(screen.getByRole('button', { name: /^Tipo:/i }))
     fireEvent.click(
-      screen.getByRole('button', { name: /Alugar.*Opções selecionadas/i }),
+      within(screen.getByRole('listbox', { name: 'Tipo' })).getByRole(
+        'option',
+        { name: 'Apartamento' },
+      ),
     )
-    fireEvent.click(screen.getByRole('button', { name: /Apartamentos/i }))
-    fireEvent.click(screen.getByRole('button', { name: /Avançar/i }))
     fireEvent.change(screen.getByLabelText('Preço máximo'), {
-      target: { value: '4000' },
+      target: { value: '800000' },
     })
     fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
 
@@ -205,7 +210,7 @@ describe('App Home Page & Navigation', () => {
     fireEvent.click(within(mainNav).getByRole('link', { name: 'Comprar' }))
 
     expect(window.location.pathname).toBe('/imoveis')
-    expect(window.location.search).toBe('?finalidade=Venda')
+    expect(window.location.search).toBe('')
     expect(
       screen.getByRole('heading', { name: 'Imóveis à venda' }),
     ).toBeInTheDocument()
@@ -214,44 +219,21 @@ describe('App Home Page & Navigation', () => {
         name: 'Apartamento com 3 quartos em Balneário Camboriú, no Centro',
       }),
     ).toBeInTheDocument()
-    expect(
-      screen.queryByRole('heading', {
-        name: 'Apartamento mobiliado em Meia Praia, Itapema',
-      }),
-    ).not.toBeInTheDocument()
     expect(screen.getByLabelText('Preço máximo')).toHaveValue('')
 
     const footer = screen.getByRole('contentinfo')
-    fireEvent.click(within(footer).getByRole('link', { name: 'Alugar' }))
-
-    expect(window.location.pathname).toBe('/imoveis')
-    expect(window.location.search).toBe('?finalidade=Aluguel')
     expect(
-      screen.getByRole('heading', { name: 'Imóveis para alugar' }),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('heading', {
-        name: 'Apartamento mobiliado em Meia Praia, Itapema',
-      }),
-    ).toBeInTheDocument()
-    expect(
-      screen.queryByRole('heading', {
-        name: 'Apartamento com 3 quartos em Balneário Camboriú, no Centro',
-      }),
+      within(footer).queryByRole('link', { name: 'Alugar' }),
     ).not.toBeInTheDocument()
   })
 
   it('loads filtered listings directly from /imoveis query params, pre-fills compact bar, and syncs on popstate', () => {
-    window.history.pushState({}, '', '/imoveis?finalidade=Aluguel&cidade=Itapema')
+    window.history.pushState({}, '', '/imoveis?cidade=Itapema')
     render(<App />)
 
     expect(
       screen.getByRole('heading', { name: 'Resultados da busca' }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'Alugar' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    )
     expect(screen.getByRole('button', { name: /^Cidade:/i })).toHaveTextContent(
       'Itapema',
     )
@@ -262,101 +244,49 @@ describe('App Home Page & Navigation', () => {
     ).toBeInTheDocument()
     expect(
       screen.queryByRole('heading', {
-        name: 'Apartamento para locação no bairro Pioneiros',
-      }),
-    ).not.toBeInTheDocument()
-    expect(
-      screen.queryByRole('heading', {
-        name: 'Casa para locação no bairro Ressacada, Itajaí',
+        name: 'Apartamento mobiliado no bairro Pioneiros',
       }),
     ).not.toBeInTheDocument()
 
-    window.history.pushState({}, '', '/imoveis?finalidade=Venda')
+    window.history.pushState({}, '', '/imoveis')
     fireEvent(window, new PopStateEvent('popstate'))
 
     expect(
       screen.getByRole('heading', { name: 'Imóveis à venda' }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'Comprar' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    )
-    expect(
-      screen.queryByRole('heading', {
-        name: 'Apartamento mobiliado em Meia Praia, Itapema',
-      }),
-    ).not.toBeInTheDocument()
-
-    fireEvent.click(screen.getByRole('button', { name: 'Limpar filtros' }))
-    expect(window.location.pathname).toBe('/imoveis')
-    expect(window.location.search).toBe('')
-    expect(
-      screen.getByRole('heading', { name: 'Todos os imóveis' }),
-    ).toBeInTheDocument()
     expect(screen.getAllByRole('article')).toHaveLength(10)
   })
 
-  it('navigates to /imoveis with purpose filter after clicking Todos in wizard step 2 and submitting', () => {
+  it('navigates to /imoveis when clicking Buscar imóveis with default Todos os tipos', () => {
     render(<App />)
 
-    fireEvent.click(
-      screen.getByRole('button', { name: /Comprar.*Imóveis à venda/i }),
+    expect(screen.getByRole('button', { name: /^Tipo:/i })).toHaveTextContent(
+      'Todos os tipos',
     )
-    fireEvent.click(screen.getByRole('button', { name: /^Todos/i }))
     fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
 
     expect(window.location.pathname).toBe('/imoveis')
-    expect(window.location.search).toBe('?finalidade=Venda')
+    expect(window.location.search).toBe('')
     expect(
       screen.getByRole('heading', { name: 'Imóveis à venda' }),
     ).toBeInTheDocument()
   })
 
-  it('filters /imoveis by multiple property types when selecting Casas and Terrenos in wizard step 2', () => {
+  it('filters /imoveis by multiple property types when selecting Casa and Terreno in Tipo dropdown', () => {
     render(<App />)
 
-    fireEvent.click(
-      screen.getByRole('button', { name: /Comprar.*Imóveis à venda/i }),
-    )
-    fireEvent.click(screen.getByRole('button', { name: /Casas/i }))
-    fireEvent.click(screen.getByRole('button', { name: /Terrenos/i }))
-    fireEvent.click(screen.getByRole('button', { name: /Avançar/i }))
+    fireEvent.click(screen.getByRole('button', { name: /^Tipo:/i }))
+    const typeListbox = screen.getByRole('listbox', { name: 'Tipo' })
+    fireEvent.click(within(typeListbox).getByRole('option', { name: 'Casa' }))
+    fireEvent.click(within(typeListbox).getByRole('option', { name: 'Terreno' }))
     fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
 
     expect(window.location.pathname).toBe('/imoveis')
     const params = new URLSearchParams(window.location.search)
-    expect(params.get('finalidade')).toBe('Venda')
     expect(params.getAll('tipo')).toEqual(['Casa', 'Terreno'])
     expect(
       screen.getByRole('heading', { name: 'Resultados da busca' }),
     ).toBeInTheDocument()
-  })
-
-  it('skips step 2 on step 1 Todos and immediately shows all listings when clicking Todos tab in /imoveis', () => {
-    render(<App />)
-
-    fireEvent.click(screen.getByRole('button', { name: /^Todos/i }))
-    fireEvent.click(screen.getByRole('button', { name: /Buscar imóveis/i }))
-
-    expect(window.location.pathname).toBe('/imoveis')
-    expect(window.location.search).toBe('')
-    expect(
-      screen.getByRole('heading', { name: 'Todos os imóveis' }),
-    ).toBeInTheDocument()
-    expect(screen.getAllByRole('article')).toHaveLength(10)
-
-    fireEvent.click(screen.getByRole('tab', { name: 'Comprar' }))
-    expect(window.location.search).toBe('?finalidade=Venda')
-    expect(
-      screen.getByRole('heading', { name: 'Imóveis à venda' }),
-    ).toBeInTheDocument()
-
-    fireEvent.click(screen.getByRole('tab', { name: 'Todos' }))
-    expect(window.location.search).toBe('')
-    expect(
-      screen.getByRole('heading', { name: 'Todos os imóveis' }),
-    ).toBeInTheDocument()
-    expect(screen.getAllByRole('article')).toHaveLength(10)
   })
 
   it('navigates home and scrolls to target section when clicking anchor links off-home', () => {
@@ -596,7 +526,7 @@ describe('App Home Page & Navigation', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Explorar imóveis' }))
     expect(window.location.pathname).toBe('/imoveis')
     expect(
-      screen.getByRole('heading', { name: 'Todos os imóveis' }),
+      screen.getByRole('heading', { name: 'Imóveis à venda' }),
     ).toBeInTheDocument()
 
     const mainNav = screen.getByRole('navigation', {
@@ -611,7 +541,7 @@ describe('App Home Page & Navigation', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Ver todos' }))
     expect(window.location.pathname).toBe('/imoveis')
     expect(
-      screen.getByRole('heading', { name: 'Todos os imóveis' }),
+      screen.getByRole('heading', { name: 'Imóveis à venda' }),
     ).toBeInTheDocument()
   })
 
@@ -672,7 +602,7 @@ describe('App Home Page & Navigation', () => {
   })
 
   it('sorts listings on /imoveis and variations via catalog sort selector and URL query param', () => {
-    window.history.pushState({}, '', '/imoveis?finalidade=Venda')
+    window.history.pushState({}, '', '/imoveis')
     render(<App />)
 
     expect(
@@ -690,38 +620,14 @@ describe('App Home Page & Navigation', () => {
       ),
     )
     expect(sortButton).toHaveTextContent('Ordenar: Maior preço')
-    expect(window.location.search).toBe('?finalidade=Venda&ordenar=maior-preco')
+    expect(window.location.search).toBe('?ordenar=maior-preco')
     expect(
       screen.getByRole('heading', { name: 'Imóveis à venda' }),
     ).toBeInTheDocument()
 
     const cardsDesc = screen.getAllByRole('article')
     expect(within(cardsDesc[0]).getByRole('heading')).toHaveTextContent(
-      'Cobertura duplex na Barra Sul, Balneário Camboriú',
-    )
-
-    fireEvent.click(sortButton)
-    fireEvent.click(
-      within(screen.getByRole('listbox', { name: 'Ordenar imóveis' })).getByRole(
-        'option',
-        { name: 'Menor área (m²)' },
-      ),
-    )
-    expect(window.location.search).toBe('?finalidade=Venda&ordenar=menor-area')
-    const cardsAreaAsc = screen.getAllByRole('article')
-    expect(within(cardsAreaAsc[0]).getByRole('heading')).toHaveTextContent(
-      'Apartamento com 3 quartos em Balneário Camboriú, no Centro',
-    )
-
-    // Preserves sort when switching compact purpose tab to Todos
-    fireEvent.click(screen.getByRole('tab', { name: 'Todos' }))
-    expect(window.location.search).toBe('?ordenar=menor-area')
-    expect(
-      screen.getByRole('heading', { name: 'Todos os imóveis' }),
-    ).toBeInTheDocument()
-    const cardsAllAreaAsc = screen.getAllByRole('article')
-    expect(within(cardsAllAreaAsc[0]).getByRole('heading')).toHaveTextContent(
-      'Apartamento para locação no bairro Pioneiros',
+      'Apartamento duplex na Barra Sul, Balneário Camboriú',
     )
   })
 
@@ -821,7 +727,7 @@ describe('App Home Page & Navigation', () => {
   })
 
   it('scrolls instantly to top on route navigation and returns to the last search from property details', () => {
-    window.history.pushState({}, '', '/imoveis?finalidade=Venda&ordenar=maior-preco')
+    window.history.pushState({}, '', '/imoveis?ordenar=maior-preco')
     const { unmount } = render(<App />)
 
     const cards = screen.getAllByRole('article')
@@ -836,12 +742,12 @@ describe('App Home Page & Navigation', () => {
     })
     expect(backLink).toHaveAttribute(
       'href',
-      '/imoveis?finalidade=Venda&ordenar=maior-preco',
+      '/imoveis?ordenar=maior-preco',
     )
 
     fireEvent.click(backLink)
     expect(window.location.pathname).toBe('/imoveis')
-    expect(window.location.search).toBe('?finalidade=Venda&ordenar=maior-preco')
+    expect(window.location.search).toBe('?ordenar=maior-preco')
     expect(
       screen.getByRole('heading', { name: 'Imóveis à venda' }),
     ).toBeInTheDocument()
@@ -852,7 +758,7 @@ describe('App Home Page & Navigation', () => {
     render(<App />)
     expect(
       screen.getByRole('link', { name: /Voltar para a busca/i }),
-    ).toHaveAttribute('href', '/imoveis?finalidade=Venda&ordenar=maior-preco')
+    ).toHaveAttribute('href', '/imoveis?ordenar=maior-preco')
   })
 
   it('toggles favorite from property details page and syncs with /favoritos', () => {

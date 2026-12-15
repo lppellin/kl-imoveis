@@ -139,7 +139,7 @@ describe('seo.ts', () => {
     const db = createMockDb([])
     const meta = await resolveRouteSeo(
       new URL(
-        `${SITE_URL}/imoveis?finalidade=Venda&tipo=Apartamento&cidade=Itapema&bairro=Meia%20Praia&ordenar=menor-preco`,
+        `${SITE_URL}/imoveis?tipo=Apartamento&cidade=Itapema&bairro=Meia%20Praia&ordenar=menor-preco`,
       ),
       SITE_URL,
       db,
@@ -150,14 +150,14 @@ describe('seo.ts', () => {
     expect(meta.title).toContain('à venda')
     expect(meta.title).toContain('Meia Praia, Itapema')
     expect(meta.canonical).toBe(
-      `${SITE_URL}/imoveis?finalidade=Venda&tipo=Apartamento&cidade=Itapema&bairro=Meia+Praia`,
+      `${SITE_URL}/imoveis?tipo=Apartamento&cidade=Itapema&bairro=Meia+Praia`,
     )
     expect(meta.canonical).not.toContain('ordenar')
     expect(meta.jsonLd?.['@type']).toBe('CollectionPage')
 
     const unfiltered = await resolveRouteSeo(new URL(`${SITE_URL}/imoveis`), SITE_URL, db)
     expect(unfiltered.canonical).toBe(`${SITE_URL}/imoveis`)
-    expect(unfiltered.title).toContain('Imóveis à venda e para alugar')
+    expect(unfiltered.title).toContain('Imóveis à venda')
   })
 
   it('resolves /imovel/:code from D1 with cover image and RealEstateListing JSON-LD', async () => {
@@ -354,6 +354,7 @@ describe('seo.ts', () => {
     expect(text).toContain('Disallow: /favoritos')
     expect(text).toContain('Disallow: /auth/')
     expect(text).toContain('Disallow: /images')
+    expect(text).toContain('Disallow: /videos')
     expect(text).toContain('Disallow: /properties')
     expect(text).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`)
   })
@@ -379,8 +380,7 @@ describe('seo.ts', () => {
     const xml = await res.text()
     expect(xml).toContain(`<loc>${SITE_URL}/</loc>`)
     expect(xml).toContain(`<loc>${SITE_URL}/imoveis</loc>`)
-    expect(xml).toContain(`<loc>${SITE_URL}/imoveis?finalidade=Venda</loc>`)
-    expect(xml).toContain(`<loc>${SITE_URL}/imoveis?finalidade=Aluguel</loc>`)
+    expect(xml).not.toContain('finalidade=Aluguel')
     expect(xml).toContain(`<loc>${SITE_URL}/imovel/KL-101</loc>`)
     expect(xml).toContain(`<loc>${SITE_URL}/imovel/KL%26103</loc>`)
     expect(xml).toContain('<lastmod>2026-12-05</lastmod>')

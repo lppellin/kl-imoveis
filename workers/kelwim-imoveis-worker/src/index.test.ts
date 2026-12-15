@@ -70,6 +70,7 @@ function createMockD1(initialRows: PropertyRow[] = []) {
               iptu,
               price,
               images,
+              videos,
               description,
               latitude,
               longitude,
@@ -96,6 +97,7 @@ function createMockD1(initialRows: PropertyRow[] = []) {
               string | null,
               number | null,
               number,
+              string,
               string,
               string | null,
               number | null,
@@ -132,6 +134,7 @@ function createMockD1(initialRows: PropertyRow[] = []) {
               iptu,
               price,
               images,
+              videos,
               description,
               latitude,
               longitude,
@@ -163,6 +166,7 @@ function createMockD1(initialRows: PropertyRow[] = []) {
               iptu,
               price,
               images,
+              videos,
               description,
               latitude,
               longitude,
@@ -188,6 +192,7 @@ function createMockD1(initialRows: PropertyRow[] = []) {
               string | null,
               number | null,
               number,
+              string,
               string,
               string | null,
               number | null,
@@ -229,6 +234,7 @@ function createMockD1(initialRows: PropertyRow[] = []) {
               iptu,
               price,
               images,
+              videos,
               description,
               latitude,
               longitude,
@@ -939,7 +945,7 @@ describe('kelwim-imoveis worker', () => {
     expect(sitemapRes.status).toBe(200)
     expect(sitemapRes.headers.get('Content-Type')).toContain('application/xml')
     const sitemapXml = await sitemapRes.text()
-    expect(sitemapXml).toContain('<loc>https://kelwimlongoimoveis.com.br/imoveis?finalidade=Venda</loc>')
+    expect(sitemapXml).toContain('<loc>https://kelwimlongoimoveis.com.br/imoveis</loc>')
     expect(sitemapXml).toContain('<loc>https://kelwimlongoimoveis.com.br/imovel/KL-101</loc>')
     expect(sitemapXml).not.toContain('KL-102')
   })
@@ -1102,5 +1108,324 @@ describe('kelwim-imoveis worker', () => {
     expect(mixedRes.status).toBe(200)
     expect(await mixedRes.json()).toEqual({ deleted: 1 })
     expect(del).toHaveBeenCalledWith(['properties/2026/12/ok.webp'])
+  })
+
+  it('persists, validates, and updates property videos via POST, GET, and PUT', async () => {
+    const { env } = createMockEnv()
+    const { token } = await loginAndGetToken(env)
+
+    const sampleVideos = [
+      {
+        url: 'https://cdn.example.com/properties/videos/2026/12/a.mp4',
+        posterUrl: 'https://cdn.example.com/properties/2026/12/a.webp',
+      },
+    ]
+
+    // POST with videos stores and returns videos on POST, GET /properties, and GET /admin/properties
+    const createWithVideosRes = await worker.fetch(
+      new Request('https://worker.test/properties', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ...SAMPLE_PROPERTY_PAYLOAD,
+          code: 'KL-VID-1',
+          videos: sampleVideos,
+        }),
+      }),
+      env,
+    )
+    expect(createWithVideosRes.status).toBe(201)
+    const createdWithVideos = (await createWithVideosRes.json()) as {
+      id: string
+      videos: Array<{ url: string; posterUrl?: string }>
+    }
+    expect(createdWithVideos.videos).toEqual(sampleVideos)
+
+    const publicListRes = await worker.fetch(
+      new Request('https://worker.test/properties', { method: 'GET' }),
+      env,
+    )
+    expect(publicListRes.status).toBe(200)
+    const publicList = (await publicListRes.json()) as Array<{
+      id: string
+      videos: Array<{ url: string; posterUrl?: string }>
+    }>
+    expect(publicList.find((p) => p.id === createdWithVideos.id)?.videos).toEqual(sampleVideos)
+
+    const adminListRes = await worker.fetch(
+      new Request('https://worker.test/admin/properties', {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${token}` },
+      }),
+      env,
+    )
+    expect(adminListRes.status).toBe(200)
+    const adminList = (await adminListRes.json()) as Array<{
+      id: string
+      videos: Array<{ url: string; posterUrl?: string }>
+    }>
+    expect(adminList.find((p) => p.id === createdWithVideos.id)?.videos).toEqual(sampleVideos)
+
+    // POST without videos returns videos: []
+    const createWithoutVideosRes = await worker.fetch(
+      new Request('https://worker.test/properties', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ...SAMPLE_PROPERTY_PAYLOAD,
+          code: 'KL-VID-2',
+        }),
+      }),
+      env,
+    )
+    expect(createWithoutVideosRes.status).toBe(201)
+    const createdWithoutVideos = (await createWithoutVideosRes.json()) as {
+      videos: Array<{ url: string; posterUrl?: string }>
+    }
+    expect(createdWithoutVideos.videos).toEqual([])
+
+    // POST rejects > 10 videos with 400
+    const elevenVideos = Array.from({ length: 11 }, (_, i) => ({
+      url: `https://cdn.example.com/properties/videos/2026/12/${i}.mp4`,
+    }))
+    const tooManyVideosRes = await worker.fetch(
+      new Request('https://worker.test/properties', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ...SAMPLE_PROPERTY_PAYLOAD,
+          code: 'KL-VID-3',
+          videos: elevenVideos,
+        }),
+      }),
+      env,
+    )
+    expect(tooManyVideosRes.status).toBe(400)
+
+    // POST rejects non-http(s) video URL with 400
+    const badVideoUrlRes = await worker.fetch(
+      new Request('https://worker.test/properties', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ...SAMPLE_PROPERTY_PAYLOAD,
+          code: 'KL-VID-4',
+          videos: [{ url: 'javascript:alert(1)' }],
+        }),
+      }),
+      env,
+    )
+    expect(badVideoUrlRes.status).toBe(400)
+
+    // POST rejects non-http(s) posterUrl with 400
+    const badPosterUrlRes = await worker.fetch(
+      new Request('https://worker.test/properties', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ...SAMPLE_PROPERTY_PAYLOAD,
+          code: 'KL-VID-5',
+          videos: [
+            {
+              url: 'https://cdn.example.com/properties/videos/2026/12/ok.mp4',
+              posterUrl: 'data:image/webp;base64,AAAA',
+            },
+          ],
+        }),
+      }),
+      env,
+    )
+    expect(badPosterUrlRes.status).toBe(400)
+
+    // PUT updates videos
+    const updatedVideos = [
+      { url: 'https://cdn.example.com/properties/videos/2026/12/b.mp4' },
+    ]
+    const updateRes = await worker.fetch(
+      new Request(`https://worker.test/properties/${createdWithVideos.id}`, {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ...SAMPLE_PROPERTY_PAYLOAD,
+          code: 'KL-VID-1',
+          videos: updatedVideos,
+        }),
+      }),
+      env,
+    )
+    expect(updateRes.status).toBe(200)
+    const updatedProperty = (await updateRes.json()) as {
+      id: string
+      videos: Array<{ url: string; posterUrl?: string }>
+    }
+    expect(updatedProperty.videos).toEqual(updatedVideos)
+  })
+
+  it('uploads valid mp4 video via POST /videos to R2 with cache headers and returns public URL', async () => {
+    const { env, put } = createMockEnv()
+    const { token } = await loginAndGetToken(env)
+
+    // ISO Base Media File Format header: box size (20 bytes) + 'ftyp' + 'isom'
+    const mp4Header = new Uint8Array([
+      0x00, 0x00, 0x00, 0x14, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d,
+      0x00, 0x00, 0x02, 0x00, 0x69, 0x73, 0x6f, 0x6d,
+    ])
+    const formData = new FormData()
+    formData.append('file', new File([mp4Header], 'tour.mp4', { type: 'video/mp4' }))
+
+    const res = await worker.fetch(
+      new Request('https://worker.test/videos', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Origin: 'http://localhost:5173',
+        },
+        body: formData,
+      }),
+      env,
+    )
+
+    expect(res.status).toBe(201)
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('http://localhost:5173')
+    const data = (await res.json()) as { key: string; url: string }
+    expect(data.key).toMatch(/^properties\/videos\/\d{4}\/\d{2}\/.+\.mp4$/)
+    expect(data.url).toBe(`https://cdn.kelwim.com.br/${data.key}`)
+    expect(put).toHaveBeenCalledWith(
+      data.key,
+      expect.any(ArrayBuffer),
+      {
+        httpMetadata: {
+          contentType: 'video/mp4',
+          cacheControl: 'public, max-age=31536000, immutable',
+        },
+      },
+    )
+  })
+
+  it('rejects POST /videos when unauthenticated, non-MP4 MIME, invalid magic bytes, or oversized (>35 MB)', async () => {
+    const { env, put } = createMockEnv()
+    const { token } = await loginAndGetToken(env)
+
+    // Unauthenticated -> 401
+    const unauthRes = await worker.fetch(
+      new Request('https://worker.test/videos', { method: 'POST' }),
+      env,
+    )
+    expect(unauthRes.status).toBe(401)
+
+    // Non-multipart / missing file -> 400
+    const missingFileRes = await worker.fetch(
+      new Request('https://worker.test/videos', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: new FormData(),
+      }),
+      env,
+    )
+    expect(missingFileRes.status).toBe(400)
+
+    // Empty MP4 -> 413
+    const emptyForm = new FormData()
+    emptyForm.append('file', new File([], 'empty.mp4', { type: 'video/mp4' }))
+    const emptyRes = await worker.fetch(
+      new Request('https://worker.test/videos', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: emptyForm,
+      }),
+      env,
+    )
+    expect(emptyRes.status).toBe(413)
+
+    // Non-MP4 MIME -> 415
+    const webmForm = new FormData()
+    webmForm.append('file', new File([new Uint8Array(16)], 'tour.webm', { type: 'video/webm' }))
+    const webmRes = await worker.fetch(
+      new Request('https://worker.test/videos', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: webmForm,
+      }),
+      env,
+    )
+    expect(webmRes.status).toBe(415)
+
+    // video/mp4 MIME with invalid magic bytes -> 415
+    const spoofedForm = new FormData()
+    spoofedForm.append(
+      'file',
+      new File(['not-an-mp4-video-header'], 'fake.mp4', { type: 'video/mp4' }),
+    )
+    const spoofedRes = await worker.fetch(
+      new Request('https://worker.test/videos', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: spoofedForm,
+      }),
+      env,
+    )
+    expect(spoofedRes.status).toBe(415)
+
+    // Exceeding 35 MB (36_700_160 bytes) -> 413
+    const oversizedFile = new File([new Uint8Array(20)], 'huge.mp4', { type: 'video/mp4' })
+    Object.defineProperty(oversizedFile, 'size', { value: 36_700_161 })
+    const oversizedReq = new Request('https://worker.test/videos', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    vi.spyOn(oversizedReq, 'formData').mockResolvedValue({
+      get: (name: string) => (name === 'file' ? oversizedFile : null),
+    } as unknown as FormData)
+
+    const oversizedRes = await worker.fetch(oversizedReq, env)
+    expect(oversizedRes.status).toBe(413)
+    expect(put).not.toHaveBeenCalled()
+  })
+
+  it('deletes both properties/videos/* and properties/* poster keys via DELETE /images', async () => {
+    const { env, del } = createMockEnv()
+    const { token } = await loginAndGetToken(env)
+
+    const res = await worker.fetch(
+      new Request('https://worker.test/images', {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          urls: [
+            'https://cdn.kelwim.com.br/properties/videos/2026/12/tour.mp4',
+            'https://cdn.kelwim.com.br/properties/2026/12/poster.webp',
+          ],
+        }),
+      }),
+      env,
+    )
+
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ deleted: 2 })
+    expect(del).toHaveBeenCalledWith([
+      'properties/videos/2026/12/tour.mp4',
+      'properties/2026/12/poster.webp',
+    ])
   })
 })

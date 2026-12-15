@@ -1,6 +1,20 @@
-import { LazyMotion, MotionConfig, domAnimation } from 'motion/react'
+import {
+  LazyMotion,
+  MotionConfig,
+  MotionGlobalConfig,
+  animate,
+  domMax,
+  useInView,
+  useReducedMotion,
+} from 'motion/react'
 import * as m from 'motion/react-m'
-import type { ReactNode } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ImgHTMLAttributes,
+  type ReactNode,
+} from 'react'
 import { EDITORIAL_EASE } from './motionTokens'
 
 interface MotionProviderProps {
@@ -9,7 +23,7 @@ interface MotionProviderProps {
 
 export function MotionProvider({ children }: MotionProviderProps) {
   return (
-    <LazyMotion features={domAnimation} strict>
+    <LazyMotion features={domMax} strict>
       <MotionConfig reducedMotion="user">{children}</MotionConfig>
     </LazyMotion>
   )
@@ -28,7 +42,7 @@ export function Reveal({
   className,
   delay = 0,
   y = 20,
-  duration = 0.6,
+  duration = 0.75,
 }: RevealProps) {
   return (
     <m.div
@@ -43,6 +57,117 @@ export function Reveal({
   )
 }
 
+interface StaggerCardProps {
+  children: ReactNode
+  index: number
+  className?: string
+}
+
+export function StaggerCard({ children, index, className }: StaggerCardProps) {
+  return (
+    <m.div
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{
+        duration: 0.52,
+        delay: Math.min(index, 7) * 0.065,
+        ease: EDITORIAL_EASE,
+      }}
+      className={className}
+    >
+      {children}
+    </m.div>
+  )
+}
+
+export function FadeImage({
+  className = '',
+  onLoad,
+  onError,
+  src,
+  ...props
+}: ImgHTMLAttributes<HTMLImageElement>) {
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null)
+  const isLoaded = src !== undefined && loadedSrc === src
+
+  return (
+    <img
+      {...props}
+      src={src}
+      ref={(node) => {
+        if (node && src && node.complete && node.naturalWidth > 0) {
+          setLoadedSrc(src)
+        }
+      }}
+      onLoad={(event) => {
+        if (src) setLoadedSrc(src)
+        onLoad?.(event)
+      }}
+      onError={(event) => {
+        if (src) setLoadedSrc(src)
+        onError?.(event)
+      }}
+      className={`${className} transition-opacity duration-500 ease-out motion-reduce:transition-none ${
+        isLoaded ? 'opacity-100' : 'opacity-0'
+      }`}
+    />
+  )
+}
+
+interface AnimatedCounterProps {
+  target: number
+  decimals?: number
+  prefix?: string
+  suffix?: string
+}
+
+function formatCounterValue(value: number, decimals: number): string {
+  const fixed = decimals > 0 ? value.toFixed(decimals) : String(Math.round(value))
+  return fixed.replace('.', ',')
+}
+
+export function AnimatedCounter({
+  target,
+  decimals = 0,
+  prefix = '',
+  suffix = '',
+}: AnimatedCounterProps) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const isInView = useInView(ref, { once: true, amount: 0.5 })
+  const prefersReducedMotion = useReducedMotion()
+  const [displayValue, setDisplayValue] = useState<number | null>(null)
+  const hasAnimatedRef = useRef(false)
+
+  useEffect(() => {
+    if (
+      !isInView ||
+      hasAnimatedRef.current ||
+      prefersReducedMotion ||
+      MotionGlobalConfig.skipAnimations ||
+      target <= 0
+    ) {
+      return
+    }
+    hasAnimatedRef.current = true
+    const controls = animate(0, target, {
+      duration: 0.85,
+      ease: EDITORIAL_EASE,
+      onUpdate: (latest) => setDisplayValue(latest),
+    })
+    return () => controls.stop()
+  }, [isInView, prefersReducedMotion, target])
+
+  const shown = displayValue ?? target
+
+  return (
+    <span ref={ref} className="tabular-nums">
+      {prefix}
+      {formatCounterValue(shown, decimals)}
+      {suffix}
+    </span>
+  )
+}
+
 interface PropertyCardSkeletonGridProps {
   count?: number
   className?: string
@@ -54,7 +179,7 @@ export function PropertyCardSkeletonGrid({
 }: PropertyCardSkeletonGridProps) {
   return (
     <div role="status" aria-live="polite" className={className}>
-      <span className="sr-only">Carregando imóveis...</span>
+      <span className="sr-only">Carregando imóveis…</span>
       {Array.from({ length: count }, (_, idx) => (
         <div
           key={idx}

@@ -13,12 +13,7 @@ import { createPortal } from 'react-dom'
 import { HERO_IMAGE_URL } from '../data/properties'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useModalFocusTrap } from '../hooks/useModalFocusTrap'
-import type {
-  Property,
-  PropertyPurpose,
-  PropertyType,
-  SearchCriteria,
-} from '../types/property'
+import type { Property, SearchCriteria } from '../types/property'
 import {
   countActiveAdvancedFilters,
   filterProperties,
@@ -29,37 +24,26 @@ import { areSearchCriteriaEqual } from '../utils/searchQueryParams'
 import { EDITORIAL_EASE, SHEET_EASE } from './motion/motionTokens'
 import { SearchAdvancedPanel } from './search/SearchAdvancedPanel'
 import { SearchFilterBar } from './search/SearchFilterBar'
-import { SearchWizardCards } from './search/SearchWizardCards'
 
 interface HeroSearchProps {
   properties: Property[]
   onSearch: (criteria: SearchCriteria) => void
   compact?: boolean
   collapsibleOnMobile?: boolean
-  selectedPurpose?: PropertyPurpose | ''
   activeCriteria?: SearchCriteria
 }
-
-type WizardStep = 1 | 2 | 3
 
 export function HeroSearch({
   properties,
   onSearch,
   compact = false,
   collapsibleOnMobile = false,
-  selectedPurpose,
   activeCriteria,
 }: HeroSearchProps) {
   const isCompactViewport = useMediaQuery('(max-width: 1023px)')
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
-  const [step, setStep] = useState<WizardStep>(() => (compact ? 3 : 1))
   const [draft, setDraft] = useState<SearchCriteria>(() =>
-    activeCriteria
-      ? {
-          ...activeCriteria,
-          purpose: activeCriteria.purpose ?? selectedPurpose ?? '',
-        }
-      : { purpose: selectedPurpose ?? '' },
+    activeCriteria ? { ...activeCriteria } : {},
   )
   const [showAdvanced, setShowAdvanced] = useState(false)
   const [renderedAdvanced, setRenderedAdvanced] = useState(false)
@@ -68,65 +52,23 @@ export function HeroSearch({
   const mobileSheetRef = useRef<HTMLDivElement>(null)
   const hasCenteredRef = useRef(false)
   const ignoreScrollUntilRef = useRef(0)
-  const [prevSelectedPurpose, setPrevSelectedPurpose] = useState(selectedPurpose)
   const [prevActiveCriteria, setPrevActiveCriteria] = useState(activeCriteria)
 
-  if (compact && step !== 3) {
-    setStep(3)
-  }
-
-  const purposeChanged = selectedPurpose !== prevSelectedPurpose
   const criteriaChanged = !areSearchCriteriaEqual(
     activeCriteria,
     prevActiveCriteria,
   )
 
-  if (purposeChanged || criteriaChanged) {
-    const nextPurpose = selectedPurpose ?? ''
-    const switchedPurposeAwayFromDraft =
-      purposeChanged && nextPurpose !== (draft.purpose ?? '')
+  if (criteriaChanged) {
+    setPrevActiveCriteria(activeCriteria)
+    const nextDraft: SearchCriteria = activeCriteria ? { ...activeCriteria } : {}
+    setDraft(nextDraft)
 
-    if (purposeChanged) {
-      setPrevSelectedPurpose(selectedPurpose)
-    }
-    if (criteriaChanged) {
-      setPrevActiveCriteria(activeCriteria)
-    }
-
-    if (criteriaChanged) {
-      const nextDraft: SearchCriteria = activeCriteria
-        ? { ...activeCriteria }
-        : {}
-      if (switchedPurposeAwayFromDraft) {
-        nextDraft.purpose = nextPurpose
-        nextDraft.minPrice = undefined
-        nextDraft.maxPrice = undefined
-        setShowAdvanced(false)
-      }
-      setDraft(nextDraft)
-
-      const hasActive = activeCriteria
-        ? hasAnySearchCriteria(activeCriteria)
-        : false
-      if (!hasActive) {
-        setShowAdvanced(false)
-        if (!compact) {
-          setStep(1)
-        }
-      } else if (!compact && selectedPurpose && step === 1) {
-        setStep(2)
-      }
-    } else if (switchedPurposeAwayFromDraft) {
-      setDraft((prev) => ({
-        ...prev,
-        purpose: nextPurpose,
-        minPrice: undefined,
-        maxPrice: undefined,
-      }))
+    const hasActive = activeCriteria
+      ? hasAnySearchCriteria(activeCriteria)
+      : false
+    if (!hasActive) {
       setShowAdvanced(false)
-      if (!compact && selectedPurpose && step === 1) {
-        setStep(2)
-      }
     }
   }
 
@@ -134,11 +76,10 @@ export function HeroSearch({
     () =>
       getCatalogSearchOptions(
         properties,
-        draft.purpose,
         draft.types,
         draft.cities,
       ),
-    [properties, draft.purpose, draft.types, draft.cities],
+    [properties, draft.types, draft.cities],
   )
 
   if (properties.length > 0) {
@@ -182,11 +123,11 @@ export function HeroSearch({
   )
   const totalActiveFilterCount = useMemo(() => {
     let count = activeAdvancedCount
-    if (draft.purpose) count += 1
     if (draft.types && draft.types.length > 0) count += 1
     if (draft.cities && draft.cities.length > 0) count += 1
     if (draft.neighborhoods && draft.neighborhoods.length > 0) count += 1
     if (draft.minPrice || draft.maxPrice) count += 1
+    if (draft.minBedrooms && draft.minBedrooms > 0) count += 1
     return count
   }, [activeAdvancedCount, draft])
   const isMobileCollapsed =
@@ -194,7 +135,7 @@ export function HeroSearch({
   const showMobileFiltersHeader =
     compact && collapsibleOnMobile && isCompactViewport
   const canClearFilters = hasAnySearchCriteria(draft)
-  const isAdvancedOpen = step === 3 && showAdvanced
+  const isAdvancedOpen = showAdvanced
   useModalFocusTrap(isCompactViewport && isAdvancedOpen, mobileSheetRef)
   if (!isCompactViewport && isAdvancedOpen && !renderedAdvanced) {
     setRenderedAdvanced(true)
@@ -202,39 +143,6 @@ export function HeroSearch({
 
   const updateDraft = (patch: Partial<SearchCriteria>) => {
     setDraft((prev) => ({ ...prev, ...patch }))
-  }
-
-  const handleSelectPurpose = (purpose: PropertyPurpose | '') => {
-    setDraft({ purpose })
-    setStep(purpose ? 2 : 3)
-  }
-
-  const handleToggleType = (type: PropertyType) => {
-    setDraft((prev) => {
-      const current = prev.types ?? []
-      const exists = current.includes(type)
-      return {
-        ...prev,
-        types: exists ? current.filter((t) => t !== type) : [...current, type],
-      }
-    })
-  }
-
-  const handleContinueTypes = () => {
-    setDraft((prev) => ({ ...prev, types: prev.types ?? [] }))
-    setStep(3)
-  }
-
-  const handleSelectCompactPurpose = (purpose: PropertyPurpose | '') => {
-    const nextCriteria: SearchCriteria = {
-      ...draft,
-      purpose,
-      minPrice: undefined,
-      maxPrice: undefined,
-    }
-    setDraft(nextCriteria)
-    setShowAdvanced(false)
-    onSearch(nextCriteria)
   }
 
   const handleClearFilters = () => {
@@ -353,16 +261,16 @@ export function HeroSearch({
   }, [isAdvancedOpen, renderedAdvanced, isCompactViewport])
 
   useEffect(() => {
-    if (!showAdvanced || step !== 3 || !isCompactViewport) return
+    if (!showAdvanced || !isCompactViewport) return
     const prevOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
       document.body.style.overflow = prevOverflow
     }
-  }, [showAdvanced, step, isCompactViewport])
+  }, [showAdvanced, isCompactViewport])
 
   useEffect(() => {
-    if (!showAdvanced || step !== 3) return
+    if (!showAdvanced) return
 
     const handleOutside = (event: Event) => {
       if (isCompactViewport) return
@@ -388,7 +296,7 @@ export function HeroSearch({
       document.removeEventListener('touchstart', handleOutside)
       document.removeEventListener('keydown', handleKeyDown)
     }
-  }, [showAdvanced, step, isCompactViewport])
+  }, [showAdvanced, isCompactViewport])
 
   return (
     <section
@@ -402,7 +310,7 @@ export function HeroSearch({
           alt=""
           initial={compact ? false : { opacity: 0.7, scale: 1.04 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.9, ease: EDITORIAL_EASE }}
+          transition={{ duration: 1.1, ease: EDITORIAL_EASE }}
           className="h-full w-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[#131741]/78 via-[#131741]/52 to-[#131741]/72" />
@@ -418,7 +326,7 @@ export function HeroSearch({
             <m.span
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.04, ease: EDITORIAL_EASE }}
+              transition={{ duration: 0.55, delay: 0.04, ease: EDITORIAL_EASE }}
               className="mb-5 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-medium tracking-wide text-white/95 backdrop-blur"
             >
               <BadgeCheck
@@ -429,9 +337,9 @@ export function HeroSearch({
             </m.span>
 
             <m.h1
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.12, ease: EDITORIAL_EASE }}
+              transition={{ duration: 0.65, delay: 0.12, ease: EDITORIAL_EASE }}
               className="font-display max-w-2xl text-center text-4xl leading-tight font-semibold text-white sm:text-5xl lg:text-6xl"
             >
               O imóvel ideal,
@@ -439,12 +347,12 @@ export function HeroSearch({
               <span className="text-[#E95D13]">sem complicação.</span>
             </m.h1>
             <m.p
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.2, ease: EDITORIAL_EASE }}
+              transition={{ duration: 0.6, delay: 0.2, ease: EDITORIAL_EASE }}
               className="mt-4 max-w-xl text-center text-base text-white/85 sm:text-lg"
             >
-              Casas, apartamentos e terrenos para comprar ou alugar — com
+              Casas, apartamentos e terrenos à venda — com
               corretor de verdade do início ao fim.
             </m.p>
           </>
@@ -452,9 +360,9 @@ export function HeroSearch({
 
         <m.div
           ref={searchContainerRef}
-          initial={compact ? false : { opacity: 0, y: 20 }}
+          initial={compact ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: compact ? 0 : 0.26, ease: EDITORIAL_EASE }}
+          transition={{ duration: 0.65, delay: compact ? 0 : 0.26, ease: EDITORIAL_EASE }}
           className={`relative w-full scroll-mt-24 ${compact ? '' : 'mt-8 sm:mt-9'}`}
         >
           <div
@@ -471,13 +379,13 @@ export function HeroSearch({
                 key="collapsed"
                 initial={{ opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.22, ease: EDITORIAL_EASE }}
+                transition={{ duration: 0.32, ease: EDITORIAL_EASE }}
               >
                 <button
                   type="button"
                   aria-expanded={false}
                   onClick={() => setMobileSearchOpen(true)}
-                  className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm font-semibold text-[#1E1E40] transition-colors hover:bg-[#F6F2EA] active:scale-[0.99]"
+                  className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm font-semibold text-[#1E1E40] transition-[background-color,transform] duration-150 ease-out hover:bg-[#F6F2EA] active:scale-[0.96]"
                 >
                   <span className="flex items-center gap-2">
                     <SlidersHorizontal
@@ -497,32 +405,8 @@ export function HeroSearch({
                   />
                 </button>
               </m.div>
-            ) : step !== 3 ? (
-              <m.div
-                key={`wizard-step-${step}`}
-                initial={{ opacity: 0, x: 14 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
-              >
-                <SearchWizardCards
-                  step={step}
-                  selectedPurpose={draft.purpose ?? ''}
-                  selectedTypes={draft.types ?? []}
-                  purposeCounts={options.purposeCounts}
-                  typeCounts={options.typeCounts}
-                  onSelectPurpose={handleSelectPurpose}
-                  onToggleType={handleToggleType}
-                  onContinueTypes={handleContinueTypes}
-                  onBackToPurpose={() => setStep(1)}
-                />
-              </m.div>
             ) : (
-              <m.div
-                key="wizard-step-3"
-                initial={compact ? false : { opacity: 0, x: 14 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
-              >
+              <div>
                 {showMobileFiltersHeader && (
                   <div
                     data-testid="mobile-filters-header"
@@ -553,23 +437,17 @@ export function HeroSearch({
                 <SearchFilterBar
                   criteria={draft}
                   options={options}
-                  compact={compact}
                   showAdvanced={showAdvanced}
                   activeAdvancedCount={activeAdvancedCount}
                   previewCount={previewCount}
                   onChangeCriteria={updateDraft}
-                  onSelectCompactPurpose={handleSelectCompactPurpose}
                   onClearFilters={
                     showMobileFiltersHeader ? undefined : handleClearFilters
                   }
                   onToggleAdvanced={handleToggleAdvanced}
-                  onEditStep={(targetStep) => {
-                    setShowAdvanced(false)
-                    setStep(targetStep)
-                  }}
                   onSubmit={handleSubmit}
                 />
-              </m.div>
+              </div>
             )}
           </div>
 

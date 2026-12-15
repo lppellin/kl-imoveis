@@ -1,15 +1,12 @@
 import type {
-  PropertyPurpose,
   PropertySortOption,
   PropertyType,
   SearchCriteria,
 } from '../types/property'
 
-const VALID_PURPOSES = new Set<PropertyPurpose>(['Venda', 'Aluguel'])
 const VALID_TYPES = new Set<PropertyType>([
   'Casa',
   'Apartamento',
-  'Cobertura',
   'Terreno',
 ])
 const SORT_TO_PARAM: Record<Exclude<PropertySortOption, 'recent'>, string> = {
@@ -52,11 +49,6 @@ function cleanUniqueList(rawValues?: string[]): string[] {
 export function parseSearchCriteria(search: string): SearchCriteria {
   const params = new URLSearchParams(search)
   const criteria: SearchCriteria = {}
-
-  const purpose = params.get('finalidade')?.trim()
-  if (purpose && VALID_PURPOSES.has(purpose as PropertyPurpose)) {
-    criteria.purpose = purpose as PropertyPurpose
-  }
 
   const types = cleanUniqueList(params.getAll('tipo')).filter((t) =>
     VALID_TYPES.has(t as PropertyType),
@@ -135,7 +127,6 @@ export function serializeSearchCriteria(criteria: SearchCriteria): string {
     }
   }
 
-  setText('finalidade', criteria.purpose)
   setList('tipo', criteria.types)
   setList('cidade', criteria.cities)
   setList('bairro', criteria.neighborhoods)

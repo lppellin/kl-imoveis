@@ -742,7 +742,7 @@ export function PropertyFormModal({
       aria-modal="true"
       aria-labelledby="property-modal-title"
     >
-      <div className="animate-scale-in flex h-dvh w-full max-w-3xl flex-col overflow-hidden rounded-none bg-white shadow-xl sm:h-[min(90dvh,54rem)] sm:rounded-2xl">
+      <div className="animate-scale-in flex h-dvh w-full max-w-3xl flex-col overflow-clip rounded-none bg-white shadow-xl sm:h-[min(90dvh,54rem)] sm:rounded-2xl">
         <div className="flex shrink-0 items-center justify-between border-b border-neutral-200 px-4 py-3.5 sm:px-6 sm:py-4">
           <h2
             id="property-modal-title"
@@ -772,7 +772,7 @@ export function PropertyFormModal({
             }
           }}
           noValidate
-          className="flex min-h-0 flex-1 flex-col overflow-hidden"
+          className="flex min-h-0 flex-1 flex-col"
         >
           <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6">
             {error && (
@@ -1290,7 +1290,7 @@ export function PropertyFormModal({
                   onDragOver={handleDropZoneDragOver}
                   onDragLeave={handleDropZoneDragLeave}
                   onDrop={handleDropZoneDrop}
-                  className={`rounded-xl border-2 border-dashed p-4 text-center transition ${
+                  className={`relative rounded-xl border-2 border-dashed p-4 text-center transition ${
                     isDragging
                       ? 'border-[#E95D13] bg-[#E95D13]/5'
                       : 'border-neutral-300 bg-[#F6F2EA] hover:border-neutral-400'

@@ -12,10 +12,10 @@ const DROPDOWN_PANEL_CLASS =
   'animate-slide-down absolute top-[calc(100%+0.4rem)] z-50 w-full min-w-[210px] rounded-2xl border border-transparent bg-white p-1.5 shadow-[0_0_0_1px_oklch(0_0_0/0.08),0_20px_40px_-14px_rgba(19,23,65,0.24)]'
 
 function getTriggerClass(isOpen: boolean, extraClass = ''): string {
-  return `flex h-11 cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 text-left text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E95D13] ${
+  return `flex h-11 cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 text-left text-sm font-medium transition-colors focus-visible:border-[#E95D13] focus-visible:ring-2 focus-visible:ring-[#E95D13]/15 focus-visible:outline-none ${
     isOpen
       ? 'border-[#E95D13] bg-white text-[#1E1E40] ring-2 ring-[#E95D13]/15'
-      : 'border-[#1E1E40]/15 bg-white text-[#1E1E40] hover:border-[#E95D13]/40'
+      : 'border-[#1E1E40]/50 bg-white text-[#1E1E40] hover:border-[#E95D13]/60'
   } ${extraClass}`
 }
 
@@ -255,24 +255,28 @@ export interface SingleSelectOption<T extends string> {
 }
 
 interface SingleSelectProps<T extends string> {
+  id?: string
   label: string
   value: T
   options: Array<SingleSelectOption<T>>
   onChange: (value: T) => void
   prefix?: string
   icon?: ReactNode
+  className?: string
 }
 
 /**
  * Single-select dropdown matching the search bar dropdown design.
  */
 export function SingleSelect<T extends string>({
+  id,
   label,
   value,
   options,
   onChange,
   prefix,
   icon,
+  className = 'font-semibold',
 }: SingleSelectProps<T>) {
   const [isOpen, setIsOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -290,6 +294,7 @@ export function SingleSelect<T extends string>({
       <button
         ref={triggerRef}
         type="button"
+        id={id}
         aria-label={prefix ? `${label} — ${displayLabel}` : `${label}: ${displayLabel}`}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
@@ -300,7 +305,7 @@ export function SingleSelect<T extends string>({
             setIsOpen(true)
           }
         }}
-        className={getTriggerClass(isOpen, 'font-semibold')}
+        className={getTriggerClass(isOpen, className)}
       >
         <span className="flex min-w-0 items-center gap-2">
           {icon}

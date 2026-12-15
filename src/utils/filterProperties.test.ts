@@ -32,7 +32,7 @@ const sampleProperties: Property[] = [
     code: 'KL-102',
     title: 'Apartamento frente mar',
     type: 'Apartamento',
-    purpose: 'Aluguel',
+    purpose: 'Venda',
     neighborhood: 'Praia Brava',
     city: 'Itajaí',
     state: 'SC',
@@ -48,8 +48,8 @@ const sampleProperties: Property[] = [
   {
     id: '3',
     code: 'KL-103',
-    title: 'Cobertura duplex',
-    type: 'Cobertura',
+    title: 'Terreno amplo',
+    type: 'Terreno',
     purpose: 'Venda',
     neighborhood: 'Barra Sul',
     city: 'Balneário Camboriú',
@@ -70,19 +70,13 @@ describe('filterProperties', () => {
     expect(filterProperties(sampleProperties, {})).toHaveLength(3)
   })
 
-  it('filters by purpose (Venda or Aluguel)', () => {
-    const result = filterProperties(sampleProperties, { purpose: 'Aluguel' })
-    expect(result).toHaveLength(1)
-    expect(result[0].code).toBe('KL-102')
-  })
-
   it('filters by single or multiple property types', () => {
     const single = filterProperties(sampleProperties, { types: ['Casa'] })
     expect(single).toHaveLength(1)
     expect(single[0].code).toBe('KL-101')
 
     const multi = filterProperties(sampleProperties, {
-      types: ['Casa', 'Cobertura'],
+      types: ['Casa', 'Terreno'],
     })
     expect(multi.map((p) => p.code)).toEqual(['KL-101', 'KL-103'])
   })
@@ -117,7 +111,6 @@ describe('filterProperties', () => {
 
   it('filters by minBedrooms, minSuites, minBathrooms, minParkingSpaces, area range, price range, and furnishedStatus', () => {
     const byRoomsAndArea = filterProperties(sampleProperties, {
-      purpose: 'Venda',
       minBedrooms: 3,
       minSuites: 2,
       minBathrooms: 3,
@@ -134,7 +127,7 @@ describe('filterProperties', () => {
 
   it('filters by property code case-insensitively and ignores other filters when code is set', () => {
     const result = filterProperties(sampleProperties, {
-      purpose: 'Aluguel',
+      types: ['Apartamento'],
       code: '  kl-101 ',
     })
     expect(result).toHaveLength(1)
@@ -146,19 +139,16 @@ describe('getCatalogSearchOptions', () => {
   it('computes counts, sorted cities, multi-city scoped neighborhoods, and furnished statuses from properties', () => {
     const options = getCatalogSearchOptions(
       sampleProperties,
-      'Venda',
       [],
       ['Balneário Camboriú'],
     )
 
-    expect(options.purposeCounts).toEqual({ Venda: 2, Aluguel: 1 })
     expect(options.typeCounts).toEqual({
       Casa: 1,
-      Apartamento: 0,
-      Cobertura: 1,
-      Terreno: 0,
+      Apartamento: 1,
+      Terreno: 1,
     })
-    expect(options.cities).toEqual(['Balneário Camboriú'])
+    expect(options.cities).toEqual(['Balneário Camboriú', 'Itajaí'])
     expect(options.neighborhoods).toEqual(['Barra Sul', 'Centro'])
     expect(options.furnishedStatuses).toEqual([
       'Mobília parcial',
@@ -168,7 +158,6 @@ describe('getCatalogSearchOptions', () => {
 
     const multiTypeOptions = getCatalogSearchOptions(
       sampleProperties,
-      '',
       ['Casa', 'Apartamento'],
       [],
     )
@@ -177,7 +166,6 @@ describe('getCatalogSearchOptions', () => {
 
     const multiCityOptions = getCatalogSearchOptions(
       sampleProperties,
-      '',
       [],
       ['Balneário Camboriú', 'Itajaí'],
     )
@@ -188,15 +176,14 @@ describe('getCatalogSearchOptions', () => {
     ])
   })
 
-  it('falls back to all catalog cities when selected purpose/type has no matches', () => {
+  it('falls back to all catalog cities when selected type has no matches', () => {
     const options = getCatalogSearchOptions(
-      sampleProperties,
-      'Aluguel',
+      sampleProperties.slice(0, 2),
       ['Terreno'],
       [],
     )
     expect(options.cities).toEqual(['Balneário Camboriú', 'Itajaí'])
-    expect(options.neighborhoods).toEqual(['Barra Sul', 'Centro', 'Praia Brava'])
+    expect(options.neighborhoods).toEqual(['Centro', 'Praia Brava'])
   })
 })
 
@@ -206,13 +193,13 @@ describe('criteria helpers', () => {
     expect(hasAnySearchCriteria({})).toBe(false)
 
     const advanced = {
-      purpose: 'Venda' as const,
+      types: ['Casa' as const],
       minBedrooms: 2,
       minParkingSpaces: 1,
       minAreaM2: 80,
       code: 'KL-101',
     }
-    expect(countActiveAdvancedFilters(advanced)).toBe(4)
+    expect(countActiveAdvancedFilters(advanced)).toBe(3)
     expect(hasAnySearchCriteria(advanced)).toBe(true)
     expect(hasAnySearchCriteria({ sort: 'price-asc' })).toBe(false)
   })

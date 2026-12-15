@@ -11,7 +11,6 @@ describe('searchQueryParams', () => {
     expect(serializeSearchCriteria({})).toBe('')
     expect(
       serializeSearchCriteria({
-        purpose: '',
         types: [],
         cities: ['   ', ''],
         neighborhoods: [],
@@ -22,13 +21,12 @@ describe('searchQueryParams', () => {
 
   it('serializes and parses all SearchCriteria fields including multi-type, multi-city and multi-neighborhood in round-trip', () => {
     const criteria: SearchCriteria = {
-      purpose: 'Aluguel',
       types: ['Apartamento', 'Casa'],
       cities: ['Balneário Camboriú', 'Itapema'],
       neighborhoods: ['Centro', 'Meia Praia'],
       locationQuery: 'SC',
-      minPrice: 2000,
-      maxPrice: 5000,
+      minPrice: 500000,
+      maxPrice: 1200000,
       minBedrooms: 2,
       minSuites: 1,
       minBathrooms: 2,
@@ -41,7 +39,6 @@ describe('searchQueryParams', () => {
 
     const serialized = serializeSearchCriteria(criteria)
     expect(serialized.startsWith('?')).toBe(true)
-    expect(serialized).toContain('finalidade=Aluguel')
     expect(serialized).toContain('tipo=Apartamento')
     expect(serialized).toContain('tipo=Casa')
     expect(serialized).toContain('cidade=Itapema')
@@ -62,20 +59,20 @@ describe('searchQueryParams', () => {
   it('compares two SearchCriteria objects canonically', () => {
     expect(
       areSearchCriteriaEqual(
-        { purpose: 'Venda', cities: [] },
-        { purpose: 'Venda' },
+        { types: ['Casa'], cities: [] },
+        { types: ['Casa'] },
       ),
     ).toBe(true)
     expect(
       areSearchCriteriaEqual(
-        { purpose: 'Venda', cities: ['Itapema', 'Itajaí'] },
-        { purpose: 'Venda', cities: ['Itajaí', 'Itapema'] },
+        { cities: ['Itapema', 'Itajaí'] },
+        { cities: ['Itajaí', 'Itapema'] },
       ),
     ).toBe(true)
     expect(
       areSearchCriteriaEqual(
-        { purpose: 'Venda', minPrice: 1000 },
-        { purpose: 'Venda', minPrice: 2000 },
+        { minPrice: 1000 },
+        { minPrice: 2000 },
       ),
     ).toBe(false)
   })
@@ -83,8 +80,8 @@ describe('searchQueryParams', () => {
   it('serializes and parses sort option via ordenar query param', () => {
     expect(serializeSearchCriteria({ sort: 'recent' })).toBe('')
     expect(
-      serializeSearchCriteria({ purpose: 'Venda', sort: 'price-asc' }),
-    ).toBe('?finalidade=Venda&ordenar=menor-preco')
+      serializeSearchCriteria({ types: ['Casa'], sort: 'price-asc' }),
+    ).toBe('?tipo=Casa&ordenar=menor-preco')
     expect(serializeSearchCriteria({ sort: 'price-desc' })).toBe(
       '?ordenar=maior-preco',
     )

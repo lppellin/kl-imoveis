@@ -1,6 +1,5 @@
 import type {
   Property,
-  PropertyPurpose,
   PropertySortOption,
   PropertyType,
   SearchCriteria,
@@ -9,12 +8,10 @@ import type {
 export const PROPERTY_TYPE_PLURAL_LABELS: Record<PropertyType, string> = {
   Casa: 'Casas',
   Apartamento: 'Apartamentos',
-  Cobertura: 'Coberturas',
   Terreno: 'Terrenos',
 }
 
 export interface CatalogSearchOptions {
-  purposeCounts: Record<PropertyPurpose, number>
   typeCounts: Record<PropertyType, number>
   cities: string[]
   neighborhoods: string[]
@@ -71,9 +68,6 @@ export function filterProperties(
   const normalizedFurnished = criteria.furnishedStatus?.trim().toLowerCase()
 
   return properties.filter((property) => {
-    if (criteria.purpose && property.purpose !== criteria.purpose) {
-      return false
-    }
     if (selectedTypes.size > 0 && !selectedTypes.has(property.type)) {
       return false
     }
@@ -168,31 +162,21 @@ export function filterProperties(
  */
 export function getCatalogSearchOptions(
   properties: Property[],
-  purpose?: PropertyPurpose | '',
   types?: PropertyType[],
   cities?: string[],
 ): CatalogSearchOptions {
-  const purposeCounts: Record<PropertyPurpose, number> = {
-    Venda: 0,
-    Aluguel: 0,
-  }
   const typeCounts: Record<PropertyType, number> = {
     Casa: 0,
     Apartamento: 0,
-    Cobertura: 0,
     Terreno: 0,
   }
 
   for (const property of properties) {
-    purposeCounts[property.purpose] += 1
-    if (!purpose || property.purpose === purpose) {
-      typeCounts[property.type] += 1
-    }
+    typeCounts[property.type] += 1
   }
 
   const selectedTypes = new Set(types ?? [])
   const scoped = properties.filter((property) => {
-    if (purpose && property.purpose !== purpose) return false
     if (selectedTypes.size > 0 && !selectedTypes.has(property.type)) return false
     return true
   })
@@ -217,7 +201,6 @@ export function getCatalogSearchOptions(
   )
 
   return {
-    purposeCounts,
     typeCounts,
     cities: availableCities,
     neighborhoods,
@@ -230,7 +213,6 @@ export function getCatalogSearchOptions(
  */
 export function countActiveAdvancedFilters(criteria: SearchCriteria): number {
   let count = 0
-  if (criteria.minBedrooms && criteria.minBedrooms > 0) count += 1
   if (criteria.minSuites && criteria.minSuites > 0) count += 1
   if (criteria.minBathrooms && criteria.minBathrooms > 0) count += 1
   if (criteria.minParkingSpaces && criteria.minParkingSpaces > 0) count += 1
@@ -250,8 +232,7 @@ export function countActiveAdvancedFilters(criteria: SearchCriteria): number {
  */
 export function hasAnySearchCriteria(criteria: SearchCriteria): boolean {
   return Boolean(
-    criteria.purpose ||
-      (criteria.types && criteria.types.length > 0) ||
+    (criteria.types && criteria.types.length > 0) ||
       criteria.cities?.some((city) => city.trim()) ||
       criteria.neighborhoods?.some((neighborhood) => neighborhood.trim()) ||
       criteria.locationQuery?.trim() ||

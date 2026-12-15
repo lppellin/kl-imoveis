@@ -1,28 +1,34 @@
 import { BadgeCheck, Clock3, Home, Star } from 'lucide-react'
-import { Reveal } from './motion/MotionPrimitives'
+import { AnimatedCounter, Reveal } from './motion/MotionPrimitives'
 
 interface TrustMetric {
   icon: typeof BadgeCheck
-  value: string
+  target?: number
+  decimals?: number
+  valueSuffix?: string
+  staticValue?: string
   suffix?: string
   label: string
 }
 
 const VERIFIED_METRIC: TrustMetric = {
   icon: BadgeCheck,
-  value: '100%',
+  target: 100,
+  valueSuffix: '%',
   label: 'Anúncios verificados',
 }
 
 const RESPONSE_METRICS: TrustMetric[] = [
   {
     icon: Clock3,
-    value: '24h',
+    target: 24,
+    valueSuffix: 'h',
     label: 'Resposta do corretor',
   },
   {
     icon: Star,
-    value: '4,9',
+    target: 4.9,
+    decimals: 1,
     suffix: '/5',
     label: 'Avaliação dos clientes',
   },
@@ -41,11 +47,11 @@ export function TrustStats({
     VERIFIED_METRIC,
     {
       icon: Home,
-      value: isLoading
-        ? '...'
+      ...(isLoading
+        ? { staticValue: '…' }
         : availableCount > 0
-          ? `${availableCount}+`
-          : '0',
+          ? { target: availableCount, valueSuffix: '+' }
+          : { staticValue: '0' }),
       label:
         !isLoading && availableCount === 1
           ? 'Imóvel disponível'
@@ -65,9 +71,9 @@ export function TrustStats({
           return (
             <Reveal
               key={item.label}
-              delay={idx * 0.06}
+              delay={idx * 0.08}
               y={14}
-              duration={0.5}
+              duration={0.68}
               className="flex items-center gap-3"
             >
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E95D13]/10 text-[#E95D13] sm:h-11 sm:w-11">
@@ -75,9 +81,17 @@ export function TrustStats({
               </div>
               <div>
                 <p className="text-lg font-bold text-[#1E1E40]">
-                  {item.value}
+                  {item.target !== undefined ? (
+                    <AnimatedCounter
+                      target={item.target}
+                      decimals={item.decimals}
+                      suffix={item.valueSuffix}
+                    />
+                  ) : (
+                    item.staticValue
+                  )}
                   {item.suffix && (
-                    <span className="text-sm font-semibold text-[#1E1E40]/50">
+                    <span className="text-sm font-semibold text-[#1E1E40]/65">
                       {item.suffix}
                     </span>
                   )}

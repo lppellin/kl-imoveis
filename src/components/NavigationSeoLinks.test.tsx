@@ -8,18 +8,17 @@ import { PropertyDetails } from './PropertyDetails'
 import { SellRentCta } from './SellRentCta'
 
 describe('Crawlable Navigation SEO Links', () => {
-  it('renders Header Comprar and Alugar as real links with Portuguese query params and intercepts unmodified clicks', () => {
-    const onFilterPurpose = vi.fn()
-    render(<Header onFilterPurpose={onFilterPurpose} />)
+  it('renders Header Comprar as a real link to /imoveis and intercepts unmodified clicks', () => {
+    const onNavigateListings = vi.fn()
+    render(<Header onNavigateListings={onNavigateListings} />)
 
     const mainNav = screen.getByRole('navigation', {
       name: 'Navegação principal',
     })
     const buyLink = within(mainNav).getByRole('link', { name: 'Comprar' })
-    const rentLink = within(mainNav).getByRole('link', { name: 'Alugar' })
 
-    expect(buyLink).toHaveAttribute('href', '/imoveis?finalidade=Venda')
-    expect(rentLink).toHaveAttribute('href', '/imoveis?finalidade=Aluguel')
+    expect(buyLink).toHaveAttribute('href', '/imoveis')
+    expect(within(mainNav).queryByRole('link', { name: 'Alugar' })).not.toBeInTheDocument()
 
     const buyClick = new MouseEvent('click', {
       bubbles: true,
@@ -28,16 +27,7 @@ describe('Crawlable Navigation SEO Links', () => {
     })
     fireEvent(buyLink, buyClick)
     expect(buyClick.defaultPrevented).toBe(true)
-    expect(onFilterPurpose).toHaveBeenNthCalledWith(1, 'Venda')
-
-    const rentClick = new MouseEvent('click', {
-      bubbles: true,
-      cancelable: true,
-      button: 0,
-    })
-    fireEvent(rentLink, rentClick)
-    expect(rentClick.defaultPrevented).toBe(true)
-    expect(onFilterPurpose).toHaveBeenNthCalledWith(2, 'Aluguel')
+    expect(onNavigateListings).toHaveBeenCalledTimes(1)
 
     const modifiedClick = new MouseEvent('click', {
       bubbles: true,
@@ -47,7 +37,7 @@ describe('Crawlable Navigation SEO Links', () => {
     })
     fireEvent(buyLink, modifiedClick)
     expect(modifiedClick.defaultPrevented).toBe(false)
-    expect(onFilterPurpose).toHaveBeenCalledTimes(2)
+    expect(onNavigateListings).toHaveBeenCalledTimes(1)
 
     // Mobile menu links also render as crawlable <a> tags and close the menu on click
     fireEvent.click(screen.getByRole('button', { name: 'Abrir menu' }))
@@ -55,14 +45,8 @@ describe('Crawlable Navigation SEO Links', () => {
     const mobileBuyLink = within(mobileNav).getByRole('link', {
       name: 'Comprar',
     })
-    const mobileRentLink = within(mobileNav).getByRole('link', {
-      name: 'Alugar',
-    })
-    expect(mobileBuyLink).toHaveAttribute('href', '/imoveis?finalidade=Venda')
-    expect(mobileRentLink).toHaveAttribute(
-      'href',
-      '/imoveis?finalidade=Aluguel',
-    )
+    expect(mobileBuyLink).toHaveAttribute('href', '/imoveis')
+    expect(within(mobileNav).queryByRole('link', { name: 'Alugar' })).not.toBeInTheDocument()
 
     const mobileBuyClick = new MouseEvent('click', {
       bubbles: true,
@@ -71,27 +55,26 @@ describe('Crawlable Navigation SEO Links', () => {
     })
     fireEvent(mobileBuyLink, mobileBuyClick)
     expect(mobileBuyClick.defaultPrevented).toBe(true)
-    expect(onFilterPurpose).toHaveBeenNthCalledWith(3, 'Venda')
+    expect(onNavigateListings).toHaveBeenCalledTimes(2)
   })
 
-  it('renders Footer Comprar and Alugar as real links with Portuguese query params and intercepts unmodified clicks', () => {
-    const onFilterPurpose = vi.fn()
-    render(<Footer onFilterPurpose={onFilterPurpose} />)
+  it('renders Footer Comprar as a real link to /imoveis and intercepts unmodified clicks', () => {
+    const onNavigateListings = vi.fn()
+    render(<Footer onNavigateListings={onNavigateListings} />)
 
     const buyLink = screen.getByRole('link', { name: 'Comprar' })
-    const rentLink = screen.getByRole('link', { name: 'Alugar' })
 
-    expect(buyLink).toHaveAttribute('href', '/imoveis?finalidade=Venda')
-    expect(rentLink).toHaveAttribute('href', '/imoveis?finalidade=Aluguel')
+    expect(buyLink).toHaveAttribute('href', '/imoveis')
+    expect(screen.queryByRole('link', { name: 'Alugar' })).not.toBeInTheDocument()
 
-    const rentClick = new MouseEvent('click', {
+    const buyClick = new MouseEvent('click', {
       bubbles: true,
       cancelable: true,
       button: 0,
     })
-    fireEvent(rentLink, rentClick)
-    expect(rentClick.defaultPrevented).toBe(true)
-    expect(onFilterPurpose).toHaveBeenCalledWith('Aluguel')
+    fireEvent(buyLink, buyClick)
+    expect(buyClick.defaultPrevented).toBe(true)
+    expect(onNavigateListings).toHaveBeenCalledTimes(1)
 
     const modifiedClick = new MouseEvent('click', {
       bubbles: true,
@@ -101,7 +84,7 @@ describe('Crawlable Navigation SEO Links', () => {
     })
     fireEvent(buyLink, modifiedClick)
     expect(modifiedClick.defaultPrevented).toBe(false)
-    expect(onFilterPurpose).toHaveBeenCalledTimes(1)
+    expect(onNavigateListings).toHaveBeenCalledTimes(1)
   })
 })
 
@@ -129,7 +112,7 @@ describe('WhatsApp Lead Tracking', () => {
     unmountHeader()
 
     const { unmount: unmountFooter } = render(<Footer />)
-    fireEvent.click(screen.getByRole('link', { name: /\(47\) 99123-4561/i }))
+    fireEvent.click(screen.getByRole('link', { name: /\(47\) 99149-5897/i }))
     expect(gtagMock).toHaveBeenCalledWith('event', 'generate_lead', {
       method: 'whatsapp',
       lead_source: 'footer',
@@ -183,14 +166,14 @@ describe('App document.title sync & GA4 page/property tracking', () => {
       page_title: 'Kelwim Longo Imóveis — Encontre seu imóvel',
     })
 
-    // Navigate to /imoveis?finalidade=Venda
+    // Navigate to /imoveis
     const mainNav = screen.getByRole('navigation', {
       name: 'Navegação principal',
     })
     fireEvent.click(within(mainNav).getByRole('link', { name: 'Comprar' }))
     expect(document.title).toBe('Imóveis à venda | Kelwim Longo Imóveis')
     expect(gtagMock).toHaveBeenCalledWith('event', 'page_view', {
-      page_path: '/imoveis?finalidade=Venda',
+      page_path: '/imoveis',
       page_title: 'Imóveis à venda | Kelwim Longo Imóveis',
     })
 

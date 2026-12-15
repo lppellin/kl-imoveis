@@ -1,7 +1,11 @@
 import { Check, MessageCircle } from 'lucide-react'
 import { trackWhatsAppClick } from '../lib/analytics'
-import { BROKER_WHATSAPP_URL } from '../config/broker'
+import { buildBrokerWhatsAppUrl } from '../config/broker'
 import { Reveal } from './motion/MotionPrimitives'
+
+const OWNER_WHATSAPP_URL = buildBrokerWhatsAppUrl(
+  'Olá Kelwim, tenho um imóvel para vender e gostaria de anunciar com você.',
+)
 
 const OWNER_BENEFITS = [
   'Avaliação sem custo',
@@ -20,7 +24,7 @@ export function SellRentCta() {
           Para proprietários
         </span>
         <h2 className="font-display max-w-2xl text-3xl font-semibold text-[#1E1E40] sm:text-4xl">
-          Tem um imóvel para vender ou alugar?
+          Tem um imóvel para vender?
         </h2>
         <p className="mt-4 max-w-xl leading-relaxed text-[#1E1E40]/75">
           Anuncie com o Kelwim: avaliação gratuita, fotos profissionais e
@@ -35,13 +39,18 @@ export function SellRentCta() {
           ))}
         </ul>
         <a
-          href={BROKER_WHATSAPP_URL}
+          href={OWNER_WHATSAPP_URL}
           target="_blank"
           rel="noreferrer"
           onClick={() => trackWhatsAppClick('sell_rent_cta')}
-          className="mt-8 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#E95D13] px-7 text-sm font-semibold text-white transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#E95D13]/90 hover:shadow-md active:scale-[0.98] sm:w-auto"
+          className="cta-primary mt-8 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl ps-6 pe-7 text-sm font-semibold shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E95D13] sm:w-auto"
         >
-          <MessageCircle className="h-4 w-4" aria-hidden="true" />
+          <MessageCircle
+            strokeWidth={2}
+            absoluteStrokeWidth
+            className="h-4 w-4"
+            aria-hidden="true"
+          />
           Entrar em contato
         </a>
       </Reveal>

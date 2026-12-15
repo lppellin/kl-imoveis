@@ -25,7 +25,7 @@ describe('Home Sections', () => {
     expect(screen.getByText('0')).toBeInTheDocument()
 
     rerender(<TrustStats availableCount={0} isLoading />)
-    expect(screen.getByText('...')).toBeInTheDocument()
+    expect(screen.getByText('…')).toBeInTheDocument()
   })
 
   it('renders HowItWorks with section heading and 3 steps', () => {
@@ -47,7 +47,7 @@ describe('Home Sections', () => {
 
     expect(
       screen.getByRole('heading', {
-        name: 'Tem um imóvel para vender ou alugar?',
+        name: 'Tem um imóvel para vender?',
       }),
     ).toBeInTheDocument()
 
@@ -56,7 +56,10 @@ describe('Home Sections', () => {
     expect(links[0]).toHaveAccessibleName(/Entrar em contato/i)
     expect(links[0]).toHaveAttribute(
       'href',
-      expect.stringContaining('wa.me/5547991234561'),
+      expect.stringContaining('wa.me/5547991495897'),
+    )
+    expect(decodeURIComponent(links[0].getAttribute('href') ?? '')).toContain(
+      'anunciar',
     )
     expect(screen.queryByText(/Anunciar meu imóvel/i)).not.toBeInTheDocument()
     expect(screen.queryByText(/Falar com um corretor/i)).not.toBeInTheDocument()

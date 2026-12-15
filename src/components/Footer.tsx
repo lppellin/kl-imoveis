@@ -1,8 +1,7 @@
 import { MapPin, Phone } from 'lucide-react'
 import type { MouseEvent } from 'react'
 import { trackWhatsAppClick } from '../lib/analytics'
-import type { PropertyPurpose } from '../types/property'
-import { BROKER_WHATSAPP_URL } from '../config/broker'
+import { BROKER_WHATSAPP_DISPLAY, BROKER_WHATSAPP_URL } from '../config/broker'
 
 function InstagramIcon() {
   return (
@@ -90,14 +89,14 @@ function FooterBrandArt() {
 
 interface FooterProps {
   onNavigateHome?: () => void
-  onFilterPurpose?: (purpose: PropertyPurpose) => void
+  onNavigateListings?: () => void
   onNavigateFavorites?: () => void
   onNavigateSection?: (sectionId: string) => void
 }
 
 export function Footer({
   onNavigateHome,
-  onFilterPurpose,
+  onNavigateListings,
   onNavigateFavorites,
   onNavigateSection,
 }: FooterProps) {
@@ -108,19 +107,17 @@ export function Footer({
     }
   }
 
-  const handlePurposeClick = (
-    e: MouseEvent<HTMLAnchorElement>,
-    purpose: PropertyPurpose,
-  ) => {
+  const handleListingsClick = (e: MouseEvent<HTMLAnchorElement>) => {
     if (
       e.button === 0 &&
       !e.metaKey &&
       !e.ctrlKey &&
       !e.shiftKey &&
-      !e.altKey
+      !e.altKey &&
+      onNavigateListings
     ) {
       e.preventDefault()
-      onFilterPurpose?.(purpose)
+      onNavigateListings()
     }
   }
 
@@ -151,7 +148,7 @@ export function Footer({
     <footer className="relative overflow-hidden border-t border-[#1E1E40]/12 bg-[#FEFEFD] text-[#1E1E40]/80">
       <FooterBrandArt />
       <div className="relative z-10 px-4 py-10 sm:px-6 lg:pr-[360px] xl:pr-[460px]">
-        <div className="mx-auto grid max-w-4xl grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-10 lg:grid-cols-[minmax(0,1.4fr)_auto_auto] lg:justify-between lg:gap-12">
+        <div className="mx-auto grid max-w-4xl grid-cols-1 gap-8 text-center sm:grid-cols-2 sm:gap-10 sm:text-left lg:grid-cols-[minmax(0,1.4fr)_auto_auto] lg:justify-between lg:gap-12">
         <div>
           <a
             href="/"
@@ -168,20 +165,20 @@ export function Footer({
             Curadoria pessoal de imóveis: opções selecionadas, documentação
             verificada e atendimento direto com o corretor.
           </p>
-          <p className="mt-3 flex items-center gap-1.5 text-xs text-[#1E1E40]/70">
+          <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-[#1E1E40]/70 sm:justify-start">
             <MapPin className="h-3.5 w-3.5 text-[#E95D13]" aria-hidden="true" />
             <span>Balneário Camboriú - SC</span>
           </p>
-          <p className="font-tagline mt-1 text-[11px] text-[#1E1E40]/60">
+          <p className="font-tagline mt-1 text-[11px] text-[#1E1E40]/70">
             Kelwim Longo · CRECI 63221
           </p>
         </div>
 
         <div>
-          <p className="font-tagline mb-3 text-xs font-semibold text-[#1E1E40]/60">
+          <p className="font-tagline mb-3 text-xs font-semibold text-[#1E1E40]/70">
             Navegação
           </p>
-          <ul className="grid w-fit grid-flow-col grid-rows-3 gap-x-6 gap-y-1 text-sm sm:gap-x-8">
+          <ul className="mx-auto grid w-fit grid-flow-col grid-rows-3 gap-x-6 gap-y-1 text-sm sm:mx-0 sm:gap-x-8">
             <li>
               <a
                 href="/"
@@ -193,20 +190,11 @@ export function Footer({
             </li>
             <li>
               <a
-                href="/imoveis?finalidade=Venda"
-                onClick={(e) => handlePurposeClick(e, 'Venda')}
+                href="/imoveis"
+                onClick={handleListingsClick}
                 className="inline-block cursor-pointer py-1 transition-colors hover:text-[#E95D13]"
               >
                 Comprar
-              </a>
-            </li>
-            <li>
-              <a
-                href="/imoveis?finalidade=Aluguel"
-                onClick={(e) => handlePurposeClick(e, 'Aluguel')}
-                className="inline-block cursor-pointer py-1 transition-colors hover:text-[#E95D13]"
-              >
-                Alugar
               </a>
             </li>
             <li>
@@ -240,7 +228,7 @@ export function Footer({
         </div>
 
         <div>
-          <p className="font-tagline mb-3 text-xs font-semibold text-[#1E1E40]/60">
+          <p className="font-tagline mb-3 text-xs font-semibold text-[#1E1E40]/70">
             Contato
           </p>
           <ul className="space-y-2.5 text-sm">
@@ -253,7 +241,7 @@ export function Footer({
                 className="inline-flex items-center gap-2 transition-colors hover:text-[#E95D13]"
               >
                 <Phone className="h-4 w-4 text-[#E95D13]" aria-hidden="true" />
-                <span>(47) 99123-4561</span>
+                <span>{BROKER_WHATSAPP_DISPLAY}</span>
               </a>
             </li>
             <li>
@@ -272,7 +260,7 @@ export function Footer({
         </div>
       </div>
 
-      <div className="relative z-10 py-4 text-center text-xs text-[#1E1E40]/60">
+      <div className="relative z-10 py-4 text-center text-xs text-[#1E1E40]/70">
         © 2026 Kelwim Longo · Corretor de Imóveis. Todos os direitos reservados.
       </div>
     </footer>

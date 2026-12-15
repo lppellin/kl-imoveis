@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { loginAdmin } from '../../utils/adminAuth'
+import { ClearableField } from '../ui/ClearableField'
 
 interface AdminLoginProps {
   onSuccess: () => void
@@ -61,15 +62,21 @@ export function AdminLogin({ onSuccess, onNavigateHome }: AdminLoginProps) {
             >
               Usuário
             </label>
-            <input
-              id="admin-username"
-              type="text"
-              autoComplete="username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="admin"
-              className="w-full rounded-lg border border-neutral-300 px-3 py-2.5 text-base text-neutral-900 outline-none transition focus:border-[#E95D13] focus:ring-2 focus:ring-[#E95D13]/20 sm:py-2 sm:text-sm"
-            />
+            <ClearableField
+              hasValue={Boolean(username)}
+              label="Usuário"
+              onClear={() => setUsername('')}
+            >
+              <input
+                id="admin-username"
+                type="text"
+                autoComplete="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="admin"
+                className="w-full rounded-lg border border-[#1E1E40]/50 ps-3 pe-8 py-2.5 text-base text-neutral-900 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E95D13] sm:py-2 sm:text-sm"
+              />
+            </ClearableField>
           </div>
 
           <div>
@@ -79,15 +86,21 @@ export function AdminLogin({ onSuccess, onNavigateHome }: AdminLoginProps) {
             >
               Senha
             </label>
-            <input
-              id="admin-password"
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••"
-              className="w-full rounded-lg border border-neutral-300 px-3 py-2.5 text-base text-neutral-900 outline-none transition focus:border-[#E95D13] focus:ring-2 focus:ring-[#E95D13]/20 sm:py-2 sm:text-sm"
-            />
+            <ClearableField
+              hasValue={Boolean(password)}
+              label="Senha"
+              onClear={() => setPassword('')}
+            >
+              <input
+                id="admin-password"
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••"
+                className="w-full rounded-lg border border-[#1E1E40]/50 ps-3 pe-8 py-2.5 text-base text-neutral-900 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E95D13] sm:py-2 sm:text-sm"
+              />
+            </ClearableField>
           </div>
 
           {error && (
@@ -102,7 +115,7 @@ export function AdminLogin({ onSuccess, onNavigateHome }: AdminLoginProps) {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full cursor-pointer rounded-lg bg-[#E95D13] px-4 py-2.5 text-sm font-medium text-white transition-all duration-200 hover:bg-[#E95D13]/90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full cursor-pointer rounded-lg bg-[#E95D13] px-4 py-2.5 text-sm font-medium text-white transition-[background-color,transform] duration-150 ease-out hover:bg-[#E95D13]/90 enabled:active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? 'Entrando...' : 'Entrar'}
           </button>

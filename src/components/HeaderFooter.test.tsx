@@ -6,13 +6,13 @@ import { Header } from './Header'
 describe('Header', () => {
   it('renders brand, navigation links, and WhatsApp CTA', () => {
     const onNavigateHome = vi.fn()
-    const onFilterPurpose = vi.fn()
+    const onNavigateListings = vi.fn()
     const onNavigateFavorites = vi.fn()
 
     render(
       <Header
         onNavigateHome={onNavigateHome}
-        onFilterPurpose={onFilterPurpose}
+        onNavigateListings={onNavigateListings}
         onNavigateFavorites={onNavigateFavorites}
       />,
     )
@@ -36,10 +36,10 @@ describe('Header', () => {
     expect(onNavigateHome).toHaveBeenCalledTimes(2)
 
     fireEvent.click(screen.getByRole('link', { name: 'Comprar' }))
-    expect(onFilterPurpose).toHaveBeenCalledWith('Venda')
-
-    fireEvent.click(screen.getByRole('link', { name: 'Alugar' }))
-    expect(onFilterPurpose).toHaveBeenCalledWith('Aluguel')
+    expect(onNavigateListings).toHaveBeenCalledTimes(1)
+    expect(
+      screen.queryByRole('link', { name: 'Alugar' }),
+    ).not.toBeInTheDocument()
 
     expect(screen.getByRole('link', { name: 'Como funciona' })).toHaveAttribute(
       'href',
@@ -89,7 +89,7 @@ describe('Header', () => {
     const cta = screen.getByRole('link', { name: /Fale com o corretor/i })
     expect(cta).toHaveAttribute(
       'href',
-      expect.stringContaining('wa.me/5547991234561'),
+      expect.stringContaining('wa.me/5547991495897'),
     )
   })
 })
@@ -97,12 +97,12 @@ describe('Header', () => {
 describe('Footer', () => {
   it('renders brand summary, navigation, and real contact details', () => {
     const onNavigateHome = vi.fn()
-    const onFilterPurpose = vi.fn()
+    const onNavigateListings = vi.fn()
     const onNavigateFavorites = vi.fn()
     render(
       <Footer
         onNavigateHome={onNavigateHome}
-        onFilterPurpose={onFilterPurpose}
+        onNavigateListings={onNavigateListings}
         onNavigateFavorites={onNavigateFavorites}
       />,
     )
@@ -113,7 +113,7 @@ describe('Footer', () => {
     )
     expect(screen.getByText('Balneário Camboriú - SC')).toBeInTheDocument()
     expect(screen.getByText(/CRECI 63221/i)).toBeInTheDocument()
-    expect(screen.getByText('(47) 99123-4561')).toBeInTheDocument()
+    expect(screen.getByText('(47) 99149-5897')).toBeInTheDocument()
     expect(screen.getByText('@kelwim_longo')).toBeInTheDocument()
 
     const homeLink = screen.getByRole('link', { name: 'Início' })
@@ -122,7 +122,7 @@ describe('Footer', () => {
     expect(onNavigateHome).toHaveBeenCalledTimes(1)
 
     fireEvent.click(screen.getByRole('link', { name: 'Comprar' }))
-    expect(onFilterPurpose).toHaveBeenCalledWith('Venda')
+    expect(onNavigateListings).toHaveBeenCalledTimes(1)
 
     const navLabels = Array.from(
       screen.getByText('Navegação').parentElement?.querySelectorAll('li') ?? [],
@@ -130,7 +130,6 @@ describe('Footer', () => {
     expect(navLabels).toEqual([
       'Início',
       'Comprar',
-      'Alugar',
       'Como funciona',
       'Anunciar',
       'Favoritos',

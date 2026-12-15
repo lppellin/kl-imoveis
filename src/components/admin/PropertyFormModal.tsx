@@ -742,7 +742,7 @@ export function PropertyFormModal({
       aria-modal="true"
       aria-labelledby="property-modal-title"
     >
-      <div className="animate-scale-in flex h-dvh w-full max-w-3xl flex-col overflow-hidden rounded-none bg-white shadow-xl sm:h-auto sm:max-h-[90dvh] sm:rounded-2xl">
+      <div className="animate-scale-in flex h-dvh w-full max-w-3xl flex-col overflow-hidden rounded-none bg-white shadow-xl sm:h-[min(90dvh,54rem)] sm:rounded-2xl">
         <div className="flex shrink-0 items-center justify-between border-b border-neutral-200 px-4 py-3.5 sm:px-6 sm:py-4">
           <h2
             id="property-modal-title"

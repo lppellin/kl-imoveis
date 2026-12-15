@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>UI/UX Partner — Evolução da Barra de Busca (Kelwim Longo Imóveis)</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+  <link
+    href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --primary: #E95D13;
+      --ink: #1E1E40;
+      --dark: #131741;
+      --header-bg: #0F1338;
+      --bg: #F6F2EA;
+      --white: #FFFFFF;
+      --border-input: rgba(30, 30, 64, 0.35);
+      --border-soft: rgba(30, 30, 64, 0.10);
+      --shadow-card:
+        0 25px 50px -12px rgba(19, 23, 65, 0.35),
+        0 0 0 1px rgba(19, 23, 65, 0.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'General Sans', system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      padding-bottom: 72px;
+    }
+
+    button, input { font: inherit; color: inherit; }
+    button { border: 0; background: none; cursor: pointer; }
+
+    /* Top control bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(15, 19, 56, 0.96);
+      color: var(--bg);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand img { height: 28px; width: auto; }
+    .brand h1 { margin: 0; font-size: 0.98rem; font-weight: 600; color: #fff; }
+    .brand p { margin: 0; font-size: 0.74rem; color: rgba(246, 242, 234, 0.75); }
+
+    .mode-switch {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: rgba(246, 242, 234, 0.85);
+      transition: background-color 150ms ease-out, color 150ms ease-out;
+    }
+    .mode-btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: #fff;
+    }
+    .mode-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+    /* Hero preview stage */
+    .hero-stage {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(19, 23, 65, 0.82) 0%, rgba(19, 23, 65, 0.62) 55%, rgba(19, 23, 65, 0.86) 100%),
+        url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+      padding: 52px 20px 56px;
+    }
+
+    .hero-inner {
+      max-width: 1024px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.10);
+      color: rgba(255, 255, 255, 0.95);
+      font-size: 0.75rem;
+      font-weight: 500;
+      backdrop-filter: blur(8px);
+      margin-bottom: 18px;
+    }
+
+    .hero-title {
+      margin: 0;
+      text-align: center;
+      color: #fff;
+      font-size: clamp(2.1rem, 4.5vw, 3.6rem);
+      line-height: 1.08;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-title span { color: var(--primary); }
+
+    .hero-sub {
+      margin: 14px 0 32px;
+      text-align: center;
+      max-width: 560px;
+      color: rgba(255, 255, 255, 0.86);
+      font-size: 1.05rem;
+    }
+
+    /* Search Card */
+    .search-card {
+      width: 100%;
+      background: var(--white);
+      border-radius: 18px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-card);
+      color: var(--ink);
+    }
+
+    /* Shared input / button styles */
+    .field-label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(30, 30, 64, 0.65);
+    }
+
+    .select-btn {
+      width: 100%;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-input);
+      background: #fff;
+      font-size: 0.875rem;
+      font-weight: 500;
+      text-align: left;
+      transition: border-color 150ms ease-out;
+    }
+    .select-btn:hover { border-color: rgba(233, 93, 19, 0.7); }
+    .select-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+    .price-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .price-box {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-input);
+      background: #fff;
+    }
+    .price-box:focus-within {
+      border-color: var(--primary);
+      outline: 2px solid var(--ink);
+      outline-offset: 1px;
+    }
+    .price-box span {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: rgba(30, 30, 64, 0.65);
+    }
+    .price-box input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      outline: none;
+      background: transparent;
+      font-size: 0.875rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+    .price-box input::placeholder { color: rgba(30, 30, 64, 0.55); font-weight: 400; }
+
+    .actions-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(30, 30, 64, 0.16);
+      background: #fff;
+      font-size: 0.875rem;
+      font-weight: 600;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background-color 150ms ease-out, border-color 150ms ease-out, transform 150ms ease-out;
+    }
+    .btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-ghost:active { transform: scale(0.96); }
+
+    .btn-primary {
+      height: 44px;
+      padding: 0 18px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.875rem;
+      font-weight: 600;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 150ms ease-out, opacity 150ms ease-out;
+    }
+    .btn-primary:hover { transform: scale(1.02); }
+    .btn-primary:active { transform: scale(0.96); }
+    .btn-primary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+    .count-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Presets strip */
+    .presets-bar {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .presets-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(30, 30, 64, 0.65);
+      margin-right: 4px;
+    }
+    .preset-chip {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--bg);
+      color: rgba(30, 30, 64, 0.85);
+      transition: background-color 150ms ease-out, color 150ms ease-out;
+    }
+    .preset-chip:hover { background: rgba(233, 93, 19, 0.14); color: var(--primary); }
+    .preset-chip[aria-pressed="true"] { background: var(--primary); color: #fff; }
+
+    /* Option A Grid (Type + City + Neighborhood + Price + Actions) */
+    .grid-a {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr) auto;
+      gap: 10px;
+      align-items: end;
+    }
+    @media (max-width: 980px) {
+      .grid-a { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-a .price-col { grid-column: 1 / -1; }
+      .grid-a .actions-row { grid-column: 1 / -1; justify-content: flex-end; }
+    }
+    @media (max-width: 560px) {
+      .grid-a { grid-template-columns: 1fr; }
+      .grid-a .actions-row { flex-direction: column; align-items: stretch; }
+    }
+
+    /* Option B Top Type Chips + 4-col bar */
+    .type-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .type-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .type-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid rgba(30, 30, 64, 0.12);
+      transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out, transform 150ms ease-out;
+    }
+    .type-chip:hover { background: rgba(30, 30, 64, 0.08); }
+    .type-chip:active { transform: scale(0.96); }
+    .type-chip[aria-pressed="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .type-chip .mini-count {
+      font-size: 0.7rem;
+      opacity: 0.78;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .grid-b {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr) auto;
+      gap: 12px;
+      align-items: end;
+    }
+    @media (max-width: 900px) {
+      .grid-b { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-b .price-col { grid-column: 1 / -1; }
+      .grid-b .actions-row { grid-column: 1 / -1; justify-content: flex-end; }
+    }
+    @media (max-width: 560px) {
+      .grid-b { grid-template-columns: 1fr; }
+      .grid-b .actions-row { flex-direction: column; align-items: stretch; }
+    }
+
+    /* Current Wizard Mock */
+    .wizard-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 760px) {
+      .wizard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .wizard-card {
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(30, 30, 64, 0.12);
+      background: #fff;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 150ms ease-out, background-color 150ms ease-out;
+    }
+    .wizard-card:hover { border-color: rgba(233, 93, 19, 0.55); background: rgba(246, 242, 234, 0.65); }
+    .wizard-card.active { border-color: var(--primary); background: var(--bg); box-shadow: inset 0 0 0 1px var(--primary); }
+    .wizard-card.cta { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Analysis section below hero */
+    .analysis {
+      max-width: 1120px;
+      margin: 28px auto 0;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 860px) {
+      .analysis { grid-template-columns: 1fr; }
+    }
+
+    .note-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 0 0 1px rgba(30, 30, 64, 0.07), 0 6px 20px -10px rgba(19, 23, 65, 0.15);
+    }
+    .note-card.recommended {
+      box-shadow: 0 0 0 2px var(--primary), 0 10px 26px -10px rgba(233, 93, 19, 0.25);
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .badge-old { background: #FEE2E2; color: #991B1B; }
+    .badge-a { background: #EEF2FF; color: #3730A3; }
+    .badge-b { background: #DCFCE7; color: #166534; }
+
+    .note-card h2 { margin: 0 0 8px; font-size: 1.05rem; font-weight: 600; }
+    .note-card ul { margin: 0; padding-left: 18px; font-size: 0.85rem; color: rgba(30, 30, 64, 0.78); }
+    .note-card li + li { margin-top: 6px; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="./assets/logo-light.png" alt="Kelwim Longo Imóveis" />
+        <div>
+          <h1>UI/UX Partner — Wizard vs. Barra Direta</h1>
+          <p>Compare o fluxo atual (2 passos) com duas arquiteturas de barra unificada</p>
+        </div>
+      </div>
+
+      <div class="mode-switch" role="group" aria-label="Selecionar proposta de busca">
+        <button type="button" class="mode-btn" data-mode="current" aria-pressed="false">Atual (Wizard 2 passos)</button>
+        <button type="button" class="mode-btn" data-mode="option-a" aria-pressed="false">Opção A: Dropdown de Tipo</button>
+        <button type="button" class="mode-btn" data-mode="option-b" aria-pressed="true">Opção B: Chips + Barra Direta (Recomendada)</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero-stage">
+    <div class="hero-inner">
+      <span class="hero-pill">CRECI ativo · Atendimento humano</span>
+      <h2 class="hero-title">O imóvel ideal,<br /><span>sem complicação.</span></h2>
+      <p class="hero-sub">
+        Casas, apartamentos e terrenos à venda — com corretor de verdade do início ao fim.
+      </p>
+
+      <!-- MODO ATUAL: WIZARD 2 PASSOS -->
+      <div id="view-current" class="search-card hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <span style="font-size:11px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:var(--primary);">
+            Passo 1 de 2 · O que você procura?
+          </span>
+          <span style="font-size:11px;color:rgba(30,30,64,0.65);">Exige clique para revelar Cidade e Preço</span>
+        </div>
+        <div class="wizard-grid">
+          <button type="button" class="wizard-card active" onclick="alert('Seleciona tipo, mas ainda precisa clicar em Avançar para ver Cidade e Preço.')">
+            <strong style="font-size:0.95rem;">Casas</strong>
+            <span style="font-size:0.75rem;color:rgba(30,30,64,0.65);">5 imóveis</span>
+          </button>
+          <button type="button" class="wizard-card">
+            <strong style="font-size:0.95rem;">Apartamentos</strong>
+            <span style="font-size:0.75rem;color:rgba(30,30,64,0.65);">3 imóveis</span>
+          </button>
+          <button type="button" class="wizard-card">
+            <strong style="font-size:0.95rem;">Terrenos</strong>
+            <span style="font-size:0.75rem;color:rgba(30,30,64,0.65);">1 imóvel</span>
+          </button>
+          <button type="button" class="wizard-card cta" onclick="document.querySelector('[data-mode=option-b]').click()">
+            <strong style="font-size:0.95rem;">Avançar →</strong>
+            <span style="font-size:0.75rem;color:rgba(255,255,255,0.88);">5 imóveis</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- OPÇÃO A: BARRA ÚNICA COM DROPDOWN DE TIPO -->
+      <div id="view-option-a" class="search-card hidden">
+        <div class="grid-a">
+          <div>
+            <label class="field-label" for="a-type">Tipo</label>
+            <button id="a-type" type="button" class="select-btn" onclick="cycleTypeA(this)">
+              <span>Todos os tipos</span>
+              <span style="opacity:0.55;">▾</span>
+            </button>
+          </div>
+          <div>
+            <label class="field-label" for="a-city">Cidade</label>
+            <button id="a-city" type="button" class="select-btn" onclick="cycleCity(this)">
+              <span>Todas as cidades</span>
+              <span style="opacity:0.55;">▾</span>
+            </button>
+          </div>
+          <div>
+            <label class="field-label" for="a-neigh">Bairro (opcional)</label>
+            <button id="a-neigh" type="button" class="select-btn">
+              <span>Todos os bairros</span>
+              <span style="opacity:0.55;">▾</span>
+            </button>
+          </div>
+          <div class="price-col">
+            <span class="field-label">Faixa de preço</span>
+            <div class="price-pair">
+              <div class="price-box"><span>R$</span><input type="text" placeholder="Mínimo" aria-label="Preço mínimo" /></div>
+              <div class="price-box"><span>R$</span><input type="text" placeholder="Máximo" aria-label="Preço máximo" /></div>
+            </div>
+          </div>
+          <div class="actions-row">
+            <button type="button" class="btn-ghost">Mais filtros</button>
+            <button type="button" class="btn-primary">
+              <span>Buscar</span>
+              <span class="count-pill">10</span>
+            </button>
+          </div>
+        </div>
+        <div class="presets-bar">
+          <span class="presets-label">Atalhos de valor:</span>
+          <button type="button" class="preset-chip" aria-pressed="false" onclick="togglePreset(this)">Até R$ 350 mil</button>
+          <button type="button" class="preset-chip" aria-pressed="false" onclick="togglePreset(this)">Até R$ 600 mil</button>
+          <button type="button" class="preset-chip" aria-pressed="false" onclick="togglePreset(this)">Até R$ 1 mi</button>
+          <button type="button" class="preset-chip" aria-pressed="false" onclick="togglePreset(this)">Até R$ 2 mi</button>
+        </div>
+      </div>
+
+      <!-- OPÇÃO B (RECOMENDADA): CHIPS DE TIPO NO TOPO + BARRA DIRETA -->
+      <div id="view-option-b" class="search-card">
+        <div class="type-strip">
+          <div class="type-chips" role="group" aria-label="Filtrar por tipo de imóvel">
+            <button type="button" class="type-chip" data-type="all" aria-pressed="true" onclick="selectTypeB(this)">
+              <span>Todos</span>
+              <span class="mini-count">10</span>
+            </button>
+            <button type="button" class="type-chip" data-type="Casa" aria-pressed="false" onclick="selectTypeB(this)">
+              <span>Casas</span>
+              <span class="mini-count">5</span>
+            </button>
+            <button type="button" class="type-chip" data-type="Apartamento" aria-pressed="false" onclick="selectTypeB(this)">
+              <span>Apartamentos</span>
+              <span class="mini-count">3</span>
+            </button>
+            <button type="button" class="type-chip" data-type="Cobertura" aria-pressed="false" onclick="selectTypeB(this)">
+              <span>Coberturas</span>
+              <span class="mini-count">1</span>
+            </button>
+            <button type="button" class="type-chip" data-type="Terreno" aria-pressed="false" onclick="selectTypeB(this)">
+              <span>Terrenos</span>
+              <span class="mini-count">1</span>
+            </button>
+          </div>
+          <span style="font-size:11px;font-weight:600;color:rgba(30,30,64,0.65);">
+            100% à venda · Seleção múltipla
+          </span>
+        </div>
+
+        <div class="grid-b">
+          <div>
+            <label class="field-label" for="b-city">Cidade</label>
+            <button id="b-city" type="button" class="select-btn" onclick="cycleCity(this)">
+              <span>Todas as cidades</span>
+              <span style="opacity:0.55;">▾</span>
+            </button>
+          </div>
+          <div>
+            <label class="field-label" for="b-neigh">Bairro (opcional)</label>
+            <button id="b-neigh" type="button" class="select-btn">
+              <span>Todos os bairros</span>
+              <span style="opacity:0.55;">▾</span>
+            </button>
+          </div>
+          <div class="price-col">
+            <span class="field-label">Faixa de preço</span>
+            <div class="price-pair">
+              <div class="price-box"><span>R$</span><input type="text" placeholder="Mínimo" aria-label="Preço mínimo" /></div>
+              <div class="price-box"><span>R$</span><input type="text" placeholder="Máximo" aria-label="Preço máximo" /></div>
+            </div>
+          </div>
+          <div class="actions-row">
+            <button type="button" class="btn-ghost">Mais filtros</button>
+            <button type="button" class="btn-primary">
+              <span>Buscar imóveis</span>
+              <span class="count-pill" id="b-count">10</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="presets-bar">
+          <span class="presets-label">Atalhos de valor:</span>
+          <button type="button" class="preset-chip" aria-pressed="false" onclick="togglePreset(this)">Até R$ 350 mil</button>
+          <button type="button" class="preset-chip" aria-pressed="false" onclick="togglePreset(this)">Até R$ 600 mil</button>
+          <button type="button" class="preset-chip" aria-pressed="false" onclick="togglePreset(this)">Até R$ 1 mi</button>
+          <button type="button" class="preset-chip" aria-pressed="false" onclick="togglePreset(this)">Até R$ 2 mi</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="analysis" aria-label="Análise UI/UX Partner">
+    <article class="note-card">
+      <span class="badge badge-old">Atual · Wizard 2 passos</span>
+      <h2>Por que não faz mais sentido</h2>
+      <ul>
+        <li><strong>Heurística 7 (Eficiência):</strong> Sem aluguel, o Passo 1 exige 2 cliques extras só para revelar Cidade e Preço.</li>
+        <li><strong>Heurística 4 (Consistência):</strong> A Home usa wizard, enquanto <code>/imoveis</code> já usa a barra direta.</li>
+        <li><strong>Cobertura oculta:</strong> O wizard de 4 cards ainda esconde <em>Coberturas</em> atrás de "Todos" ou "Mais filtros".</li>
+      </ul>
+    </article>
+
+    <article class="note-card">
+      <span class="badge badge-a">Opção A · Dropdown de Tipo</span>
+      <h2>Máxima economia vertical</h2>
+      <ul>
+        <li>Reaproveita o mesmo <code>SearchSelect</code> multi-seleção de Cidade/Bairro para Tipo.</li>
+        <li>Deixa a barra extremamente compacta em uma única linha no desktop.</li>
+        <li><strong>Contraponto:</strong> esconde os tipos disponíveis e suas contagens atrás de um dropdown.</li>
+      </ul>
+    </article>
+
+    <article class="note-card recommended">
+      <span class="badge badge-b">Opção B · Recomendada</span>
+      <h2>Chips de Tipo + Barra Direta</h2>
+      <ul>
+        <li><strong>Heurística 6 (Reconhecimento):</strong> Tipos e contagens ficam visíveis de cara (incluindo Coberturas), sem clique prévio.</li>
+        <li><strong>Zero etapas:</strong> Cidade, Bairro, Preço e Buscar ficam disponíveis no primeiro segundo.</li>
+        <li><strong>100% unificada:</strong> O mesmo componente serve para Home e <code>/imoveis</code>, eliminando <code>SearchWizardCards</code>.</li>
+      </ul>
+    </article>
+  </section>
+
+  <script>
+    const modeBtns = document.querySelectorAll('[data-mode]');
+    const views = {
+      current: document.getElementById('view-current'),
+      'option-a': document.getElementById('view-option-a'),
+      'option-b': document.getElementById('view-option-b'),
+    };
+
+    modeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-mode');
+        Object.entries(views).forEach(([k, el]) => el.classList.toggle('hidden', k !== mode));
+        modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      });
+    });
+
+    function togglePreset(btn) {
+      const bar = btn.closest('.presets-bar');
+      const wasActive = btn.getAttribute('aria-pressed') === 'true';
+      bar.querySelectorAll('.preset-chip').forEach((c) => c.setAttribute('aria-pressed', 'false'));
+      btn.setAttribute('aria-pressed', String(!wasActive));
+    }
+
+    const typeCounts = { Casa: 5, Apartamento: 3, Cobertura: 1, Terreno: 1 };
+    function selectTypeB(btn) {
+      const group = btn.closest('.type-chips');
+      const val = btn.getAttribute('data-type');
+      const allBtn = group.querySelector('[data-type="all"]');
+
+      if (val === 'all') {
+        group.querySelectorAll('.type-chip').forEach((c) => c.setAttribute('aria-pressed', String(c === allBtn)));
+      } else {
+        const current = btn.getAttribute('aria-pressed') === 'true';
+        btn.setAttribute('aria-pressed', String(!current));
+        const activeTypes = Array.from(group.querySelectorAll('.type-chip[aria-pressed="true"]'))
+          .map((c) => c.getAttribute('data-type'))
+          .filter((t) => t !== 'all');
+        allBtn.setAttribute('aria-pressed', String(activeTypes.length === 0));
+      }
+
+      const selected = Array.from(group.querySelectorAll('.type-chip[aria-pressed="true"]'))
+        .map((c) => c.getAttribute('data-type'))
+        .filter((t) => t !== 'all');
+      const total = selected.length === 0 ? 10 : selected.reduce((sum, t) => sum + typeCounts[t], 0);
+      document.getElementById('b-count').textContent = String(total);
+    }
+
+    const cities = ['Todas as cidades', 'Balneário Camboriú', 'Itajaí', 'Itapema', 'Rio dos Cedros'];
+    function cycleCity(btn) {
+      const span = btn.querySelector('span');
+      const idx = cities.indexOf(span.textContent);
+      span.textContent = cities[(idx + 1) % cities.length];
+    }
+
+    const typeLabels = ['Todos os tipos', 'Casas', 'Casas, Coberturas', 'Apartamentos'];
+    function cycleTypeA(btn) {
+      const span = btn.querySelector('span');
+      const idx = typeLabels.indexOf(span.textContent);
+      span.textContent = typeLabels[(idx + 1) % typeLabels.length];
+    }
+  </script>
+</body>
+</html>

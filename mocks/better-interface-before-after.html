@@ -1,0 +1,1105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Antes e Depois — Auditoria /better-interface (Kelwim Longo Imóveis)</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+  <link
+    href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --brand-old: #E95D13;
+      --brand-new: #C24405;
+      --brand-new-hover: #A83903;
+      --ink: #1E1E40;
+      --dark: #131741;
+      --header-bg: #0F1338;
+      --bg: #F6F2EA;
+      --white: #FFFFFF;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --ok: #15803D;
+      --ok-soft: #F0FDF4;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --shadow-card:
+        0 0 0 1px oklch(0 0 0 / 0.07),
+        0 1px 2px -1px oklch(0 0 0 / 0.06),
+        0 6px 20px -8px rgba(19, 23, 65, 0.16);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-padding-block-start: 5.5rem;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'General Sans', system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      padding-bottom: 84px;
+    }
+
+    button, a, input { font: inherit; color: inherit; }
+    button { border: 0; background: none; cursor: pointer; }
+    a { text-decoration: none; }
+
+    /* Top sticky bar */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(15, 19, 56, 0.96);
+      color: var(--bg);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .toolbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toolbar-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .toolbar-title img {
+      height: 30px;
+      width: auto;
+    }
+
+    .toolbar-title h1 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .toolbar-title p {
+      margin: 0;
+      font-size: 0.75rem;
+      color: rgba(246, 242, 234, 0.78);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl-group {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .ctrl-btn {
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: rgba(246, 242, 234, 0.88);
+      transition: background-color 150ms ease-out, color 150ms ease-out;
+    }
+
+    .ctrl-btn:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+
+    .ctrl-btn[aria-pressed="true"] {
+      background: var(--brand-new);
+      color: #fff;
+    }
+
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 20px 0;
+    }
+
+    /* Summary pills */
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .summary-card {
+      background: var(--white);
+      border: 1px solid transparent;
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .summary-card .k {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(30, 30, 64, 0.68);
+    }
+
+    .summary-card .v {
+      margin-top: 4px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .summary-card .s {
+      margin-top: 2px;
+      font-size: 0.78rem;
+      color: rgba(30, 30, 64, 0.72);
+    }
+
+    /* Section block */
+    .section {
+      margin-bottom: 36px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .sev {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .sev-high { background: var(--danger-soft); color: #B91C1C; border: 1px solid #FECACA; }
+    .sev-med { background: var(--warn-soft); color: #92400E; border: 1px solid #FDE68A; }
+    .sev-low { background: #EEF2FF; color: #3730A3; border: 1px solid #C7D2FE; }
+
+    .section-desc {
+      margin: 0 0 16px;
+      font-size: 0.88rem;
+      color: rgba(30, 30, 64, 0.76);
+      max-width: 72ch;
+    }
+
+    /* Compare Grid */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 860px) {
+      .compare { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--white);
+      border: 1px solid transparent;
+      border-radius: 18px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 16px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-bottom: 1px solid rgba(30, 30, 64, 0.08);
+    }
+
+    .panel-bar.before {
+      background: #FFF5F5;
+      color: #B91C1C;
+    }
+
+    .panel-bar.after {
+      background: #F0FDF4;
+      color: #15803D;
+    }
+
+    .panel-body {
+      padding: 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel-body.bg-ecru {
+      background: var(--bg);
+    }
+
+    .panel-note {
+      padding: 12px 16px;
+      font-size: 0.78rem;
+      color: rgba(30, 30, 64, 0.76);
+      background: #FAF8F4;
+      border-top: 1px solid rgba(30, 30, 64, 0.08);
+    }
+
+    .panel-note code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.74rem;
+      background: rgba(30, 30, 64, 0.07);
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+
+    .ratio-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ratio-fail { background: #FEE2E2; color: #991B1B; }
+    .ratio-pass { background: #DCFCE7; color: #166534; }
+
+    /* Swatch rows */
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(30, 30, 64, 0.08);
+      background: #fff;
+    }
+
+    .swatch-row.on-ecru { background: var(--bg); }
+
+    .btn-demo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .btn-old { background: var(--brand-old); }
+    .btn-new {
+      background: var(--brand-new);
+      transition: transform 150ms ease-out, background-color 150ms ease-out;
+    }
+    .btn-new:hover { background: var(--brand-new-hover); }
+    .btn-new:not(:disabled):active { transform: scale(0.96); }
+    .btn-new:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+    /* Property card mock */
+    .prop-card {
+      background: #fff;
+      border-radius: 16px;
+      border: 1px solid transparent;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      max-width: 380px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .prop-img {
+      position: relative;
+      height: 170px;
+      background: linear-gradient(135deg, #273059 0%, #58638A 55%, #D7CFC1 100%);
+      outline: 1px solid oklch(0 0 0 / 0.1);
+      outline-offset: -1px;
+    }
+
+    .prop-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(255, 255, 255, 0.96);
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .prop-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .prop-price-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .prop-price {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .prop-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .prop-loc {
+      margin: 0;
+      font-size: 0.84rem;
+    }
+
+    .prop-cta-old {
+      margin-top: 6px;
+      width: 100%;
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(30, 30, 64, 0.12);
+      background: #fff;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--ink);
+      text-align: center;
+      transition: all 200ms;
+    }
+    .prop-cta-old:hover { background: var(--brand-old); color: #fff; border-color: var(--brand-old); }
+
+    .prop-cta-new {
+      margin-top: 6px;
+      width: 100%;
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(30, 30, 64, 0.2);
+      background: #fff;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--ink);
+      text-align: center;
+      transition: background-color 180ms ease-out, border-color 180ms ease-out, color 180ms ease-out, transform 150ms ease-out;
+    }
+    .prop-cta-new:hover { background: var(--brand-new); color: #fff; border-color: var(--brand-new); }
+    .prop-cta-new:active { transform: scale(0.96); }
+    .prop-cta-new:focus-visible { outline: 2px solid var(--brand-new); outline-offset: 2px; }
+
+    /* Error box */
+    .error-box {
+      border-radius: 16px;
+      border: 1px solid #FECACA;
+      background: #FEF2F2;
+      padding: 20px;
+      text-align: center;
+      color: #991B1B;
+      font-size: 0.875rem;
+    }
+
+    /* Inputs */
+    .field-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .input-old {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(30, 30, 64, 0.15);
+      background: #fff;
+      font-size: 0.875rem;
+      outline: none;
+    }
+    .input-old::placeholder { color: rgba(30, 30, 64, 0.45); }
+    .input-old:focus {
+      border-color: var(--brand-old);
+      box-shadow: 0 0 0 2px rgba(233, 93, 19, 0.2);
+    }
+
+    .input-new {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(30, 30, 64, 0.5);
+      background: #fff;
+      font-size: 1rem;
+      transition: border-color 150ms ease-out;
+    }
+    .input-new::placeholder { color: rgba(30, 30, 64, 0.65); }
+    .input-new:focus-visible {
+      border-color: var(--brand-new);
+      outline: 2px solid var(--brand-new);
+      outline-offset: 2px;
+    }
+    .input-new[aria-invalid="true"] {
+      border-color: #DC2626;
+    }
+
+    .field-error {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #B91C1C;
+    }
+
+    /* Admin empty & delete */
+    .empty-box {
+      border-radius: 14px;
+      border: 1px solid rgba(30, 30, 64, 0.12);
+      background: #fff;
+      padding: 24px 18px;
+      text-align: center;
+    }
+
+    .dialog-card {
+      border-radius: 16px;
+      border: 1px solid #FECACA;
+      background: #fff;
+      padding: 18px;
+      box-shadow: 0 12px 28px -8px rgba(19, 23, 65, 0.22);
+    }
+
+    .dialog-actions {
+      margin-top: 14px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-secondary {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(30, 30, 64, 0.25);
+      background: #fff;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink);
+      transition: background-color 150ms ease-out, transform 150ms ease-out;
+    }
+    .btn-secondary:hover { background: rgba(30, 30, 64, 0.06); }
+    .btn-secondary:not(:disabled):active { transform: scale(0.96); }
+    .btn-secondary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+    .btn-danger {
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: #DC2626;
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: background-color 150ms ease-out, transform 150ms ease-out;
+    }
+    .btn-danger:hover { background: #B91C1C; }
+    .btn-danger:not(:disabled):active { transform: scale(0.96); }
+    .btn-danger:focus-visible { outline: 2px solid #991B1B; outline-offset: 2px; }
+
+    /* Motion & UI playground */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-dead-hover {
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid rgba(30, 30, 64, 0.12);
+    }
+    .chip-dead-hover:hover { background: var(--bg); }
+    .chip-dead-hover:active { transform: scale(0.90); }
+
+    .chip-fixed {
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid rgba(30, 30, 64, 0.18);
+      transition: background-color 150ms ease-out, transform 150ms ease-out;
+    }
+    .chip-fixed:hover { background: rgba(30, 30, 64, 0.1); }
+    .chip-fixed:not(:disabled):active { transform: scale(0.96); }
+    .chip-fixed:disabled { opacity: 0.5; cursor: not-allowed; }
+    .chip-fixed:focus-visible { outline: 2px solid var(--brand-new); outline-offset: 2px; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Filter mode classes */
+    body[data-filter="high"] .section:not([data-sev="high"]) { display: none; }
+    body[data-filter="med"] .section:not([data-sev="med"]) { display: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body data-filter="all">
+  <header class="toolbar">
+    <div class="toolbar-inner">
+      <div class="toolbar-title">
+        <img src="./assets/logo-light.png" alt="Kelwim Longo Imóveis" />
+        <div>
+          <h1>Mock Antes × Depois — /better-interface</h1>
+          <p>Prévia visual e interativa das melhorias de contraste, acessibilidade, copy, tipografia e motion</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="ctrl-group" role="group" aria-label="Filtrar achados por severidade">
+          <button type="button" class="ctrl-btn" data-filter-btn="all" aria-pressed="true">Todos (14)</button>
+          <button type="button" class="ctrl-btn" data-filter-btn="high" aria-pressed="false">Só HIGH (6)</button>
+          <button type="button" class="ctrl-btn" data-filter-btn="med" aria-pressed="false">MEDIUM / LOW</button>
+        </div>
+        <div class="ctrl-group" role="group" aria-label="Escolher tom de laranja acessível">
+          <button type="button" class="ctrl-btn" data-accent="#C24405" aria-pressed="true">Laranja #C24405 (5.09:1)</button>
+          <button type="button" class="ctrl-btn" data-accent="#BA4104" aria-pressed="false">Laranja #BA4104 (5.46:1)</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="summary" aria-label="Resumo da auditoria">
+      <div class="summary-card">
+        <div class="k">Veredito atual</div>
+        <div class="v" style="color:#B91C1C;">Block</div>
+        <div class="s">6 achados HIGH impedindo aprovação AA</div>
+      </div>
+      <div class="summary-card">
+        <div class="k">Contraste do CTA</div>
+        <div class="v">3.48:1 → <span id="kpi-ratio" style="color:#15803D;">5.09:1</span></div>
+        <div class="s">Mesma matiz da marca, passando WCAG 1.4.3 AA</div>
+      </div>
+      <div class="summary-card">
+        <div class="k">Textos secundários</div>
+        <div class="v">2.78:1 → 5.06:1</div>
+        <div class="s">Elevação de <code>/45–/60</code> para <code>/65+</code></div>
+      </div>
+      <div class="summary-card">
+        <div class="k">Bordas de inputs</div>
+        <div class="v">1.35:1 → 3.20:1</div>
+        <div class="s">Atinge WCAG 1.4.11 AA (>= 3:1)</div>
+      </div>
+    </section>
+
+    <!-- 1. CORES & CONTRASTE -->
+    <section class="section" data-sev="high">
+      <div class="section-head">
+        <div class="section-title">
+          <span class="sev sev-high">HIGH · Colors</span>
+          <h2>1. Contraste AA da cor da marca, textos secundários e bordas</h2>
+        </div>
+      </div>
+      <p class="section-desc">
+        O laranja atual <code>#E95D13</code> tem excelente presença em elementos grandes e ícones, mas falha <strong>4.5:1</strong> em texto pequeno sobre branco/creme e como fundo de botões com texto branco. Abaixo você pode testar os dois tons mais escuros da mesma matiz no topo da página.
+      </p>
+
+      <div class="compare">
+        <div class="panel">
+          <div class="panel-bar before">
+            <span>Antes (atual)</span>
+            <span>Falha WCAG 1.4.3 / 1.4.11</span>
+          </div>
+          <div class="panel-body bg-ecru">
+            <div class="swatch-row">
+              <button type="button" class="btn-demo btn-old">Fale com o corretor</button>
+              <span class="ratio-pill ratio-fail">3.48:1 ❌</span>
+            </div>
+
+            <div class="swatch-row on-ecru">
+              <span style="font-size:0.75rem;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:#E95D13;">
+                Últimas novidades
+              </span>
+              <span class="ratio-pill ratio-fail">3.11:1 ❌</span>
+            </div>
+
+            <div class="swatch-row on-ecru">
+              <span style="display:inline-flex;padding:4px 12px;border-radius:999px;background:rgba(233,93,19,0.12);color:#E95D13;font-size:0.7rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;">
+                Para proprietários
+              </span>
+              <span class="ratio-pill ratio-fail">2.72:1 ❌</span>
+            </div>
+
+            <div class="swatch-row">
+              <span style="font-size:0.84rem;color:rgba(30,30,64,0.50);">Passo 3 de 3 · 4,9/5 · R$ Mínimo</span>
+              <span class="ratio-pill ratio-fail">2.78–3.20:1 ❌</span>
+            </div>
+          </div>
+          <div class="panel-note">
+            Locais: <code>index.css:4,143</code>, <code>SellRentCta.tsx:23</code>, <code>PropertyDetails.tsx:513</code>, <code>SearchFilterBar.tsx:163,324</code>.
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-bar after">
+            <span>Depois (sugerido)</span>
+            <span>Passa WCAG AA</span>
+          </div>
+          <div class="panel-body bg-ecru">
+            <div class="swatch-row">
+              <button type="button" class="btn-demo btn-new">Fale com o corretor</button>
+              <span class="ratio-pill ratio-pass" data-ratio-white>5.09:1 ✓</span>
+            </div>
+
+            <div class="swatch-row on-ecru">
+              <span style="font-size:0.75rem;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:var(--brand-new);">
+                Últimas novidades
+              </span>
+              <span class="ratio-pill ratio-pass" data-ratio-ecru>4.56:1 ✓</span>
+            </div>
+
+            <div class="swatch-row on-ecru">
+              <span style="display:inline-flex;padding:4px 12px;border-radius:999px;background:rgba(194,68,5,0.12);color:var(--ink);font-size:0.7rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;">
+                Para proprietários
+              </span>
+              <span class="ratio-pill ratio-pass">11.8:1 ✓</span>
+            </div>
+
+            <div class="swatch-row">
+              <span style="font-size:0.84rem;color:rgba(30,30,64,0.68);">Passo 3 de 3 · 4,9/5 · R$ Mínimo</span>
+              <span class="ratio-pill ratio-pass">5.50:1 ✓</span>
+            </div>
+          </div>
+          <div class="panel-note">
+            Mantém <code>#E95D13</code> em ícones decorativos e elementos gráficos grandes; usa token <code>--color-accent-text</code> (<code>#C24405</code>) para texto/CTAs e <code>#1E1E40/65+</code> para secundários.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ERRO COM RECUPERAÇÃO -->
+    <section class="section" data-sev="high">
+      <div class="section-head">
+        <div class="section-title">
+          <span class="sev sev-high">HIGH · Accessibility</span>
+          <h2>2. Erro de carregamento do catálogo com ação de recuperação</h2>
+        </div>
+      </div>
+      <p class="section-desc">
+        Quando a API falha ao buscar imóveis, o banner atual apenas imprime a mensagem de erro sem oferecer um botão para tentar novamente. Clique no botão no painel <strong>Depois</strong> para testar.
+      </p>
+
+      <div class="compare">
+        <div class="panel">
+          <div class="panel-bar before"><span>Antes</span><span>Sem recuperação</span></div>
+          <div class="panel-body">
+            <div class="error-box" role="alert">
+              Não foi possível carregar os imóveis.
+            </div>
+          </div>
+          <div class="panel-note">
+            Locais: <code>App.tsx:560-569</code>, <code>FeaturedPropertiesCarousel.tsx:107-113</code>.
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-bar after"><span>Depois</span><span>Recuperação direta</span></div>
+          <div class="panel-body">
+            <div class="error-box" role="alert" id="retry-demo">
+              <p style="margin:0;font-weight:600;">Não foi possível carregar os imóveis.</p>
+              <p style="margin:4px 0 0;font-size:0.8rem;color:#7F1D1D;">
+                Verifique sua conexão e tente novamente.
+              </p>
+              <button type="button" class="btn-demo btn-new" style="margin-top:12px;padding:8px 14px;font-size:0.8rem;" id="retry-btn">
+                Tentar novamente
+              </button>
+            </div>
+          </div>
+          <div class="panel-note">
+            Ação explícita de retry ligada ao <code>fetchCatalog()</code> + mensagem calma e orientada à ação.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. INPUTS, FOCO VISÍVEL & VALIDAÇÃO -->
+    <section class="section" data-sev="high">
+      <div class="section-head">
+        <div class="section-title">
+          <span class="sev sev-high">HIGH · Accessibility</span>
+          <h2>3. Nome acessível, bordas 3:1, foco visível e validação por campo</h2>
+        </div>
+      </div>
+      <p class="section-desc">
+        Teste clicando ou navegando com <code>Tab</code> nos campos abaixo: o campo <strong>Antes</strong> usa <code>outline-none</code> com anel de contraste 1.25:1 e sem label; o <strong>Depois</strong> usa label vinculado, borda >= 3:1, <code>focus-visible:outline-2</code> e <code>aria-invalid</code> + <code>aria-describedby</code>.
+      </p>
+
+      <div class="compare">
+        <div class="panel">
+          <div class="panel-bar before"><span>Antes (Admin / Busca)</span><span>Sem label · outline-none · borda 1.35:1</span></div>
+          <div class="panel-body">
+            <div class="field-stack">
+              <input
+                type="search"
+                class="input-old"
+                placeholder="Buscar por código, título, bairro ou cidade..."
+              />
+            </div>
+
+            <div style="border-radius:10px;border:1px solid #FECACA;background:#FEF2F2;padding:10px 12px;font-size:0.82rem;color:#B91C1C;">
+              Preencha os campos obrigatórios (*).
+            </div>
+
+            <div class="field-stack">
+              <label for="old-code" class="field-label" style="color:rgba(30,30,64,0.6);">Código *</label>
+              <input id="old-code" type="text" class="input-old" placeholder="KL-111" />
+            </div>
+          </div>
+          <div class="panel-note">
+            Locais: <code>AdminDashboard.tsx:418-427</code>, <code>AdminLogin.tsx:71,89</code>, <code>PropertyFormModal.tsx:79,352-373</code>.
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-bar after"><span>Depois</span><span>Label + borda 3.20:1 + foco visível + erro inline</span></div>
+          <div class="panel-body">
+            <div class="field-stack">
+              <label for="new-admin-search" class="sr-only">Buscar imóveis</label>
+              <input
+                id="new-admin-search"
+                type="search"
+                class="input-new"
+                placeholder="Buscar por código, título, bairro ou cidade…"
+              />
+            </div>
+
+            <div class="field-stack">
+              <label for="new-code" class="field-label" style="color:var(--ink);">Código *</label>
+              <input
+                id="new-code"
+                type="text"
+                class="input-new"
+                aria-invalid="true"
+                aria-describedby="new-code-err"
+                placeholder="Ex.: KL-111"
+              />
+              <p id="new-code-err" class="field-error">
+                Informe o código do imóvel (ex.: KL-111).
+              </p>
+            </div>
+          </div>
+          <div class="panel-note">
+            Ao submeter com erro, move o foco para o 1º campo inválido, usa <code>16px</code> em mobile (sem zoom no iOS) e preserva contorno em <code>forced-colors</code>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. MODAL DESTRUTIVO & EMPTY STATE NO ADMIN -->
+    <section class="section" data-sev="high">
+      <div class="section-head">
+        <div class="section-title">
+          <span class="sev sev-high">HIGH · Accessibility</span>
+          <span class="sev sev-med">MEDIUM · Writing</span>
+          <h2>4. Modal de exclusão (focus trap + consequência) e Empty State</h2>
+        </div>
+      </div>
+      <p class="section-desc">
+        O modal de exclusão no Admin hoje não reutiliza <code>useModalFocusTrap</code> e não avisa que o imóvel e suas fotos serão removidos permanentemente. O estado vazio também não oferece próximo passo.
+      </p>
+
+      <div class="compare">
+        <div class="panel">
+          <div class="panel-bar before"><span>Antes (Admin)</span><span>Sem trap · consequência omitida · empty state mudo</span></div>
+          <div class="panel-body">
+            <div class="dialog-card">
+              <p style="margin:0;font-size:0.875rem;font-weight:500;color:#7F1D1D;">
+                Confirmar exclusão do imóvel KL-104 (Apartamento Frente Mar)?
+              </p>
+              <div class="dialog-actions">
+                <button type="button" class="btn-secondary">Cancelar</button>
+                <button type="button" class="btn-danger">Excluir definitivamente</button>
+              </div>
+            </div>
+
+            <div class="empty-box" style="color:#737373;font-size:0.875rem;">
+              Nenhum imóvel encontrado.
+            </div>
+          </div>
+          <div class="panel-note">
+            Locais: <code>AdminDashboard.tsx:492-540</code>, <code>PropertyFormModal.tsx:422-430</code>.
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-bar after"><span>Depois</span><span>useModalFocusTrap + consequência clara + ação de saída</span></div>
+          <div class="panel-body">
+            <div class="dialog-card">
+              <h3 style="margin:0;font-size:0.98rem;font-weight:600;color:var(--ink);">
+                Excluir imóvel KL-104?
+              </h3>
+              <p style="margin:6px 0 0;font-size:0.84rem;color:rgba(30,30,64,0.78);">
+                “Apartamento Frente Mar” e suas <strong>8 fotos</strong> serão removidos permanentemente do catálogo. Essa ação não pode ser desfeita.
+              </p>
+              <div class="dialog-actions">
+                <button type="button" class="btn-secondary">Cancelar</button>
+                <button type="button" class="btn-danger">Excluir imóvel</button>
+              </div>
+            </div>
+
+            <div class="empty-box">
+              <p style="margin:0;font-size:0.9rem;font-weight:600;color:var(--ink);">
+                Nenhum imóvel encontrado para “cobertura”
+              </p>
+              <p style="margin:4px 0 0;font-size:0.8rem;color:rgba(30,30,64,0.72);">
+                Tente ajustar o termo de busca ou limpar os filtros ativos.
+              </p>
+              <button type="button" class="btn-secondary" style="margin-top:12px;">
+                Limpar filtros
+              </button>
+            </div>
+          </div>
+          <div class="panel-note">
+            Ambos os modais do Admin passam a usar <code>useModalFocusTrap</code> (fundo <code>inert</code> + retorno do foco ao botão gatilho).
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CARD DE IMÓVEL: WRITING + TYPOGRAPHY + COLORS -->
+    <section class="section" data-sev="med">
+      <div class="section-head">
+        <div class="section-title">
+          <span class="sev sev-med">MEDIUM · Writing & Typography</span>
+          <h2>5. PropertyCard: link descritivo, capitalização, tabular-nums e contraste</h2>
+        </div>
+      </div>
+      <p class="section-desc">
+        Padronização de sentence case (<code>ver mais</code> → <code>Ver detalhes</code> com contexto para leitores de tela), números tabulares no preço, contraste AA no selo <code>Venda</code> e transição restrita às propriedades que mudam.
+      </p>
+
+      <div class="compare">
+        <div class="panel">
+          <div class="panel-bar before"><span>Antes</span><span>"ver mais" minúsculo · sem tabular-nums · transition-all</span></div>
+          <div class="panel-body bg-ecru">
+            <article class="prop-card">
+              <div class="prop-img">
+                <span class="prop-badge" style="color:#E95D13;">Venda</span>
+              </div>
+              <div class="prop-body">
+                <div class="prop-price-row">
+                  <p class="prop-price">R$ 1.250.000</p>
+                  <span style="font-size:0.68rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#E95D13;">Venda</span>
+                </div>
+                <h3 class="prop-title">Casa moderna com 3 suítes e piscina</h3>
+                <p class="prop-loc" style="color:rgba(30,30,64,0.60);">Centro · Balneário Camboriú · SC</p>
+                <a href="#card-before" class="prop-cta-old" onclick="event.preventDefault()">ver mais →</a>
+              </div>
+            </article>
+          </div>
+          <div class="panel-note">
+            Local: <code>PropertyCard.tsx:88,137-143,207,281-306</code>.
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-bar after"><span>Depois</span><span>Sentence case + sr-only + tabular-nums + AA</span></div>
+          <div class="panel-body bg-ecru">
+            <article class="prop-card">
+              <div class="prop-img">
+                <span class="prop-badge" style="color:var(--brand-new);">Venda</span>
+              </div>
+              <div class="prop-body">
+                <div class="prop-price-row">
+                  <p class="prop-price" style="font-variant-numeric:tabular-nums;">R$ 1.250.000</p>
+                  <span style="font-size:0.68rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--brand-new);">Venda</span>
+                </div>
+                <h3 class="prop-title">Casa moderna com 3 suítes e piscina</h3>
+                <p class="prop-loc" style="color:rgba(30,30,64,0.70);">Centro · Balneário Camboriú · SC</p>
+                <a href="#card-after" class="prop-cta-new" onclick="event.preventDefault()">
+                  Ver detalhes<span class="sr-only"> de Casa moderna com 3 suítes e piscina</span> →
+                </a>
+              </div>
+            </article>
+          </div>
+          <div class="panel-note">
+            Leitores de tela anunciam <em>"Ver detalhes de Casa moderna com 3 suítes e piscina"</em> em vez de 12 links idênticos <em>"ver mais"</em>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. MOTION & UI POLISH -->
+    <section class="section" data-sev="med">
+      <div class="section-head">
+        <div class="section-title">
+          <span class="sev sev-med">MEDIUM · Motion</span>
+          <span class="sev sev-low">LOW · UI</span>
+          <h2>6. Hover real, escala de clique consistente (0.96) e safe-area no iOS</h2>
+        </div>
+      </div>
+      <p class="section-desc">
+        Passe o mouse e pressione os chips abaixo (incluindo o desabilitado). No estado atual, vários chips neutros têm <code>bg-[#F6F2EA] hover:bg-[#F6F2EA]</code> (sem resposta visual) e escalas mistas (<code>0.90</code>, <code>0.95</code>, <code>0.98</code>, <code>0.99</code>) sem excluir <code>:disabled</code>.
+      </p>
+
+      <div class="compare">
+        <div class="panel">
+          <div class="panel-bar before"><span>Antes</span><span>Hover morto · scale(0.90) · sem :not(:disabled)</span></div>
+          <div class="panel-body">
+            <div class="chip-row">
+              <button type="button" class="chip-dead-hover">Qualquer</button>
+              <button type="button" class="chip-dead-hover">2+ quartos</button>
+              <button type="button" class="chip-dead-hover" style="opacity:0.5;cursor:not-allowed;">Desabilitado (ainda encolhe)</button>
+            </div>
+          </div>
+          <div class="panel-note">
+            Locais: <code>SearchAdvancedPanel.tsx:58,115</code>, <code>AdminDashboard.tsx:466</code>, <code>index.css:156-177</code>.
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-bar after"><span>Depois</span><span>Hover visível · scale(0.96) só :not(:disabled)</span></div>
+          <div class="panel-body">
+            <div class="chip-row">
+              <button type="button" class="chip-fixed">Qualquer</button>
+              <button type="button" class="chip-fixed">2+ quartos</button>
+              <button type="button" class="chip-fixed" disabled>Desabilitado (estático)</button>
+            </div>
+          </div>
+          <div class="panel-note">
+            Também adiciona <code>viewport-fit=cover</code> em <code>index.html</code> (ativando <code>env(safe-area-inset-bottom)</code>) e <code>overscroll-contain</code> no corpo rolável de <code>PropertyFormModal.tsx:448</code>.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const filterButtons = document.querySelectorAll('[data-filter-btn]');
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const value = btn.getAttribute('data-filter-btn');
+        document.body.setAttribute('data-filter', value);
+        filterButtons.forEach((b) =>
+          b.setAttribute('aria-pressed', String(b === btn))
+        );
+      });
+    });
+
+    const accentRatios = {
+      '#C24405': { white: '5.09:1 ✓', ecru: '4.56:1 ✓', hover: '#A83903', kpi: '5.09:1' },
+      '#BA4104': { white: '5.46:1 ✓', ecru: '4.89:1 ✓', hover: '#9E3603', kpi: '5.46:1' },
+    };
+
+    const accentButtons = document.querySelectorAll('[data-accent]');
+    accentButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const hex = btn.getAttribute('data-accent');
+        const info = accentRatios[hex];
+        document.documentElement.style.setProperty('--brand-new', hex);
+        document.documentElement.style.setProperty('--brand-new-hover', info.hover);
+        document.getElementById('kpi-ratio').textContent = info.kpi;
+        document.querySelectorAll('[data-ratio-white]').forEach((el) => (el.textContent = info.white));
+        document.querySelectorAll('[data-ratio-ecru]').forEach((el) => (el.textContent = info.ecru));
+        accentButtons.forEach((b) =>
+          b.setAttribute('aria-pressed', String(b === btn))
+        );
+      });
+    });
+
+    const retryBtn = document.getElementById('retry-btn');
+    const retryDemo = document.getElementById('retry-demo');
+    retryBtn.addEventListener('click', () => {
+      retryBtn.disabled = true;
+      retryBtn.textContent = 'Tentando novamente…';
+      setTimeout(() => {
+        retryDemo.style.background = '#F0FDF4';
+        retryDemo.style.borderColor = '#BBF7D0';
+        retryDemo.style.color = '#166534';
+        retryDemo.innerHTML = '<p style="margin:0;font-weight:600;">Catálogo recarregado.</p><p style="margin:4px 0 0;font-size:0.8rem;">12 imóveis disponíveis exibidos.</p>';
+      }, 650);
+    });
+  </script>
+</body>
+</html>

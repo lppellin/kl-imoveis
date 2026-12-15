@@ -72,10 +72,24 @@ vi.mock('mediabunny', () => {
       this.output = output
     }
 
-    static init = vi.fn(async (options: { output: MockOutput }) => {
-      mockState.conversionInit(options)
-      return new MockConversion(options.output)
-    })
+    static init = vi.fn(
+      async (options: {
+        output: MockOutput
+        video?: { width?: number; height?: number; fit?: string }
+      }) => {
+        if (
+          options.video?.width !== undefined &&
+          options.video.height !== undefined &&
+          options.video.fit === undefined
+        ) {
+          throw new TypeError(
+            'When both options.video.width and options.video.height are provided, options.video.fit must also be provided.',
+          )
+        }
+        mockState.conversionInit(options)
+        return new MockConversion(options.output)
+      },
+    )
 
     execute = vi.fn(async () => {
       mockState.conversionExecute()
@@ -218,6 +232,13 @@ describe('videoCompression', () => {
       expect(dims!.height % 2).toBe(0)
       expect(dims!.height).toBe(720)
     })
+
+    it('returns null for non-finite or non-positive dimensions', () => {
+      expect(computeTargetDimensions(Number.NaN, 1080)).toBeNull()
+      expect(computeTargetDimensions(1920, Number.POSITIVE_INFINITY)).toBeNull()
+      expect(computeTargetDimensions(1920, 1080, Number.NaN)).toBeNull()
+      expect(computeTargetDimensions(0, 1080)).toBeNull()
+    })
   })
 
   describe('compressPropertyVideo', () => {
@@ -266,6 +287,7 @@ describe('videoCompression', () => {
             bitrate: 1_500_000,
             width: 1280,
             height: 720,
+            fit: 'fill',
           },
           audio: {
             codec: 'aac',

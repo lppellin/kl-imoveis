@@ -48,7 +48,14 @@ export function computeTargetDimensions(
   height: number,
   maxShortSide = MAX_VIDEO_SHORT_SIDE_PX,
 ): { width: number; height: number } | null {
-  if (width <= 0 || height <= 0 || maxShortSide <= 0) {
+  if (
+    !Number.isFinite(width) ||
+    !Number.isFinite(height) ||
+    !Number.isFinite(maxShortSide) ||
+    width <= 0 ||
+    height <= 0 ||
+    maxShortSide <= 0
+  ) {
     return null
   }
 
@@ -185,7 +192,7 @@ export async function compressPropertyVideo(
       video: {
         codec: 'avc',
         bitrate: VIDEO_TARGET_BITRATE_BPS,
-        ...(targetDimensions ?? {}),
+        ...(targetDimensions ? { ...targetDimensions, fit: 'fill' as const } : {}),
       },
       audio: {
         codec: 'aac',

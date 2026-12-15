@@ -1,6 +1,6 @@
 import { MOCK_PROPERTIES } from '../data/properties'
 import { getApiBaseUrl, isApiConfigured } from '../lib/api'
-import type { Property } from '../types/property'
+import type { Property, PropertyVideo } from '../types/property'
 import { getAdminToken, logoutAdmin } from '../utils/adminAuth'
 import { AdminSessionExpiredError } from './imageUploadService'
 
@@ -9,11 +9,18 @@ export type PropertyInput = Omit<Property, 'id'>
 const DUPLICATE_CODE_MESSAGE = 'Já existe um imóvel cadastrado com este código.'
 export const FALLBACK_STORAGE_KEY = 'kelwim_dev_properties'
 
-function cloneDefaultProperties(): Property[] {
-  return MOCK_PROPERTIES.map((property) => ({
+function cloneProperty(property: Property): Property {
+  return {
     ...property,
     images: [...property.images],
-  }))
+    ...(property.videos !== undefined
+      ? { videos: property.videos.map((video) => ({ ...video })) }
+      : {}),
+  }
+}
+
+function cloneDefaultProperties(): Property[] {
+  return MOCK_PROPERTIES.map(cloneProperty)
 }
 
 let fallbackProperties: Property[] = cloneDefaultProperties()
@@ -65,6 +72,14 @@ function normalizeInput(input: PropertyInput): PropertyInput {
     furnishedStatus: toOptionalText(input.furnishedStatus),
     description: toOptionalText(input.description),
     images: input.images.map((url) => url.trim()).filter(Boolean),
+    videos: (input.videos ?? [])
+      .map((video) => {
+        const url = video.url.trim()
+        if (!url) return null
+        const posterUrl = toOptionalText(video.posterUrl)
+        return posterUrl ? { url, posterUrl } : { url }
+      })
+      .filter((video): video is PropertyVideo => video !== null),
     isHidden: Boolean(input.isHidden),
   }
 }
@@ -122,10 +137,7 @@ export function resetFallbackProperties(): void {
 }
 
 export function getFallbackPropertiesSnapshot(): Property[] {
-  return readFallbackStore().map((property) => ({
-    ...property,
-    images: [...property.images],
-  }))
+  return readFallbackStore().map(cloneProperty)
 }
 
 function resolveApiTarget(apiBaseUrl?: string): string | null {
@@ -201,7 +213,7 @@ export async function createProperty(
           : `local-${Date.now()}`,
     }
     writeFallbackStore([created, ...readFallbackStore()])
-    return { ...created, images: [...created.images] }
+    return cloneProperty(created)
   }
 
   const token = requireAdminToken()
@@ -243,7 +255,7 @@ export async function updateProperty(
     }
     const updated: Property = { ...clean, id }
     writeFallbackStore(current.map((p) => (p.id === id ? updated : p)))
-    return { ...updated, images: [...updated.images] }
+    return cloneProperty(updated)
   }
 
   const token = requireAdminToken()

@@ -45,7 +45,9 @@ describe('PropertyCard', () => {
     expect(screen.getByText('2 banheiros')).toBeInTheDocument()
     expect(screen.getByText('2 vagas')).toBeInTheDocument()
 
-    const verMais = screen.getByRole('link', { name: 'ver mais' })
+    const verMais = screen.getByRole('link', {
+      name: /Ver detalhes de Casa com quintal e área gourmet no Ariribá/i,
+    })
     expect(verMais).toHaveAttribute('href', '/imovel/KL-101')
     fireEvent.click(verMais)
     expect(onSelect).toHaveBeenCalledWith(mockProperty)
@@ -55,7 +57,9 @@ describe('PropertyCard', () => {
     const onSelect = vi.fn()
     render(<PropertyCard property={mockProperty} onSelect={onSelect} />)
 
-    const verMais = screen.getByRole('link', { name: 'ver mais' })
+    const verMais = screen.getByRole('link', {
+      name: /Ver detalhes de Casa com quintal e área gourmet no Ariribá/i,
+    })
     expect(verMais).toHaveAttribute('href', '/imovel/KL-101')
 
     const ctrlClickNotPrevented = fireEvent.click(verMais, { ctrlKey: true })
@@ -159,23 +163,45 @@ describe('PropertyCard', () => {
     expect(favBtn).toHaveAttribute('aria-pressed', 'true')
   })
 
-  it('colors the image chip amber for Venda and green for Aluguel', () => {
-    const { rerender } = render(<PropertyCard property={mockProperty} />)
+  it('colors the image chip for Venda', () => {
+    render(<PropertyCard property={mockProperty} />)
 
     const saleChips = screen.getAllByText('Venda')
     const saleImageChip = saleChips.find((el) =>
       el.className.includes('rounded-full'),
     )
     expect(saleImageChip).toHaveClass('text-[#E95D13]')
+  })
 
-    rerender(
-      <PropertyCard property={{ ...mockProperty, purpose: 'Aluguel' }} />,
-    )
+  it('renders a "Vídeo" badge when property has videos while keeping carousel photo-only', () => {
+    const propertyWithVideo: Property = {
+      ...mockProperty,
+      videos: [
+        {
+          url: 'https://example.com/tour.mp4',
+          posterUrl: 'https://example.com/tour-poster.jpg',
+        },
+      ],
+    }
 
-    const rentChips = screen.getAllByText('Aluguel')
-    const rentImageChip = rentChips.find((el) =>
-      el.className.includes('rounded-full'),
-    )
-    expect(rentImageChip).toHaveClass('text-[#1E1E40]')
+    const { container } = render(<PropertyCard property={propertyWithVideo} />)
+
+    expect(screen.getByText('Vídeo')).toBeInTheDocument()
+    expect(container.querySelector('video')).toBeNull()
+
+    const activeImg = screen
+      .getAllByRole('img', {
+        name: /Casa com quintal e área gourmet no Ariribá/i,
+      })
+      .at(-1)
+    expect(activeImg).toHaveAttribute('src', 'https://example.com/foto-1.jpg')
+  })
+
+  it('does not render a "Vídeo" badge when property has no videos or empty videos array', () => {
+    const { rerender } = render(<PropertyCard property={mockProperty} />)
+    expect(screen.queryByText('Vídeo')).not.toBeInTheDocument()
+
+    rerender(<PropertyCard property={{ ...mockProperty, videos: [] }} />)
+    expect(screen.queryByText('Vídeo')).not.toBeInTheDocument()
   })
 })

@@ -60,7 +60,7 @@ describe('PropertyDetails', () => {
     const contactLink = screen.getByRole('link', { name: 'Entrar em contato' })
     expect(contactLink).toHaveAttribute(
       'href',
-      expect.stringContaining('wa.me/5547991234561'),
+      expect.stringContaining('wa.me/5547991495897'),
     )
     expect(contactLink).toHaveAttribute(
       'href',
@@ -90,7 +90,7 @@ describe('PropertyDetails', () => {
     render(
       <PropertyDetails
         property={sampleProperty}
-        backToSearchHref="/imoveis?finalidade=Venda"
+        backToSearchHref="/imoveis?tipo=Casa"
         onBackToSearch={onBackToSearch}
       />,
     )
@@ -98,7 +98,7 @@ describe('PropertyDetails', () => {
     const backLink = screen.getByRole('link', {
       name: /Voltar para a busca/i,
     })
-    expect(backLink).toHaveAttribute('href', '/imoveis?finalidade=Venda')
+    expect(backLink).toHaveAttribute('href', '/imoveis?tipo=Casa')
 
     const ctrlClickNotPrevented = fireEvent.click(backLink, { ctrlKey: true })
     expect(ctrlClickNotPrevented).toBe(true)
@@ -302,7 +302,154 @@ describe('PropertyDetails', () => {
       expect(stickyBar).toBeInTheDocument()
       expect(
         screen.getByRole('link', { name: 'Falar no WhatsApp com o corretor' }),
-      ).toHaveAttribute('href', expect.stringContaining('wa.me/5547991234561'))
+      ).toHaveAttribute('href', expect.stringContaining('wa.me/5547991495897'))
+    } finally {
+      window.matchMedia = originalMatchMedia
+    }
+  })
+
+  it('displays videos first in desktop gallery, plays inline on click without autoplay, and switches video/photo in lightbox', () => {
+    const propertyWithVideos: Property = {
+      ...sampleProperty,
+      videos: [
+        {
+          url: 'https://example.com/video-1.mp4',
+          posterUrl: 'https://example.com/poster-1.jpg',
+        },
+        {
+          url: 'https://example.com/video-2.mp4',
+          posterUrl: 'https://example.com/poster-2.jpg',
+        },
+      ],
+      images: [
+        'https://example.com/photo-1.jpg',
+        'https://example.com/photo-2.jpg',
+      ],
+    }
+
+    const { container } = render(
+      <PropertyDetails property={propertyWithVideos} />,
+    )
+
+    // No <video> mounted on initial render (no autoplay)
+    expect(container.querySelector('video')).toBeNull()
+
+    // Videos appear first: hero slot 0 is video 1 with Play button and posterUrl
+    const playHeroBtn = screen.getByRole('button', {
+      name: 'Reproduzir vídeo 1',
+    })
+    expect(playHeroBtn).toBeInTheDocument()
+    const heroPoster = playHeroBtn.querySelector('img')
+    expect(heroPoster).toHaveAttribute('src', 'https://example.com/poster-1.jpg')
+
+    // Lateral thumbnail slot 1 is video 2 with posterUrl
+    const thumb2Img = screen.getByAltText(
+      `${sampleProperty.headline} — vídeo 2`,
+    )
+    expect(thumb2Img).toHaveAttribute('src', 'https://example.com/poster-2.jpg')
+
+    // Uses "Mostrar todas as mídias" when videos exist
+    expect(
+      screen.getByRole('button', { name: /Mostrar todas as mídias/i }),
+    ).toBeInTheDocument()
+
+    // Clicking Play on hero video 1 mounts inline <video> and expand button
+    fireEvent.click(playHeroBtn)
+    const inlineVideo = container.querySelector('video')
+    expect(inlineVideo).not.toBeNull()
+    expect(inlineVideo).toHaveAttribute('src', 'https://example.com/video-1.mp4')
+    expect(inlineVideo).toHaveAttribute(
+      'poster',
+      'https://example.com/poster-1.jpg',
+    )
+    expect(inlineVideo).toHaveAttribute('controls')
+    expect(inlineVideo).toHaveAttribute('playsinline')
+    expect(
+      screen.getByRole('button', { name: 'Abrir vídeo em tela cheia' }),
+    ).toBeInTheDocument()
+
+    // Clicking lateral video thumbnail 2 opens Lightbox at index 1 (2 / 4) with video 2
+    const thumb2Btn = thumb2Img.closest('button')
+    expect(thumb2Btn).not.toBeNull()
+    fireEvent.click(thumb2Btn!)
+
+    const dialog = screen.getByRole('dialog')
+    expect(dialog).toBeInTheDocument()
+    expect(screen.getByText('2 / 4')).toBeInTheDocument()
+
+    const lightboxVideo = dialog.querySelector('video')
+    expect(lightboxVideo).not.toBeNull()
+    expect(lightboxVideo).toHaveAttribute(
+      'src',
+      'https://example.com/video-2.mp4',
+    )
+    expect(lightboxVideo).toHaveAttribute('controls')
+    expect(lightboxVideo).toHaveAttribute('playsinline')
+
+    // Inline video in hero should be unmounted when Lightbox opens
+    expect(container.querySelector('video')).toBeNull()
+
+    // Navigating from video 2 to photo 1 unmounts <video> and renders <img>
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Próxima foto do modal' }),
+    )
+    expect(screen.getByText('3 / 4')).toBeInTheDocument()
+    expect(dialog.querySelector('video')).toBeNull()
+    const lightboxImg = dialog.querySelector('img')
+    expect(lightboxImg).not.toBeNull()
+    expect(lightboxImg).toHaveAttribute('src', 'https://example.com/photo-1.jpg')
+  })
+
+  it('plays video inline on click in mobile gallery carousel without mounting video initially', () => {
+    const originalMatchMedia = window.matchMedia
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches:
+        query === '(max-width: 767px)' || query === '(max-width: 1023px)',
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }))
+
+    const propertyWithVideos: Property = {
+      ...sampleProperty,
+      videos: [
+        {
+          url: 'https://example.com/mobile-video-1.mp4',
+          posterUrl: 'https://example.com/mobile-poster-1.jpg',
+        },
+      ],
+      images: ['https://example.com/photo-1.jpg'],
+    }
+
+    try {
+      const { container } = render(
+        <PropertyDetails property={propertyWithVideos} />,
+      )
+
+      expect(screen.getByTestId('mobile-gallery-carousel')).toBeInTheDocument()
+      expect(container.querySelector('video')).toBeNull()
+
+      const playBtn = screen.getByRole('button', {
+        name: 'Reproduzir vídeo 1',
+      })
+      fireEvent.click(playBtn)
+
+      const inlineVideo = container.querySelector('video')
+      expect(inlineVideo).not.toBeNull()
+      expect(inlineVideo).toHaveAttribute(
+        'src',
+        'https://example.com/mobile-video-1.mp4',
+      )
+      expect(inlineVideo).toHaveAttribute(
+        'poster',
+        'https://example.com/mobile-poster-1.jpg',
+      )
+      expect(inlineVideo).toHaveAttribute('controls')
+      expect(inlineVideo).toHaveAttribute('playsinline')
     } finally {
       window.matchMedia = originalMatchMedia
     }

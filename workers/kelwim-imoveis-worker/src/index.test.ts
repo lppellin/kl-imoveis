@@ -1278,4 +1278,154 @@ describe('kelwim-imoveis worker', () => {
     }
     expect(updatedProperty.videos).toEqual(updatedVideos)
   })
+
+  it('uploads valid mp4 video via POST /videos to R2 with cache headers and returns public URL', async () => {
+    const { env, put } = createMockEnv()
+    const { token } = await loginAndGetToken(env)
+
+    // ISO Base Media File Format header: box size (20 bytes) + 'ftyp' + 'isom'
+    const mp4Header = new Uint8Array([
+      0x00, 0x00, 0x00, 0x14, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d,
+      0x00, 0x00, 0x02, 0x00, 0x69, 0x73, 0x6f, 0x6d,
+    ])
+    const formData = new FormData()
+    formData.append('file', new File([mp4Header], 'tour.mp4', { type: 'video/mp4' }))
+
+    const res = await worker.fetch(
+      new Request('https://worker.test/videos', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Origin: 'http://localhost:5173',
+        },
+        body: formData,
+      }),
+      env,
+    )
+
+    expect(res.status).toBe(201)
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('http://localhost:5173')
+    const data = (await res.json()) as { key: string; url: string }
+    expect(data.key).toMatch(/^properties\/videos\/\d{4}\/\d{2}\/.+\.mp4$/)
+    expect(data.url).toBe(`https://cdn.kelwim.com.br/${data.key}`)
+    expect(put).toHaveBeenCalledWith(
+      data.key,
+      expect.any(ArrayBuffer),
+      {
+        httpMetadata: {
+          contentType: 'video/mp4',
+          cacheControl: 'public, max-age=31536000, immutable',
+        },
+      },
+    )
+  })
+
+  it('rejects POST /videos when unauthenticated, non-MP4 MIME, invalid magic bytes, or oversized (>25 MB)', async () => {
+    const { env, put } = createMockEnv()
+    const { token } = await loginAndGetToken(env)
+
+    // Unauthenticated -> 401
+    const unauthRes = await worker.fetch(
+      new Request('https://worker.test/videos', { method: 'POST' }),
+      env,
+    )
+    expect(unauthRes.status).toBe(401)
+
+    // Non-multipart / missing file -> 400
+    const missingFileRes = await worker.fetch(
+      new Request('https://worker.test/videos', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: new FormData(),
+      }),
+      env,
+    )
+    expect(missingFileRes.status).toBe(400)
+
+    // Empty MP4 -> 413
+    const emptyForm = new FormData()
+    emptyForm.append('file', new File([], 'empty.mp4', { type: 'video/mp4' }))
+    const emptyRes = await worker.fetch(
+      new Request('https://worker.test/videos', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: emptyForm,
+      }),
+      env,
+    )
+    expect(emptyRes.status).toBe(413)
+
+    // Non-MP4 MIME -> 415
+    const webmForm = new FormData()
+    webmForm.append('file', new File([new Uint8Array(16)], 'tour.webm', { type: 'video/webm' }))
+    const webmRes = await worker.fetch(
+      new Request('https://worker.test/videos', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: webmForm,
+      }),
+      env,
+    )
+    expect(webmRes.status).toBe(415)
+
+    // video/mp4 MIME with invalid magic bytes -> 415
+    const spoofedForm = new FormData()
+    spoofedForm.append(
+      'file',
+      new File(['not-an-mp4-video-header'], 'fake.mp4', { type: 'video/mp4' }),
+    )
+    const spoofedRes = await worker.fetch(
+      new Request('https://worker.test/videos', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: spoofedForm,
+      }),
+      env,
+    )
+    expect(spoofedRes.status).toBe(415)
+
+    // Exceeding 25 MB (26_214_400 bytes) -> 413
+    const oversizedFile = new File([new Uint8Array(20)], 'huge.mp4', { type: 'video/mp4' })
+    Object.defineProperty(oversizedFile, 'size', { value: 26_214_401 })
+    const oversizedReq = new Request('https://worker.test/videos', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    vi.spyOn(oversizedReq, 'formData').mockResolvedValue({
+      get: (name: string) => (name === 'file' ? oversizedFile : null),
+    } as unknown as FormData)
+
+    const oversizedRes = await worker.fetch(oversizedReq, env)
+    expect(oversizedRes.status).toBe(413)
+    expect(put).not.toHaveBeenCalled()
+  })
+
+  it('deletes both properties/videos/* and properties/* poster keys via DELETE /images', async () => {
+    const { env, del } = createMockEnv()
+    const { token } = await loginAndGetToken(env)
+
+    const res = await worker.fetch(
+      new Request('https://worker.test/images', {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          urls: [
+            'https://cdn.kelwim.com.br/properties/videos/2026/12/tour.mp4',
+            'https://cdn.kelwim.com.br/properties/2026/12/poster.webp',
+          ],
+        }),
+      }),
+      env,
+    )
+
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ deleted: 2 })
+    expect(del).toHaveBeenCalledWith([
+      'properties/videos/2026/12/tour.mp4',
+      'properties/2026/12/poster.webp',
+    ])
+  })
 })

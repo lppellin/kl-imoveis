@@ -47,6 +47,7 @@ export interface WorkerEnv {
 
 export const TOKEN_TTL_SECONDS = 86_400 // 24 hours
 const MAX_UPLOAD_BYTES = 1_572_864 // 1.5 MB
+const MAX_VIDEO_UPLOAD_BYTES = 26_214_400 // 25 MB
 const MAX_DELETE_IMAGE_URLS = 100
 const MIME_TO_EXT: Record<string, string> = {
   'image/webp': 'webp',
@@ -210,6 +211,16 @@ function matchesImageMagicBytes(bytes: Uint8Array, ext: string): boolean {
   return false
 }
 
+function matchesMp4MagicBytes(bytes: Uint8Array): boolean {
+  return (
+    bytes.length >= 12 &&
+    bytes[4] === 0x66 &&
+    bytes[5] === 0x74 &&
+    bytes[6] === 0x79 &&
+    bytes[7] === 0x70
+  )
+}
+
 async function isAuthorized(request: Request, env: WorkerEnv): Promise<boolean> {
   const header = request.headers.get('Authorization') ?? ''
   if (!header.startsWith('Bearer ')) return false
@@ -218,11 +229,15 @@ async function isAuthorized(request: Request, env: WorkerEnv): Promise<boolean> 
   return verifyToken(token, env.AUTH_SECRET)
 }
 
-function buildObjectKey(extension: string): string {
+function buildObjectKey(extension: string, prefix = 'properties'): string {
   const now = new Date()
   const year = String(now.getUTCFullYear())
   const month = String(now.getUTCMonth() + 1).padStart(2, '0')
-  return `properties/${year}/${month}/${crypto.randomUUID()}.${extension}`
+  return `${prefix}/${year}/${month}/${crypto.randomUUID()}.${extension}`
+}
+
+function buildVideoObjectKey(): string {
+  return buildObjectKey('mp4', 'properties/videos')
 }
 
 function extractOwnedKeys(urls: string[], publicBaseUrl: string): string[] {
@@ -337,6 +352,60 @@ export default {
         await env.BUCKET.put(key, buffer, {
           httpMetadata: {
             contentType: file.type,
+            cacheControl: 'public, max-age=31536000, immutable',
+          },
+        })
+
+        const publicBase = env.PUBLIC_BASE_URL.replace(/\/+$/, '')
+        return jsonResponse({ key, url: `${publicBase}/${key}` }, 201, corsHeaders)
+      }
+
+      if (url.pathname === '/videos' && request.method === 'POST') {
+        if (!(await isAuthorized(request, env))) {
+          return jsonResponse({ error: 'Sessão expirada ou não autorizada.' }, 401, corsHeaders)
+        }
+
+        let formData: FormData
+        try {
+          formData = await request.formData()
+        } catch {
+          return jsonResponse({ error: 'Envie o arquivo via multipart/form-data.' }, 400, corsHeaders)
+        }
+
+        const file = formData.get('file')
+        if (!(file instanceof File)) {
+          return jsonResponse({ error: 'Campo "file" é obrigatório.' }, 400, corsHeaders)
+        }
+
+        if (file.type !== 'video/mp4') {
+          return jsonResponse(
+            { error: 'Formato não suportado. Envie vídeos MP4.' },
+            415,
+            corsHeaders,
+          )
+        }
+
+        if (file.size <= 0 || file.size > MAX_VIDEO_UPLOAD_BYTES) {
+          return jsonResponse(
+            { error: 'Vídeo excede o limite permitido de 25 MB.' },
+            413,
+            corsHeaders,
+          )
+        }
+
+        const buffer = await file.arrayBuffer()
+        if (!matchesMp4MagicBytes(new Uint8Array(buffer))) {
+          return jsonResponse(
+            { error: 'Conteúdo do arquivo não corresponde ao formato MP4 informado.' },
+            415,
+            corsHeaders,
+          )
+        }
+
+        const key = buildVideoObjectKey()
+        await env.BUCKET.put(key, buffer, {
+          httpMetadata: {
+            contentType: 'video/mp4',
             cacheControl: 'public, max-age=31536000, immutable',
           },
         })

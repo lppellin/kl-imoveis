@@ -144,6 +144,7 @@ export function PropertyDetails({
   const touchStartXRef = useRef<number | null>(null)
   const shareTimerRef = useRef<number | null>(null)
   const lightboxRef = useRef<HTMLDivElement>(null)
+  const lightboxVideoRef = useRef<HTMLVideoElement | null>(null)
   useModalFocusTrap(lightboxIndex !== null, lightboxRef)
   const videos = property.videos ?? []
   const images = property.images
@@ -206,19 +207,23 @@ export function PropertyDetails({
   useEffect(() => {
     if (lightboxIndex === null) return
 
+    const activeVideo = lightboxVideoRef.current
     const prevOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        lightboxVideoRef.current?.pause()
         setLightboxIndex(null)
       } else if (event.key === 'ArrowLeft' && galleryItems.length > 1) {
+        lightboxVideoRef.current?.pause()
         setLightboxDirection(-1)
         setLightboxIndex(
           (prev) =>
             ((prev ?? 0) - 1 + galleryItems.length) % galleryItems.length,
         )
       } else if (event.key === 'ArrowRight' && galleryItems.length > 1) {
+        lightboxVideoRef.current?.pause()
         setLightboxDirection(1)
         setLightboxIndex((prev) => ((prev ?? 0) + 1) % galleryItems.length)
       }
@@ -226,6 +231,7 @@ export function PropertyDetails({
 
     document.addEventListener('keydown', handleKeyDown)
     return () => {
+      activeVideo?.pause()
       document.body.style.overflow = prevOverflow
       document.removeEventListener('keydown', handleKeyDown)
     }
@@ -284,9 +290,11 @@ export function PropertyDetails({
     if (Math.abs(deltaX) < 40) return
 
     if (deltaX < 0) {
+      lightboxVideoRef.current?.pause()
       setLightboxDirection(1)
       setLightboxIndex((prev) => ((prev ?? 0) + 1) % galleryItems.length)
     } else {
+      lightboxVideoRef.current?.pause()
       setLightboxDirection(-1)
       setLightboxIndex(
         (prev) =>
@@ -483,6 +491,14 @@ export function PropertyDetails({
                       src={item.url}
                       className="h-full w-full bg-black object-contain"
                     />
+                    <button
+                      type="button"
+                      onClick={() => openLightbox(idx)}
+                      aria-label="Abrir vídeo em tela cheia"
+                      className="absolute top-2.5 right-2.5 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-black/65 text-white backdrop-blur-sm transition-colors hover:bg-black/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    >
+                      <Maximize2 className="h-4 w-4" aria-hidden="true" />
+                    </button>
                   </div>
                 ) : (
                   <button
@@ -530,18 +546,22 @@ export function PropertyDetails({
             )}
           </div>
 
-          <span className="pointer-events-none absolute top-2.5 right-2.5 rounded-full bg-black/65 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
-            {activeSlide + 1} / {galleryItems.length}
-          </span>
+          {playingInlineIndex !== activeSlide && (
+            <>
+              <span className="pointer-events-none absolute top-2.5 right-2.5 rounded-full bg-black/65 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
+                {activeSlide + 1} / {galleryItems.length}
+              </span>
 
-          <button
-            type="button"
-            onClick={() => openLightbox(activeSlide)}
-            className="absolute right-2.5 bottom-2.5 flex items-center gap-1.5 rounded-xl bg-black/70 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/85"
-          >
-            <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{allMediaButtonLabel}</span>
-          </button>
+              <button
+                type="button"
+                onClick={() => openLightbox(activeSlide)}
+                className="absolute right-2.5 bottom-2.5 flex items-center gap-1.5 rounded-xl bg-black/70 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/85"
+              >
+                <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{allMediaButtonLabel}</span>
+              </button>
+            </>
+          )}
         </div>
       ) : (
         <div className="relative grid grid-cols-1 gap-1.5 overflow-hidden rounded-xl md:grid-cols-4 md:grid-rows-2">
@@ -619,6 +639,7 @@ export function PropertyDetails({
               {item.kind === 'video' ? (
                 <button
                   type="button"
+                  aria-label={`Abrir vídeo ${idx + 2} em tela cheia`}
                   onClick={() => openLightbox(idx + 1)}
                   className="group relative h-full w-full cursor-pointer bg-[#1E1E40]"
                 >
@@ -656,14 +677,18 @@ export function PropertyDetails({
             </div>
           ))}
 
-          <button
-            type="button"
-            onClick={() => openLightbox(0)}
-            className="absolute right-2.5 bottom-2.5 flex items-center gap-1.5 rounded-xl bg-black/70 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/85"
-          >
-            <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{allMediaButtonLabel}</span>
-          </button>
+          {!(playingInlineIndex === 0 && galleryItems.length === 1) && (
+            <button
+              type="button"
+              onClick={() => openLightbox(0)}
+              className={`absolute right-2.5 bottom-2.5 items-center gap-1.5 rounded-xl bg-black/70 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/85 ${
+                playingInlineIndex === 0 ? 'hidden md:flex' : 'flex'
+              }`}
+            >
+              <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{allMediaButtonLabel}</span>
+            </button>
+          )}
         </div>
       )}
 
@@ -910,6 +935,7 @@ export function PropertyDetails({
                 transition={{ duration: 0.32, ease: EDITORIAL_EASE }}
                 onClick={(e) => {
                   if (e.target === e.currentTarget) {
+                    lightboxVideoRef.current?.pause()
                     setLightboxIndex(null)
                   }
                 }}
@@ -929,6 +955,7 @@ export function PropertyDetails({
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation()
+                        lightboxVideoRef.current?.pause()
                         setLightboxIndex(null)
                       }}
                       aria-label="Fechar galeria"
@@ -947,6 +974,7 @@ export function PropertyDetails({
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation()
+                          lightboxVideoRef.current?.pause()
                           setLightboxDirection(-1)
                           setLightboxIndex(
                             (prev) =>
@@ -973,12 +1001,13 @@ export function PropertyDetails({
                     >
                       {activeLightboxItem?.kind === 'video' ? (
                         <m.video
+                          ref={lightboxVideoRef}
                           key={activeLightboxItem.url}
                           custom={lightboxDirection}
                           variants={LIGHTBOX_IMAGE_VARIANTS}
                           initial="enter"
                           animate="center"
-                          exit="exit"
+                          exit={{ opacity: 0, transition: { duration: 0 } }}
                           transition={{ duration: 0.36, ease: EDITORIAL_EASE }}
                           controls
                           autoPlay
@@ -1031,6 +1060,7 @@ export function PropertyDetails({
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation()
+                          lightboxVideoRef.current?.pause()
                           setLightboxDirection(1)
                           setLightboxIndex(
                             (prev) => ((prev ?? 0) + 1) % galleryItems.length,

@@ -436,6 +436,9 @@ describe('PropertyDetails', () => {
       const playBtn = screen.getByRole('button', {
         name: 'Reproduzir vídeo 1',
       })
+      expect(
+        screen.getByRole('button', { name: /Mostrar todas as mídias/i }),
+      ).toBeInTheDocument()
       fireEvent.click(playBtn)
 
       const inlineVideo = container.querySelector('video')
@@ -450,8 +453,40 @@ describe('PropertyDetails', () => {
       )
       expect(inlineVideo).toHaveAttribute('controls')
       expect(inlineVideo).toHaveAttribute('playsinline')
+
+      // Inline playback hides "Mostrar todas as mídias" and shows fullscreen button
+      expect(
+        screen.queryByRole('button', { name: /Mostrar todas as mídias/i }),
+      ).not.toBeInTheDocument()
+      const expandBtn = screen.getByRole('button', {
+        name: 'Abrir vídeo em tela cheia',
+      })
+      expect(expandBtn).toBeInTheDocument()
+      fireEvent.click(expandBtn)
+      expect(screen.getByRole('dialog')).toBeInTheDocument()
     } finally {
       window.matchMedia = originalMatchMedia
     }
+  })
+
+  it('gives posterless lateral video thumbnail an accessible name', () => {
+    const propertyWithPosterlessSecondVideo: Property = {
+      ...sampleProperty,
+      videos: [
+        { url: 'https://example.com/video-1.mp4' },
+        { url: 'https://example.com/video-2.mp4' },
+      ],
+      images: ['https://example.com/photo-1.jpg'],
+    }
+
+    render(<PropertyDetails property={propertyWithPosterlessSecondVideo} />)
+
+    const lateralVideoBtn = screen.getByRole('button', {
+      name: 'Abrir vídeo 2 em tela cheia',
+    })
+    expect(lateralVideoBtn).toBeInTheDocument()
+    fireEvent.click(lateralVideoBtn)
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(screen.getByText('2 / 3')).toBeInTheDocument()
   })
 })

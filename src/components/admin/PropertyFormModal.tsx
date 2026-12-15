@@ -408,6 +408,13 @@ export function PropertyFormModal({
         }
       }
 
+      if (!isMountedRef.current) {
+        void Promise.resolve(deletePropertyImages([uploadedVideo.url])).catch(
+          () => {},
+        )
+        return
+      }
+
       uploadedInSessionRef.current.push(uploadedVideo.url)
       if (posterUrl) {
         uploadedInSessionRef.current.push(posterUrl)

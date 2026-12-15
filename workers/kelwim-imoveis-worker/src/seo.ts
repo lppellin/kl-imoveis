@@ -461,6 +461,7 @@ export function handleRobotsTxt(siteUrl: string): Response {
     'Disallow: /favoritos',
     'Disallow: /auth/',
     'Disallow: /images',
+    'Disallow: /videos',
     'Disallow: /properties',
     '',
     `Sitemap: ${siteUrl}/sitemap.xml`,

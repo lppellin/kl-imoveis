@@ -28,7 +28,7 @@ directory = "../../dist"
 binding = "ASSETS"
 html_handling = "none"
 not_found_handling = "none"
-run_worker_first = ["/", "/imoveis", "/imovel/*", "/favoritos", "/admin", "/admin/*", "/sitemap.xml", "/robots.txt", "/properties", "/properties/*", "/images", "/auth/*"]
+run_worker_first = ["/", "/imoveis", "/imovel/*", "/favoritos", "/admin", "/admin/*", "/sitemap.xml", "/robots.txt", "/properties", "/properties/*", "/images", "/videos", "/auth/*"]
 
 [observability.logs]
 enabled = true

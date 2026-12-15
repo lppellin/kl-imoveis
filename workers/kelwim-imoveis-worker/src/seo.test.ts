@@ -354,6 +354,7 @@ describe('seo.ts', () => {
     expect(text).toContain('Disallow: /favoritos')
     expect(text).toContain('Disallow: /auth/')
     expect(text).toContain('Disallow: /images')
+    expect(text).toContain('Disallow: /videos')
     expect(text).toContain('Disallow: /properties')
     expect(text).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`)
   })

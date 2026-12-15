@@ -15,7 +15,7 @@ export interface SeoMeta {
 const BRAND_NAME = 'Kelwim Longo Imóveis'
 const DEFAULT_TITLE = 'Kelwim Longo Imóveis — Encontre seu imóvel'
 const DEFAULT_DESCRIPTION =
-  'Kelwim Longo Corretor de Imóveis (CRECI 63221) — Casas, apartamentos e terrenos para comprar ou alugar em Santa Catarina com atendimento direto e sem complicação.'
+  'Kelwim Longo Corretor de Imóveis (CRECI 63221) — Casas, apartamentos e terrenos à venda em Santa Catarina com atendimento direto e sem complicação.'
 const PUBLIC_HTML_CACHE = 'public, max-age=0, s-maxage=300, stale-while-revalidate=600'
 const PRIVATE_HTML_CACHE = 'private, no-store'
 const GA_ID_REGEX = /^G-[A-Z0-9]+$/i
@@ -93,22 +93,18 @@ function readParamList(params: URLSearchParams, key: string): string[] {
 }
 
 function buildListingsSeo(url: URL, siteUrl: string, defaultImage: string): SeoMeta {
-  const finalidade = url.searchParams.get('finalidade')?.trim() || ''
   const tipos = readParamList(url.searchParams, 'tipo')
   const cidades = readParamList(url.searchParams, 'cidade')
   const bairros = readParamList(url.searchParams, 'bairro')
 
   const canonicalParams = new URLSearchParams()
-  if (finalidade) canonicalParams.set('finalidade', finalidade)
   for (const tipo of tipos) canonicalParams.append('tipo', tipo)
   for (const cidade of cidades) canonicalParams.append('cidade', cidade)
   for (const bairro of bairros) canonicalParams.append('bairro', bairro)
   const canonicalQuery = canonicalParams.toString()
   const canonical = `${siteUrl}/imoveis${canonicalQuery ? `?${canonicalQuery}` : ''}`
 
-  const parts: string[] = [tipos.length > 0 ? tipos.join(', ') : 'Imóveis']
-  if (finalidade === 'Venda') parts.push('à venda')
-  else if (finalidade === 'Aluguel') parts.push('para alugar')
+  const parts: string[] = [tipos.length > 0 ? tipos.join(', ') : 'Imóveis', 'à venda']
 
   const bairroLabel = bairros.join(', ')
   const cidadeLabel = cidades.join(', ')
@@ -116,7 +112,7 @@ function buildListingsSeo(url: URL, siteUrl: string, defaultImage: string): SeoM
   else if (cidadeLabel) parts.push(`em ${cidadeLabel}`)
   else if (bairroLabel) parts.push(`em ${bairroLabel}`)
 
-  const heading = parts.length === 1 ? 'Imóveis à venda e para alugar' : parts.join(' ')
+  const heading = parts.join(' ')
   const title = `${heading} | ${BRAND_NAME}`
   const description = `Explore ${heading.toLowerCase()} com a ${BRAND_NAME} (CRECI 63221). Atendimento direto e transparente em Santa Catarina.`
 
@@ -143,8 +139,7 @@ function buildPropertySeo(row: PropertyRow, siteUrl: string, defaultImage: strin
   const displayTitle = (row.headline && row.headline.trim()) || row.title
   const canonical = `${siteUrl}/imovel/${encodeURIComponent(row.code)}`
   const ogImage = parseFirstImage(row.images, defaultImage)
-  const purposeLabel = row.purpose === 'Aluguel' ? 'aluguel' : 'venda'
-  const priceLabel = `${formatPriceBrl(row.price)}${row.purpose === 'Aluguel' ? '/mês' : ''}`
+  const priceLabel = formatPriceBrl(row.price)
   const roomsText =
     row.suites && row.suites > 0
       ? `${row.suites} ${row.suites === 1 ? 'suíte' : 'suítes'}`
@@ -152,7 +147,7 @@ function buildPropertySeo(row: PropertyRow, siteUrl: string, defaultImage: strin
         ? `${row.bedrooms} ${row.bedrooms === 1 ? 'quarto' : 'quartos'}`
         : ''
   const summaryParts = [
-    `${row.type} para ${purposeLabel} em ${row.neighborhood}, ${row.city} - ${row.state}.`,
+    `${row.type} à venda em ${row.neighborhood}, ${row.city} - ${row.state}.`,
     `${priceLabel}, ${row.area_m2} m²${roomsText ? `, ${roomsText}` : ''}.`,
     `Código ${row.code}.`,
   ]
@@ -491,8 +486,6 @@ export async function handleSitemapXml(db: D1DatabaseLike, siteUrl: string): Pro
   const staticEntries = [
     { loc: `${siteUrl}/`, priority: '1.0' },
     { loc: `${siteUrl}/imoveis`, priority: '0.9' },
-    { loc: `${siteUrl}/imoveis?finalidade=Venda`, priority: '0.9' },
-    { loc: `${siteUrl}/imoveis?finalidade=Aluguel`, priority: '0.9' },
   ]
 
   const urlNodes = [
